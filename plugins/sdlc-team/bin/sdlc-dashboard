@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# sdlc-dashboard — build docs/sdlc/dashboard.html, a self-contained page (no internet
+# needed) showing what the SDLC team is doing: team status, story pipeline, sprint
+# board, standups, pair sessions, reviews, tests, bugs, UAT, releases, activity and
+# every document under docs/sdlc/.
+#
+# Usage: sdlc-dashboard [--root <repo>] [--out <file>] [--open]
+
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+template="$here/../dashboard/template.html"
+root=""; out=""; open_it=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) root="${2:-}"; shift 2 ;;
+    --out)  out="${2:-}"; shift 2 ;;
+    --open) open_it=1; shift ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    *) shift ;;
+  esac
+done
+[ -z "$root" ] && root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+sdlc="$root/docs/sdlc"
+[ -d "$sdlc" ] || { echo "sdlc-dashboard: $sdlc not found — run /sdlc-team:init or /sdlc-team:onboard first" >&2; exit 1; }
+[ -f "$template" ] || { echo "sdlc-dashboard: template not found at $template" >&2; exit 1; }
+[ -z "$out" ] && out="$sdlc/dashboard.html"
+
+# Escape anything that could close the <script> data blocks early.
+esc() { sed -e 's#</\([sS][cC][rR][iI][pP][tT]\)#<\\/\1#g' "$@"; }
+attr() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/"/\&quot;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+
+tmp="$(mktemp 2>/dev/null || echo "$sdlc/.dashboard.$$.tmp")"
+ndocs=0
+{
+  printf '<script type="text/plain" id="sdlc-meta">\n'
+  printf 'repo\t%s\n' "$(basename "$root" | esc)"
+  printf 'generated\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  printf 'branch\t%s\n' "$(git -C "$root" rev-parse --abbrev-ref HEAD 2>/dev/null | esc)"
+  printf '</script>\n'
+
+  printf '<script type="text/plain" id="sdlc-events">\n'
+  [ -f "$sdlc/activity.jsonl" ] && esc "$sdlc/activity.jsonl"
+  printf '\n</script>\n'
+
+  printf '<script type="text/plain" id="sdlc-budget">\n'
+  [ -f "$sdlc/budget.json" ] && esc "$sdlc/budget.json"
+  printf '\n</script>\n'
+
+  printf '<script type="text/plain" id="sdlc-git">\n'
+  git -C "$root" log --all -n 80 --date=iso-strict --pretty=format:'%h%x09%ad%x09%D%x09%s' 2>/dev/null | esc
+  printf '\n</script>\n'
+} > "$tmp"
+
+while IFS= read -r f; do
+  [ -n "$f" ] && [ -f "$f" ] || continue
+  rel="${f#"$root"/}"
+  {
+    printf '<script type="text/plain" class="sdlc-doc" data-path="%s">\n' "$(attr "$rel")"
+    esc "$f"
+    printf '\n</script>\n'
+  } >> "$tmp"
+  ndocs=$((ndocs+1))
+done <<EOF
+$(find "$sdlc" -type f -name '*.md' 2>/dev/null | LC_ALL=C sort)
+EOF
+
+{
+  sed '/<!--SDLC_DATA-->/,$d' "$template"
+  cat "$tmp"
+  sed '1,/<!--SDLC_DATA-->/d' "$template"
+} > "$out.tmp" && mv "$out.tmp" "$out"
+rm -f "$tmp"
+
+nevents=0
+[ -f "$sdlc/activity.jsonl" ] && nevents="$(grep -c '^[[:space:]]*{' "$sdlc/activity.jsonl" 2>/dev/null || echo 0)"
+echo "sdlc-dashboard: wrote ${out#"$root"/} ($nevents events, $ndocs documents)"
+
+if [ "$open_it" -eq 1 ]; then
+  if command -v open >/dev/null 2>&1; then open "$out"
+  elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$out" >/dev/null 2>&1 &
+  elif command -v cmd.exe >/dev/null 2>&1; then cmd.exe /c start "" "$out"
+  else echo "Open it in a browser: $out"; fi
+fi

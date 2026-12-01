@@ -1,0 +1,15 @@
+{
+  "name": "sdlc-team-marketplace",
+  "description": "SDLC Team \u2014 an AI office for Claude Code",
+  "owner": {
+    "name": "Sai"
+  },
+  "plugins": [
+    {
+      "name": "sdlc-team",
+      "source": "./plugins/sdlc-team",
+      "description": "Idea or half-built repo in, product out: 13 AI teammates on autopilot, animated office, analytics and budgets.",
+      "category": "development"
+    }
+  ]
+}

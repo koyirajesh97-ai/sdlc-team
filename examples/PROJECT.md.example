@@ -1,0 +1,52 @@
+# Project profile
+<!-- Example only. /sdlc-team:init generates the real one at docs/sdlc/PROJECT.md from your repo. -->
+
+## Overview
+Case-management web app and supporting APIs. Services: `web` (React SPA), `case-api` (Java 21 / Spring Boot), `doc-gen` (Node 20 worker, generates documents from templates). Async work via SQS.
+
+## Stack
+Java 21 (Gradle), Node 20 (npm), React 18, PostgreSQL 15 (RDS), Docker, Terraform 1.9, Helm 3.
+
+## Commands
+| Purpose | Command |
+|---|---|
+| Install | `./gradlew build -x test` · `npm ci` (in `web/`, `doc-gen/`) |
+| Lint / format | `./gradlew spotlessCheck` · `npm run lint` |
+| Unit tests | `./gradlew test` · `npm test` |
+| Integration tests | `./gradlew integrationTest` (Testcontainers; needs Docker) |
+| E2E | `npm run e2e` in `web/` (Playwright, against `docker compose up`) |
+| Run locally | `docker compose up` |
+| IaC checks | `terraform fmt -check -recursive infra/ && terraform -chdir=infra/envs/dev validate && tflint` |
+
+## Conventions
+- Trunk: `main`. Feature branches `feature/<ticket>-<slug>`. Squash-merge PRs; 1 approval required.
+- Conventional commits; include Jira key, e.g. `feat(case-api): add CSV export [IAAE-1234]`.
+- Tests next to code (`src/test/java`, `*.test.ts`).
+
+## CI/CD
+Bitbucket Pipelines (`bitbucket-pipelines.yml`): PR → lint, unit, integration, SAST; `main` → build images, push to ECR, deploy to dev automatically; staging and prod are manual pipeline steps.
+
+## Infrastructure
+Terraform in `infra/` (modules in `infra/modules`, envs in `infra/envs/{dev,staging,prod}`), remote state in S3 + DynamoDB lock. AWS GovCloud, partition `aws-us-gov`, region `us-gov-west-1`. EKS for services; Helm charts in `deploy/charts/`.
+
+## Environments
+| Env | Endpoint | Account / region | Deploy mechanism | Approval needed |
+|---|---|---|---|---|
+| dev | https://dev.example.internal | 111111111111 / us-gov-west-1 | Pipeline on merge to `main` | none |
+| staging | https://stg.example.internal | 222222222222 / us-gov-west-1 | Pipeline manual step `deploy-staging` | tech lead |
+| prod | https://app.example.gov | 333333333333 / us-gov-west-1 | Pipeline manual step `deploy-prod` | approved change request (CAB) |
+
+## Observability
+CloudWatch Logs + metrics, Splunk (app logs forwarded), CloudWatch alarms → SNS → on-call. Key dashboard: "case-api golden signals".
+
+## Security & compliance
+Data includes PII — never in logs, fixtures or non-prod. Compliance: FedRAMP Moderate / NIST 800-53 controls; state security policy. Scanners available: `gitleaks`, `trivy`, `checkov`, `npm audit`, OWASP dependency-check (Gradle plugin).
+
+## Change management
+Jira project `IAAE`. Prod changes need a change request with: summary, risk, impact, test evidence, backout plan. No prod deploys Fri–Sun or during announced freeze windows.
+
+## Team rules
+- Never deploy outside the pipeline for staging/prod.
+- Secrets only in AWS Secrets Manager / SSM Parameter Store (`/app/<env>/...`).
+- Any IAM change gets a security review, even if small.
+- Database migrations must be backward compatible with the previous release (expand → migrate → contract).

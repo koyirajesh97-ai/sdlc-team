@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# sdlc-report — team numbers from docs/sdlc/activity.jsonl: per-teammate agent runs, hours
+# worked, tokens (input/output/cache), estimated cost (API-equivalent), delivery stats,
+# headcount and budget status.
+#
+# Usage: sdlc-report [--root <repo>] [--sprint <N>] [--write]
+#   --write   also save docs/sdlc/reports/<date>-team-report.md (or ...-sprint-<N>.md)
+
+set -u
+root=""; sprint=""; write=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) root="${2:-}"; shift 2 ;;
+    --sprint) sprint="${2:-}"; shift 2 ;;
+    --write) write=1; shift ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    *) shift ;;
+  esac
+done
+[ -z "$root" ] && root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+sdlc="$root/docs/sdlc"; log="$sdlc/activity.jsonl"
+[ -f "$log" ] || { echo "sdlc-report: no docs/sdlc/activity.jsonl yet" >&2; exit 1; }
+limit="0"; warn="0.8"
+if [ -f "$sdlc/budget.json" ]; then
+  l="$(tr -d '\n ' < "$sdlc/budget.json" | sed -n 's/.*"usd_limit":\([0-9.]*\).*/\1/p')"; [ -n "$l" ] && limit="$l"
+  w="$(tr -d '\n ' < "$sdlc/budget.json" | sed -n 's/.*"warn_at":\([0-9.]*\).*/\1/p')"; [ -n "$w" ] && warn="$w"
+fi
+today="$(date +%Y-%m-%d)"
+
+report="$(awk -v want_sprint="$sprint" -v limit="$limit" -v warn="$warn" -v today="$today" '
+function str(key,   p, s) { p = index($0, "\"" key "\":\""); if (!p) return ""; s = substr($0, p + length(key) + 4); if (match(s, /^[^"]*/)) return substr(s, 1, RLENGTH); return "" }
+function num(key,   p, s) { p = index($0, "\"" key "\":"); if (!p) return 0; s = substr($0, p + length(key) + 3); if (match(s, /^[0-9.]+/)) return substr(s, 1, RLENGTH) + 0; return 0 }
+function bare(a,   i) { n = split(a, parts, ":"); return parts[n] }
+function hrs(s) { return sprintf("%.1f", s / 3600) }
+function k(t) { if (t >= 1000000) return sprintf("%.2fM", t / 1000000); if (t >= 1000) return sprintf("%.1fk", t / 1000); return sprintf("%d", t) }
+function role_seen(r) { if (!(r in seen)) { seen[r] = 1; order[++nroles] = r } }
+{ gsub(/":[ \t]+/, "\":"); gsub(/,[ \t]+"/, ",\""); lines[NR] = $0; ts[NR] = str("ts") }
+END {
+  # sprint window
+  start = ""; stop = ""
+  if (want_sprint != "") {
+    for (i = 1; i <= NR; i++) { $0 = lines[i]; if (str("type") == "sprint") { n = num("number"); if (n == want_sprint + 0 && start == "") start = ts[i]; if (n == want_sprint + 1 && stop == "") stop = ts[i] } }
+  }
+  for (i = 1; i <= NR; i++) {
+    $0 = lines[i]
+    if (want_sprint != "" && (start == "" || ts[i] < start || (stop != "" && ts[i] >= stop))) continue
+    t = str("type"); a = bare(str("actor")); if (a == "") a = "unknown"
+    if (t == "usage") {
+      role_seen(a)
+      dur[a] += num("duration_s")
+      if (index($0, "\"cumulative\":true")) {
+        s = str("session_id"); li[s] = num("input"); lo[s] = num("output"); lw[s] = num("cache_write"); lr[s] = num("cache_read"); lc[s] = num("cost_usd"); lead_sessions[s] = 1
+      } else {
+        runs[a]++; tin[a] += num("input"); tout[a] += num("output"); tcw[a] += num("cache_write"); tcr[a] += num("cache_read"); cost[a] += num("cost_usd")
+      }
+    } else if (t == "hire") { r = str("role"); if (r == "") r = a; r = bare(r); role_seen(r); status[r] = "active"; hires++ ; hired[r] = substr(ts[i], 1, 10) }
+    else if (t == "offboard") { r = bare(str("role")); if (r == "") r = a; role_seen(r); status[r] = "offboarded"; offs++ }
+    else if (t == "commit") { commits[a]++; tot_commits++ }
+    else if (t == "review") { reviews[a]++ }
+    else if (t == "test_run") { testruns[a]++ }
+    else if (t == "bug") { st = str("status"); if (st == "open") { bugs_found[a]++; tot_bugs++ } else if (st == "fixed") { bugs_fixed[a]++ } else if (st == "closed") { tot_closed++ } }
+    else if (t == "pair") { pairs[a]++ }
+    else if (t == "story") { st = str("status"); sid = str("story"); if (st == "done" || st == "released") done_story[sid] = 1 }
+    else if (t == "meeting") { meetings++ }
+    else if (t == "decision") { decisions++ }
+    if (t != "usage" && t != "run" && t != "status") { acts[a]++; if (a != "unknown") role_seen(a) }
+  }
+  for (s in lead_sessions) { a = "delivery-lead"; role_seen(a); tin[a] += li[s]; tout[a] += lo[s]; tcw[a] += lw[s]; tcr[a] += lr[s]; cost[a] += lc[s] }
+  print "| Teammate | Status | Agent runs | Hours | Input | Output | Cache write | Cache read | Total tokens | Est. cost (USD) | Actions | Commits | Reviews | Bugs found | Bugs fixed |"
+  print "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+  for (j = 1; j <= nroles; j++) {
+    r = order[j]; if (r == "user" || r == "unknown") continue
+    tt = tin[r] + tout[r] + tcw[r] + tcr[r]
+    st = (r in status) ? status[r] : "active"
+    printf "| %s | %s | %d | %s | %s | %s | %s | %s | %s | %.2f | %d | %d | %d | %d | %d |\n", r, st, runs[r], hrs(dur[r]), k(tin[r]), k(tout[r]), k(tcw[r]), k(tcr[r]), k(tt), cost[r], acts[r], commits[r], reviews[r], bugs_found[r], bugs_fixed[r]
+    T_runs += runs[r]; T_dur += dur[r]; T_in += tin[r]; T_out += tout[r]; T_cw += tcw[r]; T_cr += tcr[r]; T_cost += cost[r]; T_act += acts[r]
+  }
+  printf "| **Total** | | **%d** | **%s** | **%s** | **%s** | **%s** | **%s** | **%s** | **%.2f** | **%d** | **%d** | | **%d** | |\n", T_runs, hrs(T_dur), k(T_in), k(T_out), k(T_cw), k(T_cr), k(T_in + T_out + T_cw + T_cr), T_cost, T_act, tot_commits, tot_bugs
+  print ""
+  nd = 0; for (x in done_story) nd++
+  printf "Delivery: %d stories done · %d commits · %d bugs reported · %d bugs closed · %d meetings · %d decisions\n", nd, tot_commits, tot_bugs, tot_closed, meetings, decisions
+  printf "Headcount: %d hired · %d offboarded\n", hires, offs
+  if (limit + 0 > 0) {
+    pct = 100 * T_cost / limit
+    state = (T_cost >= limit) ? "LIMIT REACHED" : ((T_cost >= warn * limit) ? "warning" : "ok")
+    printf "Budget: $%.2f of $%.2f (%.0f%%) — %s\n", T_cost, limit, pct, state
+  } else printf "Budget: $%.2f spent (no limit set in docs/sdlc/budget.json)\n", T_cost
+  print "Hours = real agent working time (parallel runs overlap). Cost = API-equivalent estimate from token counts."
+}' "$log")"
+
+title="Team report"; [ -n "$sprint" ] && title="Team report — sprint $sprint"
+out="# $title ($today)
+
+$report"
+printf '%s\n' "$out"
+if [ "$write" -eq 1 ]; then
+  mkdir -p "$sdlc/reports"
+  f="$sdlc/reports/$today-team-report${sprint:+-sprint-$sprint}.md"
+  printf '%s\n' "$out" > "$f"
+  echo
+  echo "sdlc-report: wrote ${f#"$root"/}"
+fi

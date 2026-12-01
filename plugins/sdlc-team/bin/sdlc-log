@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# sdlc-log — append SDLC team events to docs/sdlc/activity.jsonl with a UTC timestamp.
+#
+# Usage (from anywhere inside the repo):
+#   sdlc-log <<'EOF'
+#   {"actor":"developer","type":"commit","story":"S-013","title":"feat: …","data":{"sha":"a1c93f2"}}
+#   EOF
+#   sdlc-log --root /path/to/repo < events.jsonl
+#
+# One JSON object per line. Lines that already carry "ts" keep it. Blank and
+# non-object lines are skipped. When python3 or jq is available, invalid JSON
+# lines are rejected (and reported) instead of being written.
+
+set -u
+root=""
+if [ "${1:-}" = "--root" ] && [ -n "${2:-}" ]; then root="$2"; shift 2; fi
+[ -z "$root" ] && root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+dir="$root/docs/sdlc"
+mkdir -p "$dir" || { echo "sdlc-log: cannot create $dir" >&2; exit 1; }
+log="$dir/activity.jsonl"
+ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+validator=""
+if command -v python3 >/dev/null 2>&1; then validator="python3"
+elif command -v jq >/dev/null 2>&1; then validator="jq"; fi
+
+valid() {
+  case "$validator" in
+    python3) printf '%s' "$1" | python3 -c 'import json,sys; o=json.load(sys.stdin); sys.exit(0 if isinstance(o,dict) else 1)' 2>/dev/null ;;
+    jq) printf '%s' "$1" | jq -e 'type=="object"' >/dev/null 2>&1 ;;
+    *) return 0 ;;
+  esac
+}
+
+ok=0; bad=0
+while IFS= read -r line || [ -n "$line" ]; do
+  line="$(printf '%s' "$line" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+  case "$line" in
+    "{}"|"") continue ;;
+    "{"*"}") ;;
+    *) continue ;;
+  esac
+  case "$line" in
+    *'"ts"'*) out="$line" ;;
+    *) out="{\"ts\":\"$ts\",${line#\{}" ;;
+  esac
+  if valid "$out"; then
+    printf '%s\n' "$out" >> "$log"; ok=$((ok+1))
+  else
+    bad=$((bad+1)); echo "sdlc-log: skipped invalid JSON: ${line:0:120}" >&2
+  fi
+done
+
+if [ "$bad" -gt 0 ]; then
+  echo "sdlc-log: $ok event(s) appended to docs/sdlc/activity.jsonl ($bad skipped)"
+else
+  echo "sdlc-log: $ok event(s) appended to docs/sdlc/activity.jsonl"
+fi
+[ "$bad" -eq 0 ]
