@@ -21,6 +21,8 @@ jobs:
           cache-dependency-path: plugins/sdlc-team/office/web/package-lock.json
       - name: Office server tests
         run: node --test plugins/sdlc-team/office/server/test/*.test.mjs
+      - name: Office Markdown tests
+        run: node --test plugins/sdlc-team/office/web/test/*.test.mjs
       - name: Build office web
         working-directory: plugins/sdlc-team/office/web
         run: npm ci && npm run build
@@ -37,3 +39,15 @@ jobs:
         env:
           SDLC_GUARD_AUTO_ENVS: dev|qa
         run: bash tests/run-guard-tests.sh scripts/deploy-guard.sh tests/guard-auto-envs.txt
+
+  platform:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Implementation tracker
+        run: node scripts/implementation-tracker.mjs --check
+      - name: Platform and Codex protocol tests
+        run: node --test platform/*.test.mjs tests/codex-intake.test.mjs

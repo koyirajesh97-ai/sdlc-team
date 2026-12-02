@@ -153,9 +153,18 @@ A story typically takes 8–14 agent runs; a sprint of 5 stories with bench work
 - `plugins/sdlc-team/skills/sdlc/playbook.md`: the whole operating model.
 - `plugins/sdlc-team/agents/*.md`: each teammate's job description, tools and model.
 - Validate after edits: `claude plugin validate ./plugins/sdlc-team`
-- Tests: `node --test plugins/sdlc-team/office/server/test/` (presence rules), `node plugins/sdlc-team/office/test/live.e2e.cjs` (live office in a real browser; needs Playwright), `bash plugins/sdlc-team/tests/run-guard-tests.sh plugins/sdlc-team/scripts/deploy-guard.sh plugins/sdlc-team/tests/guard-cases.txt` (deploy guard).
+- Tests: `node --test plugins/sdlc-team/office/server/test/*.test.mjs` (presence rules), `node plugins/sdlc-team/office/test/live.e2e.cjs` (live office in a real browser; needs Playwright), `bash plugins/sdlc-team/tests/run-guard-tests.sh plugins/sdlc-team/scripts/deploy-guard.sh plugins/sdlc-team/tests/guard-cases.txt` (deploy guard).
 - Change the office UI: `cd plugins/sdlc-team/office/web && npm install && npm run dev` (proxies to a running `sdlc-office`), then `npm run build` to update `web/dist`.
 
 `examples/sample-dashboard.html` shows the static dashboard with a simulated day of work. The live office's own code is in `plugins/sdlc-team/office/` (`server/` has no dependencies; `web/` is React + three.js, prebuilt into `web/dist`).
 
 Requires Claude Code, git and `bash` (Git Bash on Windows); Node.js 18+ for the live office. `python3` or `jq` optional; the GitHub CLI (`gh`) for pull requests in the office.
+
+## 5.0 development branch
+
+The development branch adds a local standalone product-intake workflow and a Codex plugin that shares the same persisted queue. The legacy Claude Code plugin and office remain available.
+
+- [Standalone setup and API](platform/README.md)
+- [Codex plugin installation](plugins/sdlc-team-codex/README.md)
+- [Implementation progress](docs/implementation/PROGRESS.md)
+- [Verification results](docs/implementation/TEST_REPORT.md)

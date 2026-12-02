@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Product intake · SDLC Team</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header><p class="brand">SDLC Team</p></header>
+  <main>
+    <h1>Product intake</h1>
+    <section id="access" aria-labelledby="connection-heading">
+      <h2 id="connection-heading">Local owner access</h2>
+      <form id="access-form">
+        <label for="token">Owner token</label>
+        <div class="form-row">
+          <input id="token" type="password" required autocomplete="off" minlength="32" maxlength="256">
+          <button type="submit">Connect</button>
+        </div>
+      </form>
+    </section>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <div id="workspace" hidden>
+      <section aria-labelledby="submit-heading">
+        <div class="section-heading">
+          <h2 id="submit-heading">Submit a product idea</h2>
+          <button id="disconnect" type="button" class="secondary">Disconnect</button>
+        </div>
+        <form id="idea-form">
+          <label for="idea">Describe what to build and who will use it</label>
+          <textarea id="idea" rows="4" maxlength="4000" required></textarea>
+          <p class="muted">Submitting sends this description to the configured OpenAI model.</p>
+          <button type="submit">Generate product plan</button>
+        </form>
+      </section>
+      <div class="columns">
+        <section aria-labelledby="history-heading">
+          <h2 id="history-heading">Submitted ideas</h2>
+          <ul id="tasks"></ul>
+        </section>
+        <section aria-labelledby="plan-heading">
+          <h2 id="plan-heading">Product plan</h2>
+          <div id="plan"></div>
+        </section>
+      </div>
+      <details id="implementation-backlog" class="backlog">
+        <summary>Implementation backlog</summary>
+        <p id="implementation-summary" role="status"></p>
+        <button type="button" class="secondary" id="implementation-reload">Refresh backlog</button>
+        <div id="implementation-filters" hidden>
+          <div class="backlog-filters">
+            <div>
+              <label for="implementation-search">Search tasks</label>
+              <input id="implementation-search" type="search">
+            </div>
+            <div>
+              <label for="implementation-state">Task state</label>
+              <select id="implementation-state"></select>
+            </div>
+          </div>
+          <p id="implementation-match-count" class="muted" role="status"></p>
+          <ol id="implementation-tasks"></ol>
+        </div>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

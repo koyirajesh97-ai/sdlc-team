@@ -1,0 +1,44 @@
+# Standalone product intake
+
+Run locally with Node.js 24 LTS. No Claude Code, Codex, or JavaScript package installation is required. The service listens on IPv4 loopback and accepts an owner token on each API request.
+
+From the repository root, generate an owner token, load your authorized OpenAI API key using your preferred secret manager or a shell prompt, and start the server.
+
+```bash
+export SDLC_OWNER_TOKEN="$(openssl rand -hex 32)"
+read -rsp 'OpenAI API key: ' OPENAI_API_KEY
+printf '\n'
+export OPENAI_API_KEY
+node platform/main.mjs
+```
+
+Open [Product intake](http://127.0.0.1:4317/) and paste the owner token. Use it to submit ideas and inspect the current queue, product vision, requirements, prioritized backlog, and open questions. The UI keeps the token in memory for the connected session. Disconnect to clear it. Open **Implementation backlog** to inspect canonical delivery counts and filter the tasks by state or search term.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `SDLC_OWNER_TOKEN` | Required | Random URL-safe owner credential, 32–256 characters |
+| `OPENAI_API_KEY` | Required | Server-only credential for the OpenAI Responses API |
+| `SDLC_OPENAI_MODEL` | `gpt-4.1-mini` | Authorized model with structured outputs support |
+| `SDLC_PORT` | `4317` | TCP port on `127.0.0.1` |
+| `SDLC_DATABASE` | `platform/.data/intake.sqlite` | SQLite path, relative to the current directory if supplied |
+
+The worker sends each submitted idea to OpenAI with response storage disabled. Use ideas you are authorized to share with the provider. The local database contains plaintext ideas and plans. Keep the database outside version control and restrict filesystem access. The owner token grants access to local API data. This setup is intended for one owner on one machine.
+
+Pending work survives shutdown. An interrupted lease is reassigned after expiry, which can take up to 60 seconds. Timeouts and retryable provider failures use at most three attempts. An interruption can repeat a provider request even though the store commits a task result once. Product plans contain AI-drafted requirements and backlog items. Sourced research, spending caps, and artifact generation are future milestones.
+
+## HTTP API
+
+Send `Authorization: Bearer <owner-token>` with each request.
+
+- `POST /api/intakes` accepts JSON with an `idea` string. Reuse the same `Idempotency-Key` on a retried submission to retrieve the original task. A different idea with the same key returns HTTP 409.
+- `GET /api/intakes` lists the latest intake tasks.
+- `GET /api/intakes/:id` returns a specific intake task.
+- `GET /api/implementation-backlog` reads the canonical repository tracker.
+
+Run checks with `node --test platform/*.test.mjs`. The intake integration tests exercise the HTTP API and persistent worker using a deterministic provider transport. A live OpenAI smoke test requires an authorized credential.
+
+To run the browser smoke with locally installed Playwright and Chromium, set `PLAYWRIGHT` to the absolute path of the installed package and optionally set `CHROME` to a system Chromium executable. The check uses an in-memory database and a synthetic provider response.
+
+```sh
+node platform/test/browser.mjs
+```

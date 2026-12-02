@@ -1,0 +1,4773 @@
+{
+  "schemaVersion": 1,
+  "epics": [
+    {
+      "id": "E01",
+      "title": "Repository audit and foundation"
+    },
+    {
+      "id": "E02",
+      "title": "Native plugin architecture"
+    },
+    {
+      "id": "E03",
+      "title": "AI models and BYOK"
+    },
+    {
+      "id": "E04",
+      "title": "Persistent orchestration"
+    },
+    {
+      "id": "E05",
+      "title": "Organization and employees"
+    },
+    {
+      "id": "E06",
+      "title": "Project management"
+    },
+    {
+      "id": "E07",
+      "title": "Product discovery"
+    },
+    {
+      "id": "E08",
+      "title": "Owner chat"
+    },
+    {
+      "id": "E09",
+      "title": "Developer environments"
+    },
+    {
+      "id": "E10",
+      "title": "Developer quality gates"
+    },
+    {
+      "id": "E11",
+      "title": "Independent QA and UAT"
+    },
+    {
+      "id": "E12",
+      "title": "Advanced testing"
+    },
+    {
+      "id": "E13",
+      "title": "Live testing laboratory"
+    },
+    {
+      "id": "E14",
+      "title": "Virtual office upgrade"
+    },
+    {
+      "id": "E15",
+      "title": "Modern web application"
+    },
+    {
+      "id": "E16",
+      "title": "GitHub and CI/CD"
+    },
+    {
+      "id": "E17",
+      "title": "Security and governance"
+    },
+    {
+      "id": "E18",
+      "title": "Budget and observability"
+    },
+    {
+      "id": "E19",
+      "title": "Infrastructure"
+    },
+    {
+      "id": "E20",
+      "title": "Platform verification"
+    },
+    {
+      "id": "E21",
+      "title": "Incident management"
+    },
+    {
+      "id": "E22",
+      "title": "Live observability"
+    },
+    {
+      "id": "E23",
+      "title": "Administration portal"
+    },
+    {
+      "id": "E24",
+      "title": "Skills and prompt studio"
+    },
+    {
+      "id": "E25",
+      "title": "Roles and recruitment"
+    },
+    {
+      "id": "E26",
+      "title": "Continuous learning"
+    },
+    {
+      "id": "E27",
+      "title": "Career management"
+    },
+    {
+      "id": "E28",
+      "title": "Workforce management"
+    },
+    {
+      "id": "E29",
+      "title": "Meetings and culture"
+    },
+    {
+      "id": "E30",
+      "title": "Integrations marketplace"
+    },
+    {
+      "id": "E31",
+      "title": "Advanced virtual office"
+    },
+    {
+      "id": "E32",
+      "title": "Organization intelligence"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "SDLC-001",
+      "epicId": "E01",
+      "title": "Complete repository audit and baseline testing",
+      "description": "Inventory the 4.1.0 baseline, run each available test suite and inspect the named architectural and security findings.",
+      "priority": "P1",
+      "dependencies": [],
+      "assignedRole": "Engineering Lead",
+      "assignedAgent": "audit",
+      "acceptanceCriteria": [
+        "Publish an inventory that covers source, agents, skills, scripts, configuration, dependencies and tests.",
+        "Record exact baseline commands, results and unavailable prerequisites against the verified main revision.",
+        "Record actionable findings and link follow-up remediation tasks."
+      ],
+      "status": "IN_PROGRESS",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the test and build commands exposed by the baseline and record actual results."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-002",
+      "epicId": "E01",
+      "title": "Create or safely resume sdlc-codex branch",
+      "description": "Locate the requested remote branch and resume it safely, or create the development branch from the verified main commit.",
+      "priority": "P1",
+      "dependencies": [],
+      "assignedRole": "Engineering Lead",
+      "assignedAgent": "root",
+      "acceptanceCriteria": [
+        "Check whether the remote development ref exists and record the verified source commit.",
+        "Confirm the working branch is sdlc-codex and retain any existing remote development history."
+      ],
+      "status": "VERIFIED",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify remote refs, current branch and checkout revision with Git."
+      ],
+      "actualTestResults": [
+        "PASS: git ls-remote returned main at 46d1c48cb9da702090d5adf170ae94bd61586eaf and no sdlc-codex ref.",
+        "PASS: Clone succeeded and git switch created sdlc-codex from origin/main."
+      ],
+      "evidenceReferences": [
+        "MASTER_PLAN.md#verified-starting-point"
+      ],
+      "commitSha": "46d1c48cb9da702090d5adf170ae94bd61586eaf",
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-003",
+      "epicId": "E01",
+      "title": "Prepare architecture decisions and compatibility matrix",
+      "description": "Record the current architecture, shared runtime boundaries, package compatibility matrix and migration decisions.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-001"
+      ],
+      "assignedRole": "Engineering Lead",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Link major decisions to dated official sources and verified versions.",
+        "Record alternatives, constraints and supported compatibility across standalone, Claude Code and Codex execution."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify selected stable versions and runtime prerequisites against official package or host documentation."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-004",
+      "epicId": "E01",
+      "title": "Establish monorepo and development tooling",
+      "description": "Establish shared local development and verification workflows while preserving baseline native plugin entry points.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-002",
+        "SDLC-003"
+      ],
+      "assignedRole": "Engineering Lead",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Document setup from a clean checkout with supported Node LTS and package-management commands.",
+        "Verify build and checks for the new shared workspace and legacy office."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "From a fresh install, run workspace checks and the existing office build."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-005",
+      "epicId": "E01",
+      "title": "Implement persistent implementation tracking",
+      "description": "Store the 160 stable baseline work items and derive task and progress documents from the canonical records.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-002"
+      ],
+      "assignedRole": "Engineering Lead",
+      "assignedAgent": "tracker",
+      "acceptanceCriteria": [
+        "All 160 baseline task IDs map to the 32 directive epics and have the required tracking fields.",
+        "The task and progress views regenerate from tasks.json and check mode detects stale output.",
+        "Validation rejects malformed identity, invalid state and cyclic dependencies."
+      ],
+      "status": "VERIFIED",
+      "branch": "sdlc-codex",
+      "changedFiles": [
+        "docs/implementation/tasks.json",
+        "docs/implementation/TASKS.md",
+        "docs/implementation/PROGRESS.md",
+        "docs/implementation/MASTER_PLAN.md",
+        "scripts/implementation-tracker.mjs"
+      ],
+      "testRequirements": [
+        "Generate the Markdown views and run check mode on the canonical tracker.",
+        "Use an isolated tracker copy to verify stale Markdown and a cyclic dependency are rejected."
+      ],
+      "actualTestResults": [
+        "PASS: Generator and check mode validated 160 task records across 32 epics.",
+        "PASS: Check mode rejected a deliberately stale PROGRESS.md in an isolated copy.",
+        "PASS: Validator rejected a deliberate self-dependency on SDLC-001 in an isolated copy."
+      ],
+      "evidenceReferences": [
+        "TASKS.md",
+        "PROGRESS.md",
+        "../../scripts/implementation-tracker.mjs"
+      ],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-006",
+      "epicId": "E02",
+      "title": "Implement Codex plugin",
+      "description": "Native plugin architecture delivery item. Implement Codex plugin through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-003",
+        "SDLC-008"
+      ],
+      "assignedRole": "Runtime Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement Codex plugin.",
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-007",
+      "epicId": "E02",
+      "title": "Upgrade Claude Code plugin",
+      "description": "Native plugin architecture delivery item. Upgrade Claude Code plugin through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-003",
+        "SDLC-008"
+      ],
+      "assignedRole": "Runtime Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Upgrade Claude Code plugin.",
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-008",
+      "epicId": "E02",
+      "title": "Implement shared runtime adapter contracts",
+      "description": "Native plugin architecture delivery item. Implement shared runtime adapter contracts through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-003"
+      ],
+      "assignedRole": "Runtime Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement shared runtime adapter contracts.",
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-009",
+      "epicId": "E02",
+      "title": "Expose shared operations through supported MCP interfaces",
+      "description": "Native plugin architecture delivery item. Expose shared operations through supported MCP interfaces through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-008",
+        "SDLC-082"
+      ],
+      "assignedRole": "Runtime Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Expose shared operations through supported MCP interfaces.",
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-010",
+      "epicId": "E02",
+      "title": "Verify plugin installation and execution",
+      "description": "Native plugin architecture delivery item. Verify plugin installation and execution through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-006",
+        "SDLC-007",
+        "SDLC-009"
+      ],
+      "assignedRole": "Runtime Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Verify plugin installation and execution.",
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the supported host entry point and record which runtime was installed."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-011",
+      "epicId": "E03",
+      "title": "Implement secure credential management",
+      "description": "AI models and BYOK delivery item. Implement secure credential management through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-082"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement secure credential management.",
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-012",
+      "epicId": "E03",
+      "title": "Integrate primary commercial providers",
+      "description": "AI models and BYOK delivery item. Integrate primary commercial providers through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-008",
+        "SDLC-011"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Integrate primary commercial providers.",
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-013",
+      "epicId": "E03",
+      "title": "Integrate local and compatible providers",
+      "description": "AI models and BYOK delivery item. Integrate local and compatible providers through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-008",
+        "SDLC-011"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Integrate local and compatible providers.",
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-014",
+      "epicId": "E03",
+      "title": "Implement model routing and fallback policies",
+      "description": "AI models and BYOK delivery item. Implement model routing and fallback policies through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-012",
+        "SDLC-013",
+        "SDLC-082"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement model routing and fallback policies.",
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-015",
+      "epicId": "E03",
+      "title": "Implement provider health and usage tracking",
+      "description": "AI models and BYOK delivery item. Implement provider health and usage tracking through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-012",
+        "SDLC-013"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement provider health and usage tracking.",
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise provider success and failure, and verify that credentials are absent from client and log output."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-016",
+      "epicId": "E04",
+      "title": "Implement durable workflow engine",
+      "description": "Persistent orchestration delivery item. Implement durable workflow engine through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-008",
+        "SDLC-081"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement durable workflow engine.",
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-017",
+      "epicId": "E04",
+      "title": "Implement queues, leases and idempotency",
+      "description": "Persistent orchestration delivery item. Implement queues, leases and idempotency through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-016"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement queues, leases and idempotency.",
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-018",
+      "epicId": "E04",
+      "title": "Implement automatic task dependencies and handoffs",
+      "description": "Persistent orchestration delivery item. Implement automatic task dependencies and handoffs through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-017",
+        "SDLC-029"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement automatic task dependencies and handoffs.",
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-019",
+      "epicId": "E04",
+      "title": "Implement recovery, retries and checkpoints",
+      "description": "Persistent orchestration delivery item. Implement recovery, retries and checkpoints through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-017"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement recovery, retries and checkpoints.",
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-020",
+      "epicId": "E04",
+      "title": "Implement pause, resume, cancel and scheduling",
+      "description": "Persistent orchestration delivery item. Implement pause, resume, cancel and scheduling through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-017",
+        "SDLC-019"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement pause, resume, cancel and scheduling.",
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the transition from persistent inputs and verify behavior after restart."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-021",
+      "epicId": "E05",
+      "title": "Implement persistent employee profiles",
+      "description": "Organization and employees delivery item. Implement persistent employee profiles through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-081"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement persistent employee profiles.",
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-022",
+      "epicId": "E05",
+      "title": "Implement hiring and staffing workflows",
+      "description": "Organization and employees delivery item. Implement hiring and staffing workflows through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-121"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement hiring and staffing workflows.",
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-023",
+      "epicId": "E05",
+      "title": "Implement skills and permission management",
+      "description": "Organization and employees delivery item. Implement skills and permission management through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-082"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement skills and permission management.",
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-024",
+      "epicId": "E05",
+      "title": "Implement availability and workload balancing",
+      "description": "Organization and employees delivery item. Implement availability and workload balancing through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-136"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement availability and workload balancing.",
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-025",
+      "epicId": "E05",
+      "title": "Implement employee history and performance records",
+      "description": "Organization and employees delivery item. Implement employee history and performance records through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-106"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement employee history and performance records.",
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted organization state and access for authorized and unauthorized actors."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-026",
+      "epicId": "E06",
+      "title": "Implement multi-project workspaces",
+      "description": "Project management delivery item. Implement multi-project workspaces through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-081"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement multi-project workspaces.",
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-027",
+      "epicId": "E06",
+      "title": "Implement epics, stories, tasks and defects",
+      "description": "Project management delivery item. Implement epics, stories, tasks and defects through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-026"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement epics, stories, tasks and defects.",
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-028",
+      "epicId": "E06",
+      "title": "Implement Kanban boards, sprints and roadmaps",
+      "description": "Project management delivery item. Implement Kanban boards, sprints and roadmaps through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-027"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement Kanban boards, sprints and roadmaps.",
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-029",
+      "epicId": "E06",
+      "title": "Implement dependencies and priorities",
+      "description": "Project management delivery item. Implement dependencies and priorities through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-027"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement dependencies and priorities.",
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-030",
+      "epicId": "E06",
+      "title": "Implement project memory and decisions",
+      "description": "Project management delivery item. Implement project memory and decisions through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-026"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement project memory and decisions.",
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the project entry point and verify persisted state and project boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-031",
+      "epicId": "E07",
+      "title": "Implement plain-English idea intake",
+      "description": "Product discovery delivery item. Implement plain-English idea intake through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-026",
+        "SDLC-027"
+      ],
+      "assignedRole": "Product Owner",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement plain-English idea intake.",
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-032",
+      "epicId": "E07",
+      "title": "Implement market and competitor research",
+      "description": "Product discovery delivery item. Implement market and competitor research through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-014",
+        "SDLC-031"
+      ],
+      "assignedRole": "Product Owner",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement market and competitor research.",
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-033",
+      "epicId": "E07",
+      "title": "Implement PRDs and acceptance criteria",
+      "description": "Product discovery delivery item. Implement PRDs and acceptance criteria through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-031",
+        "SDLC-032"
+      ],
+      "assignedRole": "Product Owner",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement PRDs and acceptance criteria.",
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-034",
+      "epicId": "E07",
+      "title": "Implement feasibility and architecture assessment",
+      "description": "Product discovery delivery item. Implement feasibility and architecture assessment through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-031",
+        "SDLC-032"
+      ],
+      "assignedRole": "Product Owner",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement feasibility and architecture assessment.",
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-035",
+      "epicId": "E07",
+      "title": "Implement roadmap and backlog generation",
+      "description": "Product discovery delivery item. Implement roadmap and backlog generation through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-033",
+        "SDLC-034"
+      ],
+      "assignedRole": "Product Owner",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement roadmap and backlog generation.",
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-036",
+      "epicId": "E08",
+      "title": "Implement employee messaging",
+      "description": "Owner chat delivery item. Implement employee messaging through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-081"
+      ],
+      "assignedRole": "Product Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement employee messaging.",
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-037",
+      "epicId": "E08",
+      "title": "Implement group and department channels",
+      "description": "Owner chat delivery item. Implement group and department channels through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-036"
+      ],
+      "assignedRole": "Product Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement group and department channels.",
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-038",
+      "epicId": "E08",
+      "title": "Convert instructions into tracked work",
+      "description": "Owner chat delivery item. Convert instructions into tracked work through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-027",
+        "SDLC-036"
+      ],
+      "assignedRole": "Product Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Convert instructions into tracked work.",
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-039",
+      "epicId": "E08",
+      "title": "Implement manual assignments and reassignment",
+      "description": "Owner chat delivery item. Implement manual assignments and reassignment through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-027"
+      ],
+      "assignedRole": "Product Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement manual assignments and reassignment.",
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-040",
+      "epicId": "E08",
+      "title": "Implement attachments, notifications and approvals",
+      "description": "Owner chat delivery item. Implement attachments, notifications and approvals through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-036",
+        "SDLC-082"
+      ],
+      "assignedRole": "Product Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement attachments, notifications and approvals.",
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Use a message from an authenticated owner and verify the resulting communication or task record."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-041",
+      "epicId": "E09",
+      "title": "Implement isolated Git worktrees",
+      "description": "Developer environments delivery item. Implement isolated Git worktrees through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-026",
+        "SDLC-077"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement isolated Git worktrees.",
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-042",
+      "epicId": "E09",
+      "title": "Implement sandbox lifecycle management",
+      "description": "Developer environments delivery item. Implement sandbox lifecycle management through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-041",
+        "SDLC-082"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement sandbox lifecycle management.",
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-043",
+      "epicId": "E09",
+      "title": "Implement branch-specific previews",
+      "description": "Developer environments delivery item. Implement branch-specific previews through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-042"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement branch-specific previews.",
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-044",
+      "epicId": "E09",
+      "title": "Implement restricted code and terminal access",
+      "description": "Developer environments delivery item. Implement restricted code and terminal access through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-042",
+        "SDLC-082"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement restricted code and terminal access.",
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-045",
+      "epicId": "E09",
+      "title": "Implement resource limits and cleanup",
+      "description": "Developer environments delivery item. Implement resource limits and cleanup through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-042"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement resource limits and cleanup.",
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run a task against a local repository and verify workspace isolation and resource cleanup."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-046",
+      "epicId": "E10",
+      "title": "Implement build, lint and static checks",
+      "description": "Developer quality gates delivery item. Implement build, lint and static checks through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-042"
+      ],
+      "assignedRole": "Developer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement build, lint and static checks.",
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-047",
+      "epicId": "E10",
+      "title": "Implement unit and component tests",
+      "description": "Developer quality gates delivery item. Implement unit and component tests through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-046"
+      ],
+      "assignedRole": "Developer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement unit and component tests.",
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-048",
+      "epicId": "E10",
+      "title": "Implement integration and API tests",
+      "description": "Developer quality gates delivery item. Implement integration and API tests through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-046"
+      ],
+      "assignedRole": "Developer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement integration and API tests.",
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-049",
+      "epicId": "E10",
+      "title": "Require trusted exact-commit evidence",
+      "description": "Developer quality gates delivery item. Require trusted exact-commit evidence through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-046",
+        "SDLC-047",
+        "SDLC-048"
+      ],
+      "assignedRole": "Developer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Require trusted exact-commit evidence.",
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-050",
+      "epicId": "E10",
+      "title": "Enforce developer self-test gates",
+      "description": "Developer quality gates delivery item. Enforce developer self-test gates through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-049"
+      ],
+      "assignedRole": "Developer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Enforce developer self-test gates.",
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-051",
+      "epicId": "E11",
+      "title": "Generate independent acceptance scenarios",
+      "description": "Independent QA and UAT delivery item. Generate independent acceptance scenarios through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-033",
+        "SDLC-050"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Generate independent acceptance scenarios.",
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-052",
+      "epicId": "E11",
+      "title": "Implement functional and regression tests",
+      "description": "Independent QA and UAT delivery item. Implement functional and regression tests through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-051"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement functional and regression tests.",
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-053",
+      "epicId": "E11",
+      "title": "Implement cross-browser and mobile tests",
+      "description": "Independent QA and UAT delivery item. Implement cross-browser and mobile tests through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-052"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement cross-browser and mobile tests.",
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-054",
+      "epicId": "E11",
+      "title": "Implement independent UAT gates",
+      "description": "Independent QA and UAT delivery item. Implement independent UAT gates through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-052"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement independent UAT gates.",
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-055",
+      "epicId": "E11",
+      "title": "Implement defect, repair and retesting workflows",
+      "description": "Independent QA and UAT delivery item. Implement defect, repair and retesting workflows through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-052",
+        "SDLC-027"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement defect, repair and retesting workflows.",
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-056",
+      "epicId": "E12",
+      "title": "Implement accessibility and visual regression",
+      "description": "Advanced testing delivery item. Implement accessibility and visual regression through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-052"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement accessibility and visual regression.",
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-057",
+      "epicId": "E12",
+      "title": "Implement performance and load testing",
+      "description": "Advanced testing delivery item. Implement performance and load testing through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-052"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement performance and load testing.",
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-058",
+      "epicId": "E12",
+      "title": "Implement security and dependency scanning",
+      "description": "Advanced testing delivery item. Implement security and dependency scanning through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-042"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement security and dependency scanning.",
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-059",
+      "epicId": "E12",
+      "title": "Implement mutation and contract testing",
+      "description": "Advanced testing delivery item. Implement mutation and contract testing through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-048"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement mutation and contract testing.",
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-060",
+      "epicId": "E12",
+      "title": "Implement AI evaluations and recovery testing",
+      "description": "Advanced testing delivery item. Implement AI evaluations and recovery testing through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-019",
+        "SDLC-042"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement AI evaluations and recovery testing.",
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Record the tested revision, commands, tool results and coverage limits."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-061",
+      "epicId": "E13",
+      "title": "Implement live browser viewing",
+      "description": "Live testing laboratory delivery item. Implement live browser viewing through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-042",
+        "SDLC-082"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement live browser viewing.",
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-062",
+      "epicId": "E13",
+      "title": "Implement Playwright event and artifact capture",
+      "description": "Live testing laboratory delivery item. Implement Playwright event and artifact capture through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-042",
+        "SDLC-052"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement Playwright event and artifact capture.",
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-063",
+      "epicId": "E13",
+      "title": "Implement recordings, traces and replay",
+      "description": "Live testing laboratory delivery item. Implement recordings, traces and replay through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-062"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement recordings, traces and replay.",
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-064",
+      "epicId": "E13",
+      "title": "Implement controlled manual takeover",
+      "description": "Live testing laboratory delivery item. Implement controlled manual takeover through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-061",
+        "SDLC-082"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement controlled manual takeover.",
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-065",
+      "epicId": "E13",
+      "title": "Implement environment switching and evidence explorer",
+      "description": "Live testing laboratory delivery item. Implement environment switching and evidence explorer through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-061",
+        "SDLC-062"
+      ],
+      "assignedRole": "QA Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement environment switching and evidence explorer.",
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise an authenticated sandbox session and inspect artifacts tied to the test run."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-066",
+      "epicId": "E14",
+      "title": "Preserve and upgrade the existing office",
+      "description": "Virtual office upgrade delivery item. Preserve and upgrade the existing office through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-071"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Preserve and upgrade the existing office.",
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-067",
+      "epicId": "E14",
+      "title": "Connect animations to actual activity",
+      "description": "Virtual office upgrade delivery item. Connect animations to actual activity through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-066",
+        "SDLC-106"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Connect animations to actual activity.",
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-068",
+      "epicId": "E14",
+      "title": "Implement employee workstation inspection",
+      "description": "Virtual office upgrade delivery item. Implement employee workstation inspection through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-066",
+        "SDLC-107"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement employee workstation inspection.",
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-069",
+      "epicId": "E14",
+      "title": "Implement live collaboration rooms",
+      "description": "Virtual office upgrade delivery item. Implement live collaboration rooms through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-066",
+        "SDLC-108"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement live collaboration rooms.",
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-070",
+      "epicId": "E14",
+      "title": "Implement accessible 2D and mobile modes",
+      "description": "Virtual office upgrade delivery item. Implement accessible 2D and mobile modes through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-066"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement accessible 2D and mobile modes.",
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Drive the office with real worker events and verify the corresponding view state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-071",
+      "epicId": "E15",
+      "title": "Implement design system and tokens",
+      "description": "Modern web application delivery item. Implement design system and tokens through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-003"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement design system and tokens.",
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-072",
+      "epicId": "E15",
+      "title": "Build organization command center",
+      "description": "Modern web application delivery item. Build organization command center through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-026",
+        "SDLC-071"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Build organization command center.",
+        "Exercise the primary user flow and verify accessible operation and failure states.",
+        "Display the implementation backlog and its progress counts from canonical task records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-073",
+      "epicId": "E15",
+      "title": "Build developer and testing workspaces",
+      "description": "Modern web application delivery item. Build developer and testing workspaces through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-062",
+        "SDLC-071",
+        "SDLC-107"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Build developer and testing workspaces.",
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-074",
+      "epicId": "E15",
+      "title": "Implement command palette and notifications",
+      "description": "Modern web application delivery item. Implement command palette and notifications through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-071",
+        "SDLC-103"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement command palette and notifications.",
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-075",
+      "epicId": "E15",
+      "title": "Implement themes, accessibility and performance improvements",
+      "description": "Modern web application delivery item. Implement themes, accessibility and performance improvements through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-071"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement themes, accessibility and performance improvements.",
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the primary user flow and verify accessible operation and failure states."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-076",
+      "epicId": "E16",
+      "title": "Implement scoped GitHub authentication",
+      "description": "GitHub and CI/CD delivery item. Implement scoped GitHub authentication through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-081",
+        "SDLC-082"
+      ],
+      "assignedRole": "Release Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement scoped GitHub authentication.",
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-077",
+      "epicId": "E16",
+      "title": "Implement automated branches, commits and PRs",
+      "description": "GitHub and CI/CD delivery item. Implement automated branches, commits and PRs through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-076"
+      ],
+      "assignedRole": "Release Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement automated branches, commits and PRs.",
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-078",
+      "epicId": "E16",
+      "title": "Implement mandatory CI quality gates",
+      "description": "GitHub and CI/CD delivery item. Implement mandatory CI quality gates through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-004"
+      ],
+      "assignedRole": "Release Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement mandatory CI quality gates.",
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-079",
+      "epicId": "E16",
+      "title": "Implement integration and release workflows",
+      "description": "GitHub and CI/CD delivery item. Implement integration and release workflows through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-050",
+        "SDLC-054",
+        "SDLC-077",
+        "SDLC-078"
+      ],
+      "assignedRole": "Release Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement integration and release workflows.",
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-080",
+      "epicId": "E16",
+      "title": "Implement deployment approvals and rollback",
+      "description": "GitHub and CI/CD delivery item. Implement deployment approvals and rollback through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-079"
+      ],
+      "assignedRole": "Release Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement deployment approvals and rollback.",
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-081",
+      "epicId": "E17",
+      "title": "Implement authentication and tenant isolation",
+      "description": "Security and governance delivery item. Implement authentication and tenant isolation through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-003"
+      ],
+      "assignedRole": "Security Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement authentication and tenant isolation.",
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-082",
+      "epicId": "E17",
+      "title": "Implement RBAC and tool authorization",
+      "description": "Security and governance delivery item. Implement RBAC and tool authorization through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-081"
+      ],
+      "assignedRole": "Security Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement RBAC and tool authorization.",
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-083",
+      "epicId": "E17",
+      "title": "Fix path validation and sensitive logging issues",
+      "description": "Security and governance delivery item. Fix path validation and sensitive logging issues through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-001"
+      ],
+      "assignedRole": "Security Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Fix path validation and sensitive logging issues.",
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-084",
+      "epicId": "E17",
+      "title": "Implement prompt-injection and secret protection",
+      "description": "Security and governance delivery item. Implement prompt-injection and secret protection through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-011",
+        "SDLC-042",
+        "SDLC-082",
+        "SDLC-083"
+      ],
+      "assignedRole": "Security Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement prompt-injection and secret protection.",
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-085",
+      "epicId": "E17",
+      "title": "Implement audit logs and adversarial tests",
+      "description": "Security and governance delivery item. Implement audit logs and adversarial tests through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-081",
+        "SDLC-082",
+        "SDLC-083"
+      ],
+      "assignedRole": "Security Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement audit logs and adversarial tests.",
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-086",
+      "epicId": "E18",
+      "title": "Implement atomic budget reservations",
+      "description": "Budget and observability delivery item. Implement atomic budget reservations through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-011",
+        "SDLC-017"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement atomic budget reservations.",
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-087",
+      "epicId": "E18",
+      "title": "Implement usage analytics",
+      "description": "Budget and observability delivery item. Implement usage analytics through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-015",
+        "SDLC-086"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement usage analytics.",
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-088",
+      "epicId": "E18",
+      "title": "Implement structured events and OpenTelemetry",
+      "description": "Budget and observability delivery item. Implement structured events and OpenTelemetry through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-082",
+        "SDLC-083"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement structured events and OpenTelemetry.",
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-089",
+      "epicId": "E18",
+      "title": "Implement provider and resource limits",
+      "description": "Budget and observability delivery item. Implement provider and resource limits through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-042",
+        "SDLC-087"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement provider and resource limits.",
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-090",
+      "epicId": "E18",
+      "title": "Implement health dashboards and alerts",
+      "description": "Budget and observability delivery item. Implement health dashboards and alerts through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-088",
+        "SDLC-089"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement health dashboards and alerts.",
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify the recorded event or usage data against actual execution and enforcement."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-091",
+      "epicId": "E19",
+      "title": "Implement local Docker Compose",
+      "description": "Infrastructure delivery item. Implement local Docker Compose through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-004",
+        "SDLC-092"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement local Docker Compose.",
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-092",
+      "epicId": "E19",
+      "title": "Implement migrations and artifact storage",
+      "description": "Infrastructure delivery item. Implement migrations and artifact storage through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-004",
+        "SDLC-081"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement migrations and artifact storage.",
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-093",
+      "epicId": "E19",
+      "title": "Implement backup and recovery",
+      "description": "Infrastructure delivery item. Implement backup and recovery through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-092"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement backup and recovery.",
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-094",
+      "epicId": "E19",
+      "title": "Implement secure self-hosted deployment",
+      "description": "Infrastructure delivery item. Implement secure self-hosted deployment through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-091",
+        "SDLC-093"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement secure self-hosted deployment.",
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-095",
+      "epicId": "E19",
+      "title": "Implement optional hosted architecture",
+      "description": "Infrastructure delivery item. Implement optional hosted architecture through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-094"
+      ],
+      "assignedRole": "DevOps Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement optional hosted architecture.",
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented procedures from a clean local environment and record resulting state."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-096",
+      "epicId": "E20",
+      "title": "Run regression and integration suites",
+      "description": "Platform verification delivery item. Run regression and integration suites through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-050",
+        "SDLC-052",
+        "SDLC-078"
+      ],
+      "assignedRole": "QA Lead",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Run regression and integration suites.",
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-097",
+      "epicId": "E20",
+      "title": "Run native plugin compatibility tests",
+      "description": "Platform verification delivery item. Run native plugin compatibility tests through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-010"
+      ],
+      "assignedRole": "QA Lead",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Run native plugin compatibility tests.",
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-098",
+      "epicId": "E20",
+      "title": "Run idea-to-pull-request demonstration",
+      "description": "Platform verification delivery item. Run idea-to-pull-request demonstration through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-032",
+        "SDLC-035",
+        "SDLC-041",
+        "SDLC-054",
+        "SDLC-077"
+      ],
+      "assignedRole": "QA Lead",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Run idea-to-pull-request demonstration.",
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-099",
+      "epicId": "E20",
+      "title": "Complete documentation and onboarding",
+      "description": "Platform verification delivery item. Complete documentation and onboarding through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-010",
+        "SDLC-094"
+      ],
+      "assignedRole": "QA Lead",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Complete documentation and onboarding.",
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-100",
+      "epicId": "E20",
+      "title": "Prepare verified release candidate",
+      "description": "Platform verification delivery item. Prepare verified release candidate through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-096",
+        "SDLC-097",
+        "SDLC-098",
+        "SDLC-099",
+        "SDLC-080"
+      ],
+      "assignedRole": "QA Lead",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Prepare verified release candidate.",
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-101",
+      "epicId": "E21",
+      "title": "Implement incident detection",
+      "description": "Incident management delivery item. Implement incident detection through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-019",
+        "SDLC-088"
+      ],
+      "assignedRole": "Operations Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement incident detection.",
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-102",
+      "epicId": "E21",
+      "title": "Implement timeout and crash recovery",
+      "description": "Incident management delivery item. Implement timeout and crash recovery through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-019",
+        "SDLC-101"
+      ],
+      "assignedRole": "Operations Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement timeout and crash recovery.",
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-103",
+      "epicId": "E21",
+      "title": "Implement owner alerts and escalation",
+      "description": "Incident management delivery item. Implement owner alerts and escalation through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-101"
+      ],
+      "assignedRole": "Operations Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement owner alerts and escalation.",
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-104",
+      "epicId": "E21",
+      "title": "Implement incident timelines and root-cause reports",
+      "description": "Incident management delivery item. Implement incident timelines and root-cause reports through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-101",
+        "SDLC-106"
+      ],
+      "assignedRole": "Operations Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement incident timelines and root-cause reports.",
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-105",
+      "epicId": "E21",
+      "title": "Implement acknowledgement and resolution",
+      "description": "Incident management delivery item. Implement acknowledgement and resolution through the supported workflow, with durable evidence where applicable.",
+      "priority": "P1",
+      "dependencies": [
+        "SDLC-103",
+        "SDLC-104"
+      ],
+      "assignedRole": "Operations Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement acknowledgement and resolution.",
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-106",
+      "epicId": "E22",
+      "title": "Stream actual messages and sanitized tool events",
+      "description": "Live observability delivery item. Stream actual messages and sanitized tool events through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-016",
+        "SDLC-083",
+        "SDLC-088"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Stream actual messages and sanitized tool events.",
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-107",
+      "epicId": "E22",
+      "title": "Implement live workstation inspection",
+      "description": "Live observability delivery item. Implement live workstation inspection through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-044",
+        "SDLC-106"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement live workstation inspection.",
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-108",
+      "epicId": "E22",
+      "title": "Implement real meeting transcripts",
+      "description": "Live observability delivery item. Implement real meeting transcripts through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-106",
+        "SDLC-141"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement real meeting transcripts.",
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-109",
+      "epicId": "E22",
+      "title": "Implement searchable activity history",
+      "description": "Live observability delivery item. Implement searchable activity history through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-106"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement searchable activity history.",
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-110",
+      "epicId": "E22",
+      "title": "Distinguish live, stale, simulated and unavailable data",
+      "description": "Live observability delivery item. Distinguish live, stale, simulated and unavailable data through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-106",
+        "SDLC-109"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Distinguish live, stale, simulated and unavailable data.",
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-111",
+      "epicId": "E23",
+      "title": "Build administration workspace",
+      "description": "Administration portal delivery item. Build administration workspace through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-071",
+        "SDLC-112"
+      ],
+      "assignedRole": "Administrator",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Build administration workspace.",
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-112",
+      "epicId": "E23",
+      "title": "Implement administrative RBAC",
+      "description": "Administration portal delivery item. Implement administrative RBAC through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-081",
+        "SDLC-082"
+      ],
+      "assignedRole": "Administrator",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement administrative RBAC.",
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-113",
+      "epicId": "E23",
+      "title": "Implement organization configuration registry",
+      "description": "Administration portal delivery item. Implement organization configuration registry through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-112"
+      ],
+      "assignedRole": "Administrator",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement organization configuration registry.",
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-114",
+      "epicId": "E23",
+      "title": "Implement configuration validation and audits",
+      "description": "Administration portal delivery item. Implement configuration validation and audits through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-112"
+      ],
+      "assignedRole": "Administrator",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement configuration validation and audits.",
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-115",
+      "epicId": "E23",
+      "title": "Implement configuration rollback",
+      "description": "Administration portal delivery item. Implement configuration rollback through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-114",
+        "SDLC-117"
+      ],
+      "assignedRole": "Administrator",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement configuration rollback.",
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the authorized administration flow and verify persisted audit or version records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-116",
+      "epicId": "E24",
+      "title": "Implement Markdown and YAML editor",
+      "description": "Skills and prompt studio delivery item. Implement Markdown and YAML editor through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-111"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement Markdown and YAML editor.",
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-117",
+      "epicId": "E24",
+      "title": "Implement skill and role versioning",
+      "description": "Skills and prompt studio delivery item. Implement skill and role versioning through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-113"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement skill and role versioning.",
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-118",
+      "epicId": "E24",
+      "title": "Implement sandbox evaluations",
+      "description": "Skills and prompt studio delivery item. Implement sandbox evaluations through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-042",
+        "SDLC-117"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement sandbox evaluations.",
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-119",
+      "epicId": "E24",
+      "title": "Implement controlled publishing and assignment",
+      "description": "Skills and prompt studio delivery item. Implement controlled publishing and assignment through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-118",
+        "SDLC-082"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement controlled publishing and assignment.",
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-120",
+      "epicId": "E24",
+      "title": "Implement import, export and Git synchronization",
+      "description": "Skills and prompt studio delivery item. Implement import, export and Git synchronization through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-119",
+        "SDLC-076"
+      ],
+      "assignedRole": "Platform Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement import, export and Git synchronization.",
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify validated drafts and published versions against policy and pinned work."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-121",
+      "epicId": "E25",
+      "title": "Implement dynamic role registry",
+      "description": "Roles and recruitment delivery item. Implement dynamic role registry through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-023",
+        "SDLC-113"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement dynamic role registry.",
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-122",
+      "epicId": "E25",
+      "title": "Implement custom role creation and editing",
+      "description": "Roles and recruitment delivery item. Implement custom role creation and editing through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-121"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement custom role creation and editing.",
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-123",
+      "epicId": "E25",
+      "title": "Implement HR skill-gap analysis",
+      "description": "Roles and recruitment delivery item. Implement HR skill-gap analysis through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-032",
+        "SDLC-121",
+        "SDLC-137",
+        "SDLC-086"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement HR skill-gap analysis.",
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-124",
+      "epicId": "E25",
+      "title": "Implement hiring and onboarding",
+      "description": "Roles and recruitment delivery item. Implement hiring and onboarding through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-122",
+        "SDLC-123"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement hiring and onboarding.",
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-125",
+      "epicId": "E25",
+      "title": "Implement probation, replacement and offboarding",
+      "description": "Roles and recruitment delivery item. Implement probation, replacement and offboarding through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-124"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement probation, replacement and offboarding.",
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a custom role and verify persisted workforce records and permission boundaries."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-126",
+      "epicId": "E26",
+      "title": "Implement scheduled technology research",
+      "description": "Continuous learning delivery item. Implement scheduled technology research through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-020",
+        "SDLC-032",
+        "SDLC-086"
+      ],
+      "assignedRole": "Researcher",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement scheduled technology research.",
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-127",
+      "epicId": "E26",
+      "title": "Implement official release and advisory tracking",
+      "description": "Continuous learning delivery item. Implement official release and advisory tracking through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-126"
+      ],
+      "assignedRole": "Researcher",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement official release and advisory tracking.",
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-128",
+      "epicId": "E26",
+      "title": "Implement skill improvement proposals",
+      "description": "Continuous learning delivery item. Implement skill improvement proposals through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-117",
+        "SDLC-127"
+      ],
+      "assignedRole": "Researcher",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement skill improvement proposals.",
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-129",
+      "epicId": "E26",
+      "title": "Implement learning assessments",
+      "description": "Continuous learning delivery item. Implement learning assessments through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-118",
+        "SDLC-128"
+      ],
+      "assignedRole": "Researcher",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement learning assessments.",
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-130",
+      "epicId": "E26",
+      "title": "Implement controlled skill updates",
+      "description": "Continuous learning delivery item. Implement controlled skill updates through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-119",
+        "SDLC-129"
+      ],
+      "assignedRole": "Researcher",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement controlled skill updates.",
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Run against dated official sources and verify provenance and approval records."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-131",
+      "epicId": "E27",
+      "title": "Implement employee career profiles",
+      "description": "Career management delivery item. Implement employee career profiles through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-025"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement employee career profiles.",
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-132",
+      "epicId": "E27",
+      "title": "Implement evidence-based performance reviews",
+      "description": "Career management delivery item. Implement evidence-based performance reviews through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-131",
+        "SDLC-087"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement evidence-based performance reviews.",
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-133",
+      "epicId": "E27",
+      "title": "Implement promotions",
+      "description": "Career management delivery item. Implement promotions through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-132",
+        "SDLC-125"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement promotions.",
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-134",
+      "epicId": "E27",
+      "title": "Implement transfers and reporting hierarchy",
+      "description": "Career management delivery item. Implement transfers and reporting hierarchy through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-125",
+        "SDLC-131"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement transfers and reporting hierarchy.",
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-135",
+      "epicId": "E27",
+      "title": "Implement achievements and recognition",
+      "description": "Career management delivery item. Implement achievements and recognition through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-132",
+        "SDLC-079"
+      ],
+      "assignedRole": "HR Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement achievements and recognition.",
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify career changes and reports against authorized measurable evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-136",
+      "epicId": "E28",
+      "title": "Implement company shifts and schedules",
+      "description": "Workforce management delivery item. Implement company shifts and schedules through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-020"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement company shifts and schedules.",
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-137",
+      "epicId": "E28",
+      "title": "Implement attendance and execution tracking",
+      "description": "Workforce management delivery item. Implement attendance and execution tracking through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-136",
+        "SDLC-106"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement attendance and execution tracking.",
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-138",
+      "epicId": "E28",
+      "title": "Implement breaks and downtime",
+      "description": "Workforce management delivery item. Implement breaks and downtime through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-136"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement breaks and downtime.",
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-139",
+      "epicId": "E28",
+      "title": "Implement leave and holiday coverage",
+      "description": "Workforce management delivery item. Implement leave and holiday coverage through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-136",
+        "SDLC-138"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement leave and holiday coverage.",
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-140",
+      "epicId": "E28",
+      "title": "Implement 24/7 rotation and task handovers",
+      "description": "Workforce management delivery item. Implement 24/7 rotation and task handovers through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-018",
+        "SDLC-137",
+        "SDLC-139"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement 24/7 rotation and task handovers.",
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise schedule boundaries and verify continuity of real execution and task ownership."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-141",
+      "epicId": "E29",
+      "title": "Implement calendar and meetings",
+      "description": "Meetings and culture delivery item. Implement calendar and meetings through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-021",
+        "SDLC-026"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement calendar and meetings.",
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-142",
+      "epicId": "E29",
+      "title": "Implement standups and town halls",
+      "description": "Meetings and culture delivery item. Implement standups and town halls through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-108",
+        "SDLC-141"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement standups and town halls.",
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-143",
+      "epicId": "E29",
+      "title": "Implement celebrations and announcements",
+      "description": "Meetings and culture delivery item. Implement celebrations and announcements through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-079",
+        "SDLC-141"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement celebrations and announcements.",
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-144",
+      "epicId": "E29",
+      "title": "Implement optional recreation simulations",
+      "description": "Meetings and culture delivery item. Implement optional recreation simulations through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-141",
+        "SDLC-143"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement optional recreation simulations.",
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-145",
+      "epicId": "E29",
+      "title": "Implement meeting decisions and follow-up tasks",
+      "description": "Meetings and culture delivery item. Implement meeting decisions and follow-up tasks through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-037",
+        "SDLC-141",
+        "SDLC-027"
+      ],
+      "assignedRole": "Delivery Manager",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement meeting decisions and follow-up tasks.",
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Verify persisted events and trace any decisions and recognition to real workflow evidence."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-146",
+      "epicId": "E30",
+      "title": "Implement external integration registry",
+      "description": "Integrations marketplace delivery item. Implement external integration registry through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-082"
+      ],
+      "assignedRole": "Integration Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement external integration registry.",
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-147",
+      "epicId": "E30",
+      "title": "Implement scoped credentials and permissions",
+      "description": "Integrations marketplace delivery item. Implement scoped credentials and permissions through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-011",
+        "SDLC-146"
+      ],
+      "assignedRole": "Integration Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement scoped credentials and permissions.",
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-148",
+      "epicId": "E30",
+      "title": "Implement approved MCP server management",
+      "description": "Integrations marketplace delivery item. Implement approved MCP server management through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-009",
+        "SDLC-147"
+      ],
+      "assignedRole": "Integration Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement approved MCP server management.",
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-149",
+      "epicId": "E30",
+      "title": "Implement external application adapters",
+      "description": "Integrations marketplace delivery item. Implement external application adapters through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-147"
+      ],
+      "assignedRole": "Integration Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement external application adapters.",
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-150",
+      "epicId": "E30",
+      "title": "Implement integration health and revocation",
+      "description": "Integrations marketplace delivery item. Implement integration health and revocation through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-148",
+        "SDLC-149"
+      ],
+      "assignedRole": "Integration Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement integration health and revocation.",
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise a verified connector using scoped authorization and inspect audited access and revocation behavior."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-151",
+      "epicId": "E31",
+      "title": "Implement configurable office floors",
+      "description": "Advanced virtual office delivery item. Implement configurable office floors through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-066",
+        "SDLC-111"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement configurable office floors.",
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-152",
+      "epicId": "E31",
+      "title": "Connect execution events to movement",
+      "description": "Advanced virtual office delivery item. Connect execution events to movement through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-067",
+        "SDLC-151"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Connect execution events to movement.",
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-153",
+      "epicId": "E31",
+      "title": "Implement learning, cafeteria and recreation areas",
+      "description": "Advanced virtual office delivery item. Implement learning, cafeteria and recreation areas through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-151",
+        "SDLC-126"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement learning, cafeteria and recreation areas.",
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-154",
+      "epicId": "E31",
+      "title": "Implement office navigation and interactions",
+      "description": "Advanced virtual office delivery item. Implement office navigation and interactions through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-068",
+        "SDLC-069",
+        "SDLC-153"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement office navigation and interactions.",
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-155",
+      "epicId": "E31",
+      "title": "Implement accessibility and rendering optimization",
+      "description": "Advanced virtual office delivery item. Implement accessibility and rendering optimization through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-070",
+        "SDLC-152",
+        "SDLC-154"
+      ],
+      "assignedRole": "UI Engineer",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement accessibility and rendering optimization.",
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Exercise the layout against real activity and verify accessible navigation."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-156",
+      "epicId": "E32",
+      "title": "Implement company objectives and key results",
+      "description": "Organization intelligence delivery item. Implement company objectives and key results through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-026",
+        "SDLC-072"
+      ],
+      "assignedRole": "CEO",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement company objectives and key results.",
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-157",
+      "epicId": "E32",
+      "title": "Implement CEO business reviews",
+      "description": "Organization intelligence delivery item. Implement CEO business reviews through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-156",
+        "SDLC-087",
+        "SDLC-158"
+      ],
+      "assignedRole": "CEO",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement CEO business reviews.",
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-158",
+      "epicId": "E32",
+      "title": "Implement department capacity and quality analytics",
+      "description": "Organization intelligence delivery item. Implement department capacity and quality analytics through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-087",
+        "SDLC-137"
+      ],
+      "assignedRole": "CEO",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement department capacity and quality analytics.",
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-159",
+      "epicId": "E32",
+      "title": "Implement cost-aware workforce optimization",
+      "description": "Organization intelligence delivery item. Implement cost-aware workforce optimization through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-123",
+        "SDLC-158",
+        "SDLC-086"
+      ],
+      "assignedRole": "CEO",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Implement cost-aware workforce optimization.",
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    },
+    {
+      "id": "SDLC-160",
+      "epicId": "E32",
+      "title": "Verify the complete organizational lifecycle",
+      "description": "Organization intelligence delivery item. Verify the complete organizational lifecycle through the supported workflow, with durable evidence where applicable.",
+      "priority": "P2",
+      "dependencies": [
+        "SDLC-100",
+        "SDLC-130",
+        "SDLC-140",
+        "SDLC-145",
+        "SDLC-150",
+        "SDLC-155",
+        "SDLC-157",
+        "SDLC-159"
+      ],
+      "assignedRole": "CEO",
+      "assignedAgent": null,
+      "acceptanceCriteria": [
+        "Demonstrate the requested outcome: Verify the complete organizational lifecycle.",
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "status": "TODO",
+      "branch": "sdlc-codex",
+      "changedFiles": [],
+      "testRequirements": [
+        "Recompute the result from actual execution records and compare it with the report."
+      ],
+      "actualTestResults": [],
+      "evidenceReferences": [],
+      "commitSha": null,
+      "blockers": [],
+      "retryCount": 0,
+      "lastUpdate": "2026-12-02"
+    }
+  ]
+}
