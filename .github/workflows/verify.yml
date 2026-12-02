@@ -1,0 +1,39 @@
+name: Verify
+
+on:
+  push:
+    branches: [main, sdlc-codex]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  office:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: plugins/sdlc-team/office/web/package-lock.json
+      - name: Office server tests
+        run: node --test plugins/sdlc-team/office/server/test/*.test.mjs
+      - name: Build office web
+        working-directory: plugins/sdlc-team/office/web
+        run: npm ci && npm run build
+  guards:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: plugins/sdlc-team
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deployment guard
+        run: bash tests/run-guard-tests.sh scripts/deploy-guard.sh tests/guard-cases.txt
+      - name: Configured non-production environments
+        env:
+          SDLC_GUARD_AUTO_ENVS: dev|qa
+        run: bash tests/run-guard-tests.sh scripts/deploy-guard.sh tests/guard-auto-envs.txt

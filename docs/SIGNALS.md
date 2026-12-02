@@ -9,9 +9,9 @@ These are written the moment they happen and reach the browser within about a se
 | Signal | Comes from | What it drives |
 |---|---|---|
 | A teammate's agent run starts and finishes | Claude Code hooks `SubagentStart` / `SubagentStop` (`scripts/usage-tracker.sh`) | **Working** while a run is open, **Idle** when it finishes; hours, tokens and cost |
-| Every tool call: search query, web page, command, file, hand-off, question | Hooks `PreToolUse` (searches, web pages, hand-offs, questions) and `PostToolUse` (every tool, with its duration) (`scripts/presence-hook.sh`) | The "now doing" line, the search & tool log, and re-confirming Working |
+| Tool name, category, phase, and duration | Hooks `PreToolUse` (searches, web pages, hand-offs, questions) and `PostToolUse` (every tool, with its duration) (`scripts/presence-hook.sh`) | The "now doing" line, the search & tool log, and re-confirming Working |
 | Claude Code needs you (permission prompt, input, elicitation) | Hook `Notification` | **Waiting on you**, a pop-up alert with sound, the bell count |
-| What someone says in a meeting | Hooks `SubagentStop` and `Stop` while a meeting is open: the reply's `Says:` line, else its first sentence | The live meeting and standup transcripts |
+| What someone says in a meeting | Explicit `sdlc-log` events. Set `SDLC_CAPTURE_MEETING_EXCERPTS=1` in the Claude Code process to also capture reply excerpts during open meetings. | The live meeting and standup transcripts |
 | Claude Code stops on a rate limit / resumes after one | Hook `StopFailure` (`rate_limit`) / `Notification` (`quota_auto_resume_fired`) | **Everyone On break** until the window resets or work resumes |
 | You type in Claude Code / the lead finishes a turn | Hooks `UserPromptSubmit` / `Stop` | Clears notification alerts; the lead's Working / Idle |
 | A session opens or closes | Hooks `SessionStart` / `SessionEnd` | Lead Off duty after the session ends; runs cut short become No current status ("session ended during work") |
@@ -46,8 +46,12 @@ Real work beats the schedule: someone with an open agent run shows Working even 
 
 ## GitHub workflows
 
-Neither the plugin's repository nor a new product's repository has GitHub Actions workflows, so GitHub reports nothing on its own. GitHub can't push events to a server on your machine either. The office therefore pulls from GitHub (pull requests via `gh`) and from local git (branches, commits), and the deploy guard now asks before `gh workflow run` triggers a deployment workflow.
+The repository CI builds the office bundle and verifies the existing presence and deployment guard checks. The office reads repository branches and commits from local Git and pull requests through the GitHub CLI. A new product repo needs its own workflows.
+
+## Local event privacy
+
+Automatic signals omit tool arguments, user prompt text, provider error details, and notification message bodies. Explicit project events and opt-in meeting excerpts can contain project content. Keep office logs private and review existing logs from older versions before retaining or sharing them. The office loads the newest 256 KiB of each activity stream on startup and when a burst exceeds one polling window. Full history remains on disk.
 
 ## Tested
 
-`node --test office/server/test/` covers the presence rules (status changes, quiet periods, schedules, usage windows, session end, alerts, meetings, several tasks). `office/test/live.e2e.cjs` drives a real browser against a real server: status changes in place without a reload, a quiet period ending in No current status with the last known status, an explicit break, a pop-up alert with sound that clears when answered, a usage break and the new-day banner, replay that keeps its position while live events arrive, and a server outage — stale labels, then automatic reconnection that delivers the events written while it was down.
+`node --test office/server/test/*.test.mjs` covers the presence rules (status changes, quiet periods, schedules, usage windows, session end, alerts, meetings, several tasks). `office/test/live.e2e.cjs` drives a real browser against a real server: status changes in place without a reload, a quiet period ending in No current status with the last known status, an explicit break, a pop-up alert with sound that clears when answered, a usage break and the new-day banner, replay that keeps its position while live events arrive, and a server outage — stale labels, then automatic reconnection that delivers the events written while it was down.
