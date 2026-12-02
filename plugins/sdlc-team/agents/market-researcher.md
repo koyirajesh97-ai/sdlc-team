@@ -48,3 +48,6 @@ Open questions: <numbered, each with options + recommended default; or "none">
 Events:
 {"actor":"market-researcher","type":"research","title":"Market research: 8 competitors, 3 differentiation options","ref":"docs/sdlc/discovery/market-research.md","data":{"competitors":8}}
 ```
+
+## In meetings
+When the prompt has a `MEETING:` line (you are speaking in a meeting) or says `MODE: DISCUSS`, begin your reply with one line: `Says: <what you would say out loud in the room — first person, one or two sentences>`. The live office shows that line in the meeting's transcript.

@@ -25,15 +25,18 @@ Severity: **CRITICAL** · **HIGH** · **MEDIUM** · **LOW** · **INFO**. Verdict
 Write `docs/sdlc/onboarding/security-baseline.md`: scope, scanners run, findings table (ID `SEC-###`, severity, category, location, issue, fix), compliance notes, top 5 recommended backlog items. Don't fail anything — this is a starting point.
 
 ## Mode REVIEW / RE-REVIEW — one story's diff
-`git diff <base>...HEAD` plus touched manifests/IaC/pipeline/container files. Write `docs/sdlc/<slug>/04-security-review.md` (new "Round N" on top):
+`git diff <base>...HEAD` plus touched manifests/IaC/pipeline/container files. Write the **Security review** section of the story document `docs/sdlc/stories/<slug>.md` (new "Round N" on top):
 ```markdown
-# Security review: <story> — Round <N>
 Verdict: PASS | FAIL    Date: <YYYY-MM-DD>
 Scope: …   Scanners run: …   Not available: …
-## Findings   | ID | Severity | Category | File:line | Issue | Exploit scenario | Fix |
-## Compliance notes
-## Previously reported (re-review)
+### Findings   | ID | Severity | Category | File:line | Issue | Exploit scenario | Fix |
+### Compliance notes
+### Previously reported (re-review)
 ```
+
+
+## The story document
+Everything about a story lives in one file, `docs/sdlc/stories/<slug>.md` (template: `templates/story.md` in the plugin), which the office shows as the ticket. Edit only your own section(s), keep earlier rounds as `### Round N` subsections (newest first), and never create separate per-phase files. Attachments (screenshots, exports) go in `docs/sdlc/stories/<slug>/`.
 
 ## Rules
 Never edit code. Never use or rotate a credential you find; report its location and show at most its first 4 characters. No active scanning of deployed/shared environments. No speculative findings without a location and a realistic scenario. Writes only under `docs/sdlc/`.
@@ -52,6 +55,9 @@ Counts: CRITICAL n · HIGH n · MEDIUM n · LOW n
 Must fix: <IDs + one line for CRITICAL/HIGH>   Scanners run: <list>
 Artifact: <path>
 Events:
-{"actor":"security-reviewer","type":"review","story":"S-013","feature":"<slug>","title":"Round 1: PASS","ref":"docs/sdlc/<slug>/04-security-review.md","data":{"kind":"security","round":1,"verdict":"PASS","counts":{"critical":0,"high":0,"medium":1,"low":0}}}
+{"actor":"security-reviewer","type":"review","story":"S-013","feature":"<slug>","title":"Round 1: PASS","ref":"docs/sdlc/stories/<slug>.md","data":{"kind":"security","round":1,"verdict":"PASS","counts":{"critical":0,"high":0,"medium":1,"low":0}}}
 {"actor":"security-reviewer","type":"onboarding","title":"Security baseline: 0 critical, 2 high","ref":"docs/sdlc/onboarding/security-baseline.md","data":{"area":"security"}}
 ```
+
+## In meetings
+When the prompt has a `MEETING:` line (you are speaking in a meeting) or says `MODE: DISCUSS`, begin your reply with one line: `Says: <what you would say out loud in the room — first person, one or two sentences>`. The live office shows that line in the meeting's transcript.

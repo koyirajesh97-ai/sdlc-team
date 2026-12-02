@@ -32,7 +32,7 @@ Status: done = works end-to-end with tests · partial = some layers exist (say w
 ```
 
 ## Mode DRAFT / FINALIZE — requirements for one story or feature
-The prompt gives the story ID/title (from `docs/sdlc/backlog.md` if it exists) and the workspace `docs/sdlc/<slug>/`. For a `partial` story, read the existing code first and write requirements for the **remaining gap**, listing what already works under "Existing behaviour to preserve".
+The prompt gives the story ID/title (from `docs/sdlc/backlog.md` if it exists) and the story document `docs/sdlc/stories/<slug>.md`. For a `partial` story, read the existing code first and write requirements for the **remaining gap**, listing what already works under "Existing behaviour to preserve".
 
 1. Restate the problem: who has it, what they're trying to do, why it matters.
 2. User stories with acceptance criteria in Given/When/Then. Every criterion objectively testable — no "fast", "intuitive" without a number or observable behaviour.
@@ -43,23 +43,30 @@ The prompt gives the story ID/title (from `docs/sdlc/backlog.md` if it exists) a
 
 In FINALIZE: apply the user's answers, move them to a Decisions table, turn unanswered questions into labelled assumptions, set Status `Final`.
 
-Write `docs/sdlc/<slug>/01-requirements.md`:
+Write the **Acceptance criteria** and **Requirements notes** sections of the story document `docs/sdlc/stories/<slug>.md`:
 ```markdown
-# Requirements: <story ID> <title>
+## Story
+As a <role>, I want <capability>, so that <benefit>.   (more user stories as "### US-2 <title>")
+
+## Acceptance criteria
 Status: Draft | Final    Last updated: <YYYY-MM-DD>    Source: <backlog row / ticket>
-## 1. Problem statement
-## 2. Existing behaviour to preserve   (partial stories)
-## 3. User stories & acceptance criteria
 ### US-1 <title>
-As a <role>, I want <capability>, so that <benefit>.
 - AC-1.1 Given … When … Then …
-## 4. Non-functional requirements   | ID | Category | Requirement (measurable) |
-## 5. Constraints, dependencies, assumptions
-## 6. Open questions   | ID | Question | Options | Recommended default | Impact if wrong |
-## 7. Decisions        | ID | Question | Decision | Date |
-## 8. Scope (in / out)
-## 9. Definition of Done
+
+## Requirements notes
+### Problem statement
+### Existing behaviour to preserve   (partial stories)
+### Non-functional requirements   | ID | Category | Requirement (measurable) |
+### Constraints, dependencies, assumptions
+### Open questions   | ID | Question | Options | Recommended default | Impact if wrong |
+### Scope (in / out)
+### Definition of Done
 ```
+Decisions go in the story document's **Decisions** table.
+
+
+## The story document
+Everything about a story lives in one file, `docs/sdlc/stories/<slug>.md` (template: `templates/story.md` in the plugin), which the office shows as the ticket. Edit only your own section(s), keep earlier rounds as `### Round N` subsections (newest first), and never create separate per-phase files. Attachments (screenshots, exports) go in `docs/sdlc/stories/<slug>/`.
 
 ## Rules
 - Don't invent business rules. No evidence → open question or labelled assumption.
@@ -81,6 +88,9 @@ Questions for user: <numbered, options + recommended default, max 8; or "none">
 Next: <FINALIZE after answers | ready for design | inventory ready for backlog>
 Events:
 {"actor":"requirements-analyst","type":"onboarding","title":"As-is inventory: 18 capabilities (11 done, 5 partial, 2 missing)","ref":"docs/sdlc/onboarding/as-is-features.md","data":{"area":"requirements"}}
-{"actor":"requirements-analyst","type":"phase","story":"S-013","feature":"<slug>","title":"Requirements drafted, 3 questions","ref":"docs/sdlc/<slug>/01-requirements.md","data":{"phase":"requirements","status":"waiting"}}
+{"actor":"requirements-analyst","type":"phase","story":"S-013","feature":"<slug>","title":"Requirements drafted, 3 questions","ref":"docs/sdlc/stories/<slug>.md","data":{"phase":"requirements","status":"waiting"}}
 ```
 Use only the events that apply (`status`: `waiting` when questions are open, `done` when Final).
+
+## In meetings
+When the prompt has a `MEETING:` line (you are speaking in a meeting) or says `MODE: DISCUSS`, begin your reply with one line: `Says: <what you would say out loud in the room — first person, one or two sentences>`. The live office shows that line in the meeting's transcript.

@@ -14,6 +14,7 @@ let state = {
   presence: null,
   presenceAt: null, // when the server last sent presence
   docs: [],
+  stories: [],
   schedule: null,
   budget: null,
   replay: { on: false, t: 0, playing: false, speed: 60, liveSince: 0 },
@@ -39,6 +40,7 @@ function flush() {
   flushTimer = null;
   const q = queue; queue = { events: [], tools: [] };
   if (!q.events.length && !q.tools.length) return;
+  if (q.events.some((e) => ['story', 'sprint', 'assign', 'qa_ticket'].includes(e.type))) refreshStories(1500);
   set((s) => {
     const maxSeq = Math.max(s.lastSeq, ...q.events.map((e) => e.seq || 0), ...q.tools.map((e) => e.seq || 0));
     const fresh = (list, have) => { const seen = new Set(have.slice(-500).map((x) => x.seq)); return list.filter((x) => !seen.has(x.seq)); };
@@ -50,6 +52,15 @@ function flush() {
       replay: s.replay.on ? { ...s.replay, liveSince: s.replay.liveSince + ev.length + tl.length } : s.replay
     };
   });
+}
+
+// ---------- story documents (the tickets) ----------
+let storyTimer = null;
+export function refreshStories(delay = 0) {
+  clearTimeout(storyTimer);
+  storyTimer = setTimeout(async () => {
+    try { const r = await fetch('/api/stories', { cache: 'no-store' }); if (r.ok) set({ stories: (await r.json()).stories || [] }); } catch { /* keep last */ }
+  }, delay);
 }
 
 // ---------- presence / usage ----------
@@ -74,6 +85,7 @@ async function loadSnapshot() {
   bootId = d.meta && d.meta.bootId;
   set({ ready: true, meta: d.meta, lastSeq: d.lastSeq || 0, events: d.events || [], tools: d.tools || [], docs: d.docs || [], schedule: d.schedule, budget: d.budget });
   if (d.presence) applyPresence(d.presence);
+  refreshStories();
 }
 
 function setConn(patch) { set((s) => ({ conn: { ...s.conn, ...patch } })); }
@@ -128,7 +140,8 @@ export async function start() {
       if (es) { es.close(); es = null; }
       lost('No heartbeat from the office server');
     }
-    // keep relative times ("confirmed 2m ago") ticking
+    // keep relative times ("confirmed 2m ago") ticking; re-read story documents now and then
+    if (Date.now() % 30000 < 1000) refreshStories();
     emit();
   }, 1000);
 }

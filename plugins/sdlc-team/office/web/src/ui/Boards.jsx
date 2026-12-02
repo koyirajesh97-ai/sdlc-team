@@ -1,180 +1,161 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Face, RoleTag, Empty, StatusIcon } from './common.jsx';
-import { COLUMNS, stories, sprints, tickets, isDone, nameOf, meetings, activeMeetings, clock, dayClock, ago, t as tsOf, STATUS_LABEL } from '../derive.js';
+import { openTicket } from './Ticket.jsx';
+import { COLUMNS, stories, sprints, tickets, isDone, nameOf, statusText, STATUS_LABEL } from '../derive.js';
 
-// ---------- sprint board ----------
-export function SprintBoard({ view, people, onSelect, onOpenDoc }) {
-  const st = useMemo(() => stories(view.events), [view.events.length, view.mode === 'replay' ? view.now : 0]);
-  const sp = useMemo(() => sprints(view.events), [view.events.length, view.mode === 'replay' ? view.now : 0]);
-  const [pick, setPick] = useState(null);
-  const sprint = (pick != null && sp.all.find((s) => s.number === pick)) || sp.active;
-  const ids = sprint && sprint.stories && sprint.stories.length ? sprint.stories : [...st.keys()];
+const PRIORITY = { P0: 0, P1: 1, P2: 2, P3: 3 };
+
+// ---------- sprint board with a sprint switcher and the backlog ----------
+export function SprintView({ view, people }) {
+  const key = `${view.events.length}-${view.stories.length}-${view.mode === 'replay' ? view.now : 0}`;
+  const st = useMemo(() => stories(view.events, view.stories), [key]);
+  const sp = useMemo(() => sprints(view.events), [key]);
+  const [pick, setPick] = useState(null); // sprint number, or 'backlog'
+  const current = pick === 'backlog' ? null : (pick != null && sp.all.find((s) => s.number === pick)) || sp.active;
+  const inSprint = (sprint) => (sprint.stories && sprint.stories.length ? sprint.stories : [...st.values()].filter((x) => String(x.sprint) === String(sprint.number)).map((x) => x.id));
+  const planned = new Set(sp.all.flatMap((s) => inSprint(s)));
+  const backlog = [...st.values()].filter((x) => !planned.has(x.id) && !isDone(x.status)).sort((a, b) => (PRIORITY[a.priority] ?? 9) - (PRIORITY[b.priority] ?? 9) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+  const showBacklog = pick === 'backlog' || !current;
+  const ids = current ? inSprint(current) : [];
   const cards = ids.map((id) => st.get(id) || { id, title: '', status: 'todo', assignees: [], qa: [] });
-  const next = sprint ? sp.all.find((s) => s.number === sprint.number + 1) : null;
   return (
-    <div className="board-wrap">
-      <header className="tab-head">
+    <div className="page">
+      <header className="page-head">
         <div>
-          <h2>{sprint ? `Sprint ${sprint.number}` : 'Board'}</h2>
-          {sprint && sprint.goal && <p className="muted">{sprint.goal}</p>}
+          <h1>{showBacklog ? 'Backlog' : `Sprint ${current.number}`}</h1>
+          <p className="muted">{showBacklog ? `${backlog.length} stories not in a sprint yet, highest priority first.` : current.goal || 'No sprint goal recorded.'}</p>
         </div>
-        {sp.all.length > 1 && (
-          <label className="select">Sprint
-            <select value={sprint ? sprint.number : ''} onChange={(e) => setPick(+e.target.value)}>
-              {sp.all.map((s) => <option key={s.number} value={s.number}>Sprint {s.number}{s.status ? ` (${s.status})` : ''}</option>)}
-            </select>
-          </label>
-        )}
+        <div className="switcher" role="tablist" aria-label="Choose a sprint">
+          {sp.all.map((s) => (
+            <button key={s.number} role="tab" aria-selected={!showBacklog && current && current.number === s.number} className={!showBacklog && current && current.number === s.number ? 'on' : ''} onClick={() => setPick(s.number)}>
+              Sprint {s.number}<span className="muted small"> {s === sp.active ? 'now' : s.status === 'ready' ? 'ready' : /closed|done/.test(s.status) ? 'done' : s.status}</span>
+            </button>
+          ))}
+          <button role="tab" aria-selected={showBacklog} className={showBacklog ? 'on' : ''} onClick={() => setPick('backlog')}>Backlog <span className="muted small">{backlog.length}</span></button>
+        </div>
       </header>
-      {sprint && <NextSprint sprint={sprint} next={next} cards={cards} />}
-      <div className="board">
-        {COLUMNS.map(([key, label, re]) => {
-          const col = cards.filter((c) => re.test(c.status || 'todo'));
-          return (
-            <section key={key} className={`col col-${key}`} aria-label={label}>
-              <h3>{label} <span className="count">{col.length}</span></h3>
-              {col.map((c) => (
-                <article key={c.id} className="card">
-                  <header><b>{c.id}</b>{c.size && <span className="size">{c.size}</span>}</header>
-                  <p>{c.title || 'Untitled story'}</p>
-                  <footer>
-                    {c.assignees.slice(0, 3).map((a) => (
-                      <button key={a} className="assignee" onClick={() => onSelect(a)} title={people[a] ? `${people[a].name}, ${people[a].title}` : a}>
-                        <Face person={people[a] || { name: a }} size={20} /><span>{nameOf(people, a).split(' ')[0]}</span>
-                      </button>
-                    ))}
-                    {c.qa.length > 0 && <span className="qa-pill" title="QA tickets">{c.qa.length} QA</span>}
-                    <button className="link" onClick={() => onOpenDoc(`docs/sdlc/stories/${c.id}.md`)}>Story</button>
-                  </footer>
-                </article>
-              ))}
-            </section>
-          );
-        })}
-      </div>
-      {!cards.length && <Empty title="No stories yet">The product owner adds stories when the backlog is ready; they show up here as they move.</Empty>}
+      {!showBacklog && <SprintStrip sprint={current} next={sp.all.find((s) => s.number === current.number + 1)} cards={cards} />}
+      {!showBacklog && (
+        <div className="board">
+          {COLUMNS.map(([k, label, re]) => {
+            const col = cards.filter((c) => re.test(c.status || 'todo'));
+            return (
+              <section key={k} className={`col col-${k}`} aria-label={label}>
+                <h2>{label}<span className="count">{col.length}</span></h2>
+                {col.map((c) => <StoryCard key={c.id} c={c} people={people} />)}
+                {!col.length && <p className="col-empty">—</p>}
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {showBacklog && (
+        backlog.length ? (
+          <table className="table">
+            <thead><tr><th scope="col">Story</th><th scope="col">Priority</th><th scope="col">Size</th><th scope="col">Epic</th><th scope="col">Status</th></tr></thead>
+            <tbody>{backlog.map((x) => (
+              <tr key={x.id} className="clickable" onClick={() => openTicket(x.id)}>
+                <th scope="row"><button className="link strong" onClick={(e) => { e.stopPropagation(); openTicket(x.id); }}>{x.id}</button> {x.title || 'Untitled story'}</th>
+                <td>{x.priority || '—'}</td><td>{x.size || '—'}</td><td>{x.epic || '—'}</td><td>{statusText(x.status)}</td>
+              </tr>))}
+            </tbody>
+          </table>
+        ) : <Empty title="The backlog is empty">The product owner adds stories here; planning moves them into a sprint.</Empty>
+      )}
+      {!showBacklog && !cards.length && <Empty title="No stories in this sprint">Planning hasn't put any stories here yet.</Empty>}
     </div>
   );
 }
 
-function NextSprint({ sprint, next, cards }) {
+function StoryCard({ c, people }) {
+  return (
+    <button className="card" onClick={() => openTicket(c.id)} aria-label={`${c.id} ${c.title}`}>
+      <span className="card-top"><b>{c.id}</b>{c.size && <span className="size">{c.size}</span>}</span>
+      <span className="card-title">{c.title || 'Untitled story'}</span>
+      <span className="card-foot">
+        {c.assignees.slice(0, 3).map((a) => <span key={a} className="assignee" title={people[a] ? `${people[a].name}, ${people[a].title}` : a}><Face person={people[a] || { name: nameOf(people, a) }} size={20} />{nameOf(people, a).split(' ')[0]}</span>)}
+        {c.qa.length > 0 && <span className="qa-pill">{c.qa.length} QA</span>}
+      </span>
+    </button>
+  );
+}
+
+function SprintStrip({ sprint, next, cards }) {
   const done = cards.filter((c) => isDone(c.status)).length;
   const pct = cards.length ? Math.round((done / cards.length) * 100) : 0;
   return (
-    <div className="sprint-strip">
-      <div><span className="muted">Progress</span> <b>{done} of {cards.length} stories done</b> <span className="meter small"><span style={{ width: `${pct}%` }} /></span></div>
-      <div>
-        <span className="muted">Next sprint</span>{' '}
-        {next ? <b>Sprint {next.number}: {next.status === 'ready' ? `ready with ${(next.stories || []).length} stories` : `${next.status || 'being prepared'}, ${(next.stories || []).length} stories so far`}</b>
-          : <b>{pct >= 60 ? 'The product team should be preparing it now' : 'Not started yet'}</b>}
-      </div>
+    <div className="strip">
+      <div><span className="muted">Progress</span> <b>{done} of {cards.length} done</b> <span className="meter small"><span style={{ width: `${pct}%` }} /></span></div>
+      <div><span className="muted">Next sprint</span> <b>{next ? (next.status === 'ready' ? `Sprint ${next.number} is ready (${(next.stories || []).length} stories)` : `Sprint ${next.number}: ${next.status || 'being prepared'}`) : pct >= 60 ? 'The product team is preparing it' : 'Not started yet'}</b></div>
     </div>
   );
 }
 
-// ---------- assignments ----------
-export function Assignments({ view, people, onSelect, onOpenDoc }) {
-  const tk = useMemo(() => tickets(view.events), [view.events.length, view.mode === 'replay' ? view.now : 0]);
-  const team = Object.values(people).filter((p) => p.employment !== 'offboarded' && p.active !== false).sort((a, b) => String(a.name).localeCompare(b.name));
+// ---------- who has what ----------
+export function Assignments({ view, people, onSelect }) {
+  const key = `${view.events.length}-${view.stories.length}-${view.mode === 'replay' ? view.now : 0}`;
+  const tk = useMemo(() => tickets(view.events), [key]);
+  const st = useMemo(() => stories(view.events, view.stories), [key]);
+  // stories assigned only through the story document's front matter count too
   const all = [...tk.values()];
+  for (const s of st.values()) if (!tk.has(s.id) && s.assignees.length) all.push({ id: s.id, kind: 'story', title: s.title, status: s.status, owners: s.assignees, evidence: [] });
+  for (const k of all) if (k.kind === 'story' && st.get(k.id)) { const s = st.get(k.id); k.status = s.status || k.status; k.title = k.title || s.title; }
+  const team = Object.values(people).filter((p) => p.employment !== 'offboarded' && p.active !== false).sort((a, b) => String(a.name).localeCompare(b.name));
   const qa = all.filter((k) => k.kind === 'qa');
   return (
-    <div className="assign-wrap">
-      <header className="tab-head"><div><h2>Who is on what</h2><p className="muted">Every ticket, who has it, and what each person has finished.</p></div></header>
-      <table className="assign-table">
-        <thead><tr><th scope="col">Teammate</th><th scope="col">Now</th><th scope="col">Assigned</th><th scope="col">Done</th></tr></thead>
-        <tbody>
-          {team.map((p) => {
-            const mine = all.filter((k) => k.owners.includes(p.id));
-            const open = mine.filter((k) => !isDone(k.status));
-            const done = mine.filter((k) => isDone(k.status));
-            return (
-              <tr key={p.id}>
-                <th scope="row"><button className="who" onClick={() => onSelect(p.id)}><Face person={p} size={24} /><span>{p.name}<RoleTag title={p.title} /></span></button></th>
-                <td><span className={`st-inline st-${p.status}`}><StatusIcon status={p.status} size={12} /> {STATUS_LABEL[p.status]}</span><div className="muted small clamp">{p.detail}</div></td>
-                <td>{open.length ? open.map((k) => <Ticket key={k.id} k={k} />) : <span className="muted">Nothing assigned</span>}</td>
-                <td>{done.length ? <details><summary>{done.length} finished</summary>{done.map((k) => <Ticket key={k.id} k={k} />)}</details> : <span className="muted">—</span>}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className="page">
+      <header className="page-head"><div><h1>Assignments</h1><p className="muted">What each person is working on, what is waiting for them, and what they finished. Click a ticket to open it.</p></div></header>
+      <div className="people-grid">
+        {team.map((p) => {
+          const mine = all.filter((k) => k.owners.includes(p.id));
+          const doing = mine.filter((k) => /in_progress|review|testing|qa|uat|blocked/.test(k.status));
+          const todo = mine.filter((k) => !isDone(k.status) && !doing.includes(k));
+          const done = mine.filter((k) => isDone(k.status));
+          return (
+            <article key={p.id} className="person-card">
+              <header>
+                <button className="who" onClick={() => onSelect(p.id)}><Face person={p} size={30} /><span>{p.name}<RoleTag title={p.title} /></span></button>
+                <span className={`st-inline st-${p.status}`}><StatusIcon status={p.status} size={12} /> {STATUS_LABEL[p.status]}</span>
+              </header>
+              {doing.length > 0 && <TicketGroup label="Working on" items={doing} />}
+              {todo.length > 0 && <TicketGroup label="Assigned, not started" items={todo} />}
+              {done.length > 0 && <TicketGroup label={`Done (${done.length})`} items={done} collapsed={done.length > 3} />}
+              {!mine.length && <p className="muted small">No tickets assigned.{p.detail && p.status === 'working' ? ` Now: ${p.detail}` : ''}</p>}
+            </article>
+          );
+        })}
+      </div>
       <h2 className="section-title">QA tickets</h2>
       {qa.length ? (
-        <table className="qa-table">
-          <thead><tr><th scope="col">Ticket</th><th scope="col">Story</th><th scope="col">Scenarios</th><th scope="col">Result</th><th scope="col">Where tested</th><th scope="col">Evidence</th></tr></thead>
-          <tbody>
-            {qa.map((k) => (
-              <tr key={k.id}>
-                <th scope="row"><button className="link strong" onClick={() => k.ref && onOpenDoc(k.ref)}>{k.id}</button><div className="muted small">{k.title}</div><div className="small">{k.owners.map((o) => nameOf(people, o)).join(', ')}</div></th>
-                <td>{k.story || '—'}</td>
-                <td>{k.scenarios ?? '—'}</td>
-                <td><span className={`result r-${k.status}`}>{k.status.replace(/_/g, ' ')}</span>{k.passed != null && <div className="small muted">{k.passed} passed{k.failed ? `, ${k.failed} failed` : ''}</div>}</td>
-                <td>{k.env || '—'}</td>
-                <td>{k.evidence.length ? k.evidence.slice(0, 4).map((ev) => <button key={ev} className="link evidence" onClick={() => onOpenDoc(ev)}>{ev.split('/').pop()}</button>) : <span className="muted">None yet</span>}</td>
-              </tr>
-            ))}
+        <table className="table">
+          <thead><tr><th scope="col">Ticket</th><th scope="col">Story</th><th scope="col">Scenarios</th><th scope="col">Result</th><th scope="col">Environment</th><th scope="col">Tester</th></tr></thead>
+          <tbody>{qa.map((k) => (
+            <tr key={k.id} className="clickable" onClick={() => openTicket(k.id)}>
+              <th scope="row"><button className="link strong" onClick={(e) => { e.stopPropagation(); openTicket(k.id); }}>{k.id}</button> <span className="muted small">{k.title}</span></th>
+              <td>{k.story ? <button className="link" onClick={(e) => { e.stopPropagation(); openTicket(k.story); }}>{k.story}</button> : '—'}</td>
+              <td>{k.scenarios ?? '—'}</td>
+              <td><span className={`result r-${k.status}`}>{statusText(k.status)}</span>{k.passed != null && <span className="muted small"> {k.passed} passed{k.failed ? `, ${k.failed} failed` : ''}</span>}</td>
+              <td>{k.env || '—'}</td>
+              <td>{k.owners.map((o) => nameOf(people, o)).join(', ') || '—'}</td>
+            </tr>))}
           </tbody>
         </table>
-      ) : <Empty title="No QA tickets yet">After each release-train deploy, QA writes the scenarios (20 to 30 per ticket), tests on the deployed environment and attaches evidence here.</Empty>}
+      ) : <Empty title="No QA tickets yet">After each release-train deploy, QA writes 20–30 scenarios per ticket, tests on the deployed environment and attaches evidence.</Empty>}
     </div>
   );
-}
-function Ticket({ k }) {
-  return <span className={`ticket tk-${k.kind} s-${k.status}`} title={`${k.title || ''} — ${k.status.replace(/_/g, ' ')}`}><b>{k.id}</b> {k.title ? k.title.slice(0, 42) : ''}</span>;
 }
 
-// ---------- standup and meeting transcripts ----------
-export function Transcripts({ view, people, onSelect }) {
-  const list = useMemo(() => meetings(view.events), [view.events.length, view.mode === 'replay' ? view.now : 0]);
-  const live = activeMeetings(list, view.now);
-  const [pick, setPick] = useState(null);
-  const withLines = list.filter((m) => m.lines.length || !m.end);
-  const m = (pick && list.find((x) => x.id === pick)) || live[live.length - 1] || withLines[withLines.length - 1];
-  const end = useRef(null);
-  const box = useRef(null);
-  useEffect(() => {
-    const b = box.current; if (!b) return;
-    if (b.scrollHeight - b.scrollTop - b.clientHeight < 120) end.current && end.current.scrollIntoView({ block: 'end' });
-  }, [m && m.lines.length]);
-  return (
-    <div className="transcripts">
-      <nav className="meeting-list" aria-label="Meetings">
-        <h2>Meetings</h2>
-        <ol>
-          {[...withLines].reverse().slice(0, 40).map((x) => (
-            <li key={x.id}>
-              <button className={m && x.id === m.id ? 'on' : ''} onClick={() => setPick(x.id)}>
-                <b>{cap(x.kind)}</b> {live.includes(x) && <span className="live-tag">Live</span>}
-                <span className="muted small">{dayClock(x.start)} · {x.lines.length} line{x.lines.length === 1 ? '' : 's'}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        {!withLines.length && <p className="muted">No meetings yet.</p>}
-      </nav>
-      <section className="transcript" aria-live="polite" ref={box}>
-        {m ? (
-          <>
-            <header className="tab-head">
-              <div><h2>{m.title || cap(m.kind)} {live.includes(m) && <span className="live-tag">Live</span>}</h2>
-                <p className="muted">{dayClock(m.start)}{m.end ? ` to ${clock(m.end)}` : ''} · {m.participants.map((id) => nameOf(people, id)).join(', ')}</p></div>
-            </header>
-            {m.topic && <p className="presenting">{nameOf(people, m.presenter)} is presenting <b>{m.topic}</b></p>}
-            <ol className="lines">
-              {m.lines.map((l, i) => (
-                <li key={i} className={l.speaker === 'user' ? 'from-user' : ''}>
-                  <button className="speaker" onClick={() => onSelect(l.speaker)}><Face person={people[l.speaker] || { name: l.speaker }} size={28} /></button>
-                  <div><p className="line-head"><b>{nameOf(people, l.speaker)}</b> <RoleTag title={people[l.speaker] && people[l.speaker].title} /> <time className="muted">{clock(l.at)}</time></p><p>{l.text}</p></div>
-                </li>
-              ))}
-            </ol>
-            {!m.lines.length && <p className="muted">{live.includes(m) ? 'The meeting has started; lines appear here as people speak.' : 'No transcript was recorded for this meeting.'}</p>}
-            <div ref={end} />
-          </>
-        ) : <Empty title="No standups yet">The daily standup runs with /sdlc-team:standup; its transcript streams here live.</Empty>}
-      </section>
-    </div>
-  );
+function TicketGroup({ label, items, empty, collapsed }) {
+  const body = items.length ? (
+    <ul className="ticket-list">
+      {items.map((k) => (
+        <li key={k.id}>
+          <button className={`ticket-chip tk-${k.kind}`} onClick={() => openTicket(k.id)}>
+            <b>{k.id}</b><span>{k.title || ''}</span><em>{statusText(k.status)}</em>
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : <p className="muted small">{empty}</p>;
+  return collapsed ? <details className="tgroup"><summary>{label}</summary>{body}</details> : <div className="tgroup"><h3>{label}</h3>{body}</div>;
 }
-const cap = (s) => String(s || 'meeting').replace(/^./, (c) => c.toUpperCase()).replace(/_/g, ' ');

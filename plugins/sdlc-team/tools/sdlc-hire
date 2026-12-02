@@ -33,7 +33,7 @@ setfm() { # setfm <file> <key> <value>
 valid_id() { printf '%s' "$1" | grep -Eq '^[a-z][a-z0-9-]{1,40}$'; }
 mkdir -p "$people"
 
-squad_of() { case "$1" in product-owner|market-researcher|requirements-analyst|ux-designer|uat-tester) echo product ;; qa-engineer|security-reviewer) echo quality ;; devops-engineer|tech-writer) echo release ;; *) echo eng ;; esac; }
+squad_of() { case "$1" in ceo) echo exec ;; hr-manager) echo hr ;; delivery-lead) echo lead ;; product-owner|market-researcher|requirements-analyst|ux-designer|uat-tester) echo product ;; qa-engineer|security-reviewer) echo quality ;; devops-engineer|tech-writer) echo release ;; *) echo eng ;; esac; }
 
 write_profile() { # id name title base squad level stack status
   local f="$people/$1.md"
@@ -110,6 +110,8 @@ case "${1:-}" in
       [ -f "$people/$id.md" ] && continue
       write_profile "$id" "$name" "$title" "$id" "$(squad_of "$id")" Senior "${title}" active
     done <<'EOF'
+ceo|Elena Varga|Chief Executive Officer
+hr-manager|Mia Thompson|HR Manager
 delivery-lead|Nora Lindqvist|Delivery Lead
 product-owner|Daniel Okafor|Product Owner
 market-researcher|Leo Park|Market Researcher

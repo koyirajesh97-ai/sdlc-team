@@ -120,45 +120,80 @@ export function Reports({ view, people, onSelect }) {
 }
 
 // ---------- documents ----------
+const DOC_GROUPS = [
+  ['Product', /^(prd|backlog|research|vision)|^(discovery|onboarding|design)\//, 'Vision, research, requirements and the backlog'],
+  ['Architecture', /^architecture\//, 'Technical specification, system design, decisions and tech reviews'],
+  ['Company', /^(company\/|decisions)/, 'Goals, weekly business reviews and decisions'],
+  ['People', /^people\//, 'Profiles, hiring plans and team health'],
+  ['Quality', /^(qa|bugs|bench)\//, 'QA scenarios and tickets, evidence and bugs'],
+  ['Releases', /^(releases\/|CHANGELOG)/, 'Release notes and plans'],
+  ['Meetings', /^(meetings|standups)\//, 'Notes from standups and meetings'],
+  ['Reports', /^reports\//, 'Team reports']
+];
+const niceName = (rel) => rel.split('/').pop().replace(/\.(md|txt|html)$/i, '').replace(/^\d{4}-\d{2}-\d{2}-?/, (d) => d).replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
 export function Docs({ view, openPath, setOpenPath }) {
   const [docs, setDocs] = useState(view.docs || []);
   const [body, setBody] = useState(null);
   const [q, setQ] = useState('');
-  useEffect(() => { fetch('/api/docs', { cache: 'no-store' }).then((r) => r.json()).then((d) => setDocs(d.docs)).catch(() => {}); }, [view.events.length]);
+  useEffect(() => { fetch('/api/docs', { cache: 'no-store' }).then((r) => r.json()).then((d) => setDocs(d.docs)).catch(() => {}); }, [Math.floor(view.events.length / 5)]);
   useEffect(() => {
     if (!openPath) { setBody(null); return; }
     if (/\.(png|jpe?g|gif|webp|html)$/i.test(openPath)) { setBody({ path: openPath, kind: /html$/i.test(openPath) ? 'html' : 'img' }); return; }
     fetch(`/api/file?path=${encodeURIComponent(openPath)}`, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
-      .then((txt) => setBody({ path: openPath, kind: 'md', html: /\.md$/i.test(openPath) ? markdown(txt, openPath) : `<pre>${txt.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` }))
+      .then((txt) => {
+        const html = /\.md$/i.test(openPath) ? markdown(txt, openPath) : `<pre>${txt.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>`;
+        const outline = [...txt.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim()).slice(0, 30);
+        setBody({ path: openPath, kind: 'md', html, outline });
+      })
       .catch(() => setBody({ path: openPath, kind: 'missing' }));
-  }, [openPath, view.events.length]);
+  }, [openPath, Math.floor(view.events.length / 5)]);
   const groups = useMemo(() => {
-    const g = {};
-    for (const d of docs.filter((x) => !q || x.path.toLowerCase().includes(q.toLowerCase()))) {
-      const rel = d.path.replace(/^docs\/sdlc\//, ''); const folder = rel.includes('/') ? rel.split('/')[0] : 'General';
-      (g[folder] = g[folder] || []).push({ ...d, rel });
+    const visible = docs.filter((d) => /\.(md|html|txt)$/i.test(d.path) && !/^docs\/sdlc\/(stories\/|live\/)/.test(d.path) && !/\/evidence\//.test(d.path))
+      .filter((d) => !q || `${d.title} ${d.path}`.toLowerCase().includes(q.toLowerCase()));
+    const out = DOC_GROUPS.map(([name, re, blurb]) => ({ name, blurb, items: [] }));
+    const other = { name: 'Other', blurb: '', items: [] };
+    for (const d of visible) {
+      const rel = d.path.replace(/^docs\/sdlc\//, '');
+      const g = out.find((x, i) => DOC_GROUPS[i][1].test(rel)) || other;
+      g.items.push({ ...d, rel, label: d.title || niceName(rel) });
     }
-    return Object.entries(g).sort(([a], [b]) => (a === 'General' ? -1 : b === 'General' ? 1 : a.localeCompare(b)));
+    for (const g of [...out, other]) g.items.sort((a, b) => (/technical-specification/.test(a.rel) ? -1 : /technical-specification/.test(b.rel) ? 1 : b.mtime - a.mtime));
+    return [...out, other].filter((g) => g.items.length);
   }, [docs, q]);
   const onClick = (e) => { const a = e.target.closest('a[data-doc]'); if (a) { e.preventDefault(); setOpenPath(a.getAttribute('data-doc')); } };
+  const current = docs.find((d) => d.path === openPath);
   return (
-    <div className="docs">
-      <nav className="doc-list" aria-label="Documents">
-        <input type="search" placeholder="Find a document" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a document" />
-        {groups.map(([folder, items]) => (
-          <details key={folder} open={folder === 'General' || folder === 'architecture' || !!q}>
-            <summary>{folder.replace(/-/g, ' ')} <span className="count">{items.length}</span></summary>
-            <ul>{items.map((d) => <li key={d.path}><button className={openPath === d.path ? 'on' : ''} onClick={() => setOpenPath(d.path)}>{d.rel.split('/').slice(1).join('/') || d.rel}<span className="muted small">{ago(d.mtime)}</span></button></li>)}</ul>
-          </details>
+    <div className="split docs">
+      <nav className="split-list" aria-label="Documents">
+        <header className="list-head"><h2>Documents</h2><input type="search" placeholder="Find a document" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a document" /></header>
+        <p className="note info">Story requirements, design and test results are in each ticket — open them from the Sprint board.</p>
+        {groups.map((g) => (
+          <section key={g.name} className="doc-group">
+            <h3>{g.name}<span className="count">{g.items.length}</span></h3>
+            {g.blurb && <p className="muted small">{g.blurb}</p>}
+            <ul>{g.items.slice(0, q ? 50 : 12).map((d) => (
+              <li key={d.path}><button className={openPath === d.path ? 'on' : ''} onClick={() => setOpenPath(d.path)}><span>{d.label}</span><span className="muted small">{ago(d.mtime)}</span></button></li>
+            ))}</ul>
+            {!q && g.items.length > 12 && <p className="muted small pad-x">{g.items.length - 12} more — search to find them</p>}
+          </section>
         ))}
-        {!docs.length && <p className="muted">No documents yet.</p>}
+        {!groups.length && <p className="muted pad">No documents yet.</p>}
       </nav>
-      <article className="doc-view" onClick={onClick}>
-        {!body && <Empty title="Pick a document">The technical specification, stories, test plans, QA evidence and release notes are all here.</Empty>}
-        {body && body.kind === 'md' && <><p className="muted small doc-path">{body.path}</p><div className="prose" dangerouslySetInnerHTML={{ __html: body.html }} /></>}
+      <article className="split-main doc-view" onClick={onClick}>
+        {!body && <Empty title="Choose a document">The technical specification, product requirements, decisions, QA tickets, release notes and meeting notes are all here, grouped by what they are for.</Empty>}
+        {body && body.kind === 'md' && (
+          <div className="doc-layout">
+            <div>
+              <p className="muted small doc-path">{body.path}{current ? ` · updated ${ago(current.mtime)}` : ''}</p>
+              <div className="prose" dangerouslySetInnerHTML={{ __html: body.html }} />
+            </div>
+            {body.outline.length > 2 && <aside className="outline"><h3>On this page</h3><ol>{body.outline.map((h) => <li key={h}>{h}</li>)}</ol></aside>}
+          </div>
+        )}
         {body && body.kind === 'img' && <><p className="muted small doc-path">{body.path}</p><img className="evidence-img" src={`/api/file?path=${encodeURIComponent(body.path)}`} alt={`Evidence ${body.path.split('/').pop()}`} /></>}
         {body && body.kind === 'html' && <iframe title={body.path} sandbox="" src={`/api/file?path=${encodeURIComponent(body.path)}`} />}
-        {body && body.kind === 'missing' && <Empty title="That document is not there yet">{body.path} has not been written.</Empty>}
+        {body && body.kind === 'missing' && <Empty title="That document isn't there yet">{body.path} hasn't been written.</Empty>}
       </article>
     </div>
   );

@@ -6,6 +6,9 @@
 #   Notification                -> {"type":"notification"} (permission / input needed = waiting on you)
 #   UserPromptSubmit            -> {"type":"user_message"} (you replied in Claude Code; first 200 chars)
 #   Stop                        -> {"type":"turn","data":{"state":"end"}} (delivery lead finished a turn)
+#   Stop / SubagentStop during an open meeting -> {"type":"transcript"} with what was said (a "Says:" line,
+#                                  else the first sentence of the reply), so meeting transcripts stream live
+#   StopFailure (rate_limit)    -> {"type":"limit","data":{"state":"reached"}} (the whole team pauses)
 #   PreToolUse  (search/fetch/agent) -> live/tools.jsonl {"phase":"start"} (what someone is doing right now)
 #   PostToolUse (every tool)    -> live/tools.jsonl {"phase":"end", duration_ms} (tool and search log)
 #
@@ -29,6 +32,27 @@ clean() { # make a value safe to embed in JSON and short: no backslashes/quotes/
     | cut -c1-"${2:-160}"
 }
 ts() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+
+# The meeting that is open right now: the latest meeting event in the log, unless it is an end.
+open_meeting() {
+  local line
+  line="$(tail -n 800 "$log" 2>/dev/null | grep '"type":"meeting"' | tail -n 1)"
+  [ -n "$line" ] || return 1
+  printf '%s' "$line" | grep -q '"state":"end"' && return 1
+  mid="$(printf '%s' "$line" | sed -nE 's/.*"data":\{.*"id":"([^"]*)".*/\1/p' | head -n 1)"
+  return 0
+}
+# What someone said: a line starting with "Says:" if there is one, else the first plain sentence(s).
+said() {
+  printf '%s' "$1" | awk '{ gsub(/\\n/, "\n"); print }' | sed -E 's/^[[:space:]]*[*_]*[Ss]ays[*_]*:[*_]*[[:space:]]*/SAYS:/' > "$tmp_said"
+  local line
+  line="$(grep -m 1 '^SAYS:' "$tmp_said" | sed 's/^SAYS://')"
+  if [ -z "$line" ]; then
+    line="$(grep -v -E '^[[:space:]]*($|#|```|\||---|>|\{|[-*][[:space:]]|[0-9]+\.|(Status|Artifacts|Events|Handoff|Next|Open questions|Decisions)[^a-z])' "$tmp_said" | head -n 1)"
+    line="$(printf '%s' "$line" | sed -E 's/^(([^.!?]*[.!?]){1,2}).*/\1/')"
+  fi
+  printf '%s' "$line" | sed -E 's/\*\*|__|`//g'
+}
 emit() { printf '%s\n' "$2" >> "$1"; }
 
 event="$(field hook_event_name)"
@@ -60,8 +84,20 @@ case "$event" in
     p="$(clean "$(field prompt)" 200)"
     emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"user\",\"type\":\"user_message\",\"title\":\"${p:-You sent a message}\",\"data\":{}}"
     ;;
-  Stop)
-    emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"delivery-lead\",\"type\":\"turn\",\"title\":\"Delivery lead finished a turn\",\"data\":{\"state\":\"end\"}}"
+  Stop|SubagentStop)
+    if open_meeting; then
+      tmp_said="$(mktemp 2>/dev/null || echo "$sdlc/live/.said")"
+      text="$(clean "$(said "$(field last_assistant_message)")" 280)"
+      rm -f "$tmp_said"
+      who="$actor"; [ "$event" = "Stop" ] && who="delivery-lead"
+      [ -n "$text" ] && emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"$who\",\"type\":\"transcript\",\"data\":{\"meeting\":\"$(clean "$mid" 80)\",\"speaker\":\"$who\",\"agent_id\":\"$(clean "$agent_id" 60)\",\"text\":\"$text\",\"auto\":true}}"
+    fi
+    [ "$event" = "Stop" ] && emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"delivery-lead\",\"type\":\"turn\",\"title\":\"Delivery lead finished a turn\",\"data\":{\"state\":\"end\"}}"
+    ;;
+  StopFailure)
+    if [ "$(field error)" = "rate_limit" ]; then
+      emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"delivery-lead\",\"type\":\"limit\",\"title\":\"Usage limit reached — the team is on a break\",\"data\":{\"state\":\"reached\",\"kind\":\"rate_limit\",\"details\":\"$(clean "$(field error_details)" 120)\"}}"
+    fi
     ;;
   PreToolUse|PostToolUse)
     tool="$(clean "$(field tool_name)" 60)"

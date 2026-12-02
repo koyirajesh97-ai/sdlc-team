@@ -1,7 +1,7 @@
 {
   "name": "sdlc-team",
   "displayName": "SDLC Team",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "An AI office for Claude Code: from a plain-English idea or a half-built repo, named AI teammates with real role titles research, design, architect, build on their own branches, review, test (with QA second inspection on a deployed environment), document and release on autopilot \u2014 watched in a live 3D office with presence, alerts, transcripts, boards and per-person hours, tokens and cost.",
   "author": {
     "name": "Sai"

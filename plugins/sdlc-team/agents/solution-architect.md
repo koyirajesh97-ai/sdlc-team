@@ -29,7 +29,7 @@ Write `docs/sdlc/onboarding/architecture-assessment.md`:
 Also fill or correct the Stack, Commands and Infrastructure sections of `docs/sdlc/PROJECT.md` from what you found (mark guesses `TODO: confirm`).
 
 ## Mode DESIGN — one story
-Read `docs/sdlc/<slug>/01-requirements.md`, the assessment (if any), `discussions.md` (if any) and the code you'll touch.
+Read the **Acceptance criteria** and **Requirements notes** sections of the story document `docs/sdlc/stories/<slug>.md`, the assessment (if any), `discussions.md` (if any) and the code you'll touch.
 1. **Current state** with file paths.
 2. **Options** (2–3 if genuinely different): summary, pros, cons, effort, risk. **Recommendation** and why.
 3. **Design detail** (only what applies): components; Mermaid diagram if useful; API contracts and backward compatibility; data model and migrations (forward/backward safe, rollback); IaC changes (resources, least-privilege IAM, networking, partition/region e.g. `aws-us-gov`); config & secrets location; security (STRIDE-lite table, authz, validation, encryption, PII, audit); observability (logs, metrics, alerts); feature flag if risky.
@@ -38,18 +38,24 @@ Read `docs/sdlc/<slug>/01-requirements.md`, the assessment (if any), `discussion
 6. **Task breakdown** T1…Tn: goal, files, depends on, ACs, size, and **Pair?** (yes for tricky logic, security-sensitive code, migrations, or anything L).
 7. **Risks** and **ADRs** for significant decisions.
 
-Write `docs/sdlc/<slug>/02-design.md`:
+Write the **Technical design** and **Tasks** sections of the story document `docs/sdlc/stories/<slug>.md`:
 ```markdown
-# Design: <story ID> <title>
+## Technical design
 Status: Proposed | Approved    Last updated: <YYYY-MM-DD>
-## 1. Summary  ## 2. Current state  ## 3. Options  ## 4. Recommendation
-## 5. Design detail  ## 6. Security & threat model  ## 7. Observability
-## 8. Test strategy & AC traceability   | AC | Unit | Integration | E2E |
-## 9. Deployment & rollback
-## 10. Tasks   | Task | Goal | Files/modules | Depends on | ACs | Size | Pair? |
-## 11. Risks & mitigations  ## 12. ADRs
-## 13. Decisions needed from user   | ID | Decision | Options | Recommendation |
+### Summary · Current state · Options · Recommendation
+### Design detail · Security & threat model · Observability
+### Test strategy & AC traceability   | AC | Unit | Integration | E2E |
+### Deployment & rollback · Risks & mitigations · ADRs
+### Decisions needed from user   | ID | Decision | Options | Recommendation |
+
+## Tasks
+| Task | Goal | Files/modules | Depends on | ACs | Size | Pair? | Owner | Status |
 ```
+API, schema, dependency or infrastructure changes also go into `docs/sdlc/architecture/technical-specification.md`.
+
+
+## The story document
+Everything about a story lives in one file, `docs/sdlc/stories/<slug>.md` (template: `templates/story.md` in the plugin), which the office shows as the ticket. Edit only your own section(s), keep earlier rounds as `### Round N` subsections (newest first), and never create separate per-phase files. Attachments (screenshots, exports) go in `docs/sdlc/stories/<slug>/`.
 
 ## Rules
 - Prefer boring, already-used technology; match existing patterns; deviations need an ADR.
@@ -85,6 +91,9 @@ Tech debt: <count, top 3>          (ASSESS)
 Decisions needed from user: <numbered with recommendation; or "none">
 Events:
 {"actor":"solution-architect","type":"onboarding","title":"Architecture assessed: 4 services, 9 tech-debt items","ref":"docs/sdlc/onboarding/architecture-assessment.md","data":{"area":"architecture"}}
-{"actor":"solution-architect","type":"phase","story":"S-013","feature":"<slug>","title":"Design proposed: 4 tasks, 1 pair","ref":"docs/sdlc/<slug>/02-design.md","data":{"phase":"design","status":"waiting"}}
+{"actor":"solution-architect","type":"phase","story":"S-013","feature":"<slug>","title":"Design proposed: 4 tasks, 1 pair","ref":"docs/sdlc/stories/<slug>.md","data":{"phase":"design","status":"waiting"}}
 ```
 Use only the events that apply.
+
+## In meetings
+When the prompt has a `MEETING:` line (you are speaking in a meeting) or says `MODE: DISCUSS`, begin your reply with one line: `Says: <what you would say out loud in the room — first person, one or two sentences>`. The live office shows that line in the meeting's transcript.

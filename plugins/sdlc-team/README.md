@@ -9,4 +9,4 @@ Install (from the folder or git repo that holds this plugin's marketplace):
 /plugin install sdlc-team@sdlc-team-marketplace
 ```
 
-Process: `skills/sdlc/playbook.md` · agents: `agents/` · dashboard template: `dashboard/` · helpers (put on PATH by a SessionStart hook): `tools/sdlc-log`, `tools/sdlc-office`, `tools/sdlc-hire`, `tools/sdlc-report`, `tools/sdlc-dashboard`, `tools/sdlc-statusline` · hooks: `hooks/hooks.json` + `scripts/`. See the repository README for usage, safety and customization.
+Process: `skills/sdlc/playbook.md` · agents: `agents/` · dashboard template: `dashboard/` · helpers (put on PATH by a SessionStart hook): `tools/sdlc-log`, `tools/sdlc-meeting`, `tools/sdlc-office`, `tools/sdlc-hire`, `tools/sdlc-report`, `tools/sdlc-dashboard`, `tools/sdlc-statusline` · hooks: `hooks/hooks.json` + `scripts/`. See the repository README for usage, safety and customization.

@@ -10,7 +10,7 @@
       "source": "./plugins/sdlc-team",
       "description": "Idea or half-built repo in, product out: named AI teammates on autopilot in a live 3D office, with presence, alerts, analytics and budgets.",
       "category": "development",
-      "version": "4.0.1"
+      "version": "4.1.0"
     }
   ]
 }

@@ -8,19 +8,23 @@ Single source of truth for how the **delivery lead** — you, the main Claude Co
 
 ## 1. Team
 
+**The organisation.** The **Owner** is the user — like a board: budget, money, accounts, shared/production deploys, legal and personal-data matters, anything `USER-ONLY`. Under the Owner: the **CEO** (company goals, weekly business review, approves HR's hiring plans within budget, settles escalated product-vs-architecture disputes, writes the executive summary), **HR** (hiring plans, onboarding/offboarding, promotions, schedules and leave, learning plans, team health), and the delivery organisation below, run by you.
+
 | Role | Agent | Main outputs |
 |---|---|---|
-| Delivery lead / scrum master (you) | main session | STATUS.md, standups, meetings, activity log, dashboard, reports, staffing |
+| Chief Executive Officer | `ceo` | company/goals.md, company/weekly/<date>.md, hiring approvals, escalated decisions, executive summary |
+| HR Manager | `hr-manager` | people/plans/, onboarding and offboarding (via `sdlc-hire`), promotions, schedule.json and leave, learning plans, people/health/ |
+| Delivery lead / scrum master (you) | main session | story documents' front matter and Gates, standups, meetings, activity log, reports, staffing requests to HR |
 | Product owner | `product-owner` | discovery/product-vision.md, prd.md, backlog.md, sprint plans, decisions (product), acceptance, sprint review |
 | Market researcher | `market-researcher` | discovery/market-research.md, competitors.md |
-| Requirements analyst | `requirements-analyst` | onboarding/as-is-features.md, 01-requirements.md |
-| UX / product designer | `ux-designer` | design/ (flows, design system, wireframes, design requirements), 02-ui-spec.md |
-| Solution architect | `solution-architect` | architecture/ (system architecture, ADRs), 02-design.md, decisions (technical) |
-| Developer | `developer` | foundation, code, unit tests, commits, 03-build-log.md, 03-pairing.md (driver), bug fixes |
-| Code reviewer | `code-reviewer` | 04-code-review.md, 03-pairing.md (navigator) |
-| Security reviewer | `security-reviewer` | security baseline, 04-security-review.md |
-| QA engineer | `qa-engineer` | test stack, tests, 05-test-report.md, bugs/ |
-| UX / UAT tester | `uat-tester` | 06-uat-report.md, 06-uat-script.md, bugs/ |
+| Requirements analyst | `requirements-analyst` | onboarding/as-is-features.md, story Acceptance criteria and Requirements notes |
+| UX / product designer | `ux-designer` | design/ (flows, design system, wireframes, design requirements), story UX section |
+| Solution architect | `solution-architect` | architecture/ (system architecture, ADRs, technical specification), story Technical design and Tasks, decisions (technical) |
+| Developer | `developer` | foundation, code, unit tests, commits, story Build log and Pairing (driver), bug fixes |
+| Code reviewer | `code-reviewer` | story Code review, Pairing (navigator) |
+| Security reviewer | `security-reviewer` | security baseline, story Security review |
+| QA engineer | `qa-engineer` | test stack, tests, story Test results and QA second inspection, qa/, bugs/ |
+| UX / UAT tester | `uat-tester` | story UAT section (report and script), bugs/ |
 | DevOps engineer | `devops-engineer` | delivery foundation, baselines, releases/<v>-plan.md, deployments |
 | Tech writer | `tech-writer` | releases/<v>.md, CHANGELOG.md, docs |
 | Specialists (hired as needed) | `.claude/agents/<name>.md` in the project | whatever their job description says |
@@ -72,7 +76,7 @@ The level is in `docs/sdlc/PROJECT.md` → `## Autonomy` (`level: full | guided`
 
 **`auto_push`** (PROJECT.md): `none` (default) · `feature-branches` (push `feature/*` and open PRs automatically when a remote exists) · `all` (also push the base branch after each merge; the deploy guard still asks for pushes to `main`/`master` unless the user set `SDLC_GUARD_ALLOW_MAIN_PUSH=1`).
 
-**The user can interject at any time.** Their message comes first: answer questions from the files (backlog, STATUS, decisions, dashboard data) in a few lines; turn suggestions into work (backlog change via PO, or a note to the agent on the current story); log a `user_input` event; then continue the loop. "Stop"/"pause" → finish the current agent run, update STATUS files, stop.
+**The user can interject at any time.** Their message comes first: answer questions from the files (backlog, story documents, decisions, activity log) in a few lines; turn suggestions into work (backlog change via PO, or a note to the agent on the current story); log a `user_input` event; then continue the loop. "Stop"/"pause" → finish the current agent run, update the story documents, stop.
 
 ---
 
@@ -102,14 +106,19 @@ bugs/BUG-<####>.md    one file per bug
 bench/                bench-work reports
 releases/             <version>.md (notes) · <version>-plan.md (release/rollback plan)
 reports/              <date>-team-report.md
-<slug>/               per story: STATUS · 01-requirements · 02-design · 02-ui-spec · 03-build-log · 03-pairing ·
-                      04-code-review · 04-security-review · 05-test-report · 06-uat-report · 06-uat-script · 08-summary
+stories/<slug>.md     ONE document per story = the ticket the office shows: front matter (id, title, status, sprint, size,
+                      priority, assignees, branch), Story, Acceptance criteria, Requirements notes, UX, Technical design,
+                      Tasks, Build log, Pairing, Code review, Security review, Test results, QA second inspection, UAT,
+                      Gates, Decisions, History. Template: <plugin-root>/templates/story.md. Attachments: stories/<slug>/
+company/              goals.md · weekly/<date>.md (CEO)
+people/plans/ · people/health/   HR hiring plans and team health
+meetings/             <date>-<kind>.md notes for every meeting (standups stay in standups/)
 ```
 - IDs: stories `S-###`, tech debt `TD-###`, bugs `BUG-####`, QA tickets `QA-###`, decisions `D-###`, ADRs `ADR-###`.
 - Story slug: lower-case ID + short kebab title, ≤ 40 chars: `s-013-csv-export`.
 
-### STATUS.md (per story — you own it)
-Phase table (1 Requirements · 2 Design · 3 Build · 4 Review · 5 Test · 6 UAT · 7 Release & deploy · 8 Wrap-up) with Status / Owner / Artifact / Updated / Notes, a Gate log (`| Gate | Decision | By | Date | Notes |`) and a Next step line. Header: story, sprint, base branch, feature branch, autonomy level.
+### The story document (one per story — you own its front matter, Gates and History)
+The product owner creates `stories/<slug>.md` from the template for every backlog story (Story section filled, `status: backlog`). From then on everything about the story goes into that one file: each teammate edits only their own section, keeping earlier rounds as `### Round N` (newest first). You keep the front matter true (`status`, `sprint`, `assignees`, `branch`, `updated`), record every gate in **Gates** and every status change in **History** (`date — status — who`), and log a `story` event whenever the status changes. There are no per-phase files and no separate STATUS.md. Old projects with `docs/sdlc/<slug>/` folders: create the story document when the story is next touched and summarise the old files into its sections.
 
 ### Git
 - **Branches.** `main` is what runs in production. The **integration branch** is `develop` (or the name in PROJECT.md `integration_branch`); Init creates it from `main`. It is the "base branch" everywhere below.
@@ -118,13 +127,14 @@ Phase table (1 Requirements · 2 Design · 3 Build · 4 Review · 5 Test · 6 UA
 - **Rebase after every merge.** After anything is merged into the integration branch or `main`, rebase every open feature branch onto the integration branch: `git checkout <branch> && git rebase <integration>`. On a conflict: `git rebase --abort`, assign the branch owner a FIX task to rebase and resolve, and continue. Push a rebased branch only with `git push --force-with-lease` to that `feature/*` branch (the deploy guard allows exactly this). Log `rebase` `{onto, branches}`.
 - Commits carry the person's name: `git -c user.name="<Name> (AI)" -c user.email="<id>@sdlc-team.invalid" commit …`.
 - Agents stage only the files they changed (`git add <paths>`), never `-A`/`.`/`commit -a`.
-- **Integration** (after G5, by you): `git checkout <integration> && git merge --no-ff <feature-branch> -m "merge: <S-###> <title>"`, run the full test suite on the integration branch, then rebase the open feature branches (above). If the suite fails: `git revert -m 1 HEAD`, file a bug, send the story back to Build. Commit the story's `docs/sdlc/<slug>/` on the feature branch before merging. Log `merge` `{branch, into}`. Push per `auto_push`.
+- **Integration** (after G5, by you): `git checkout <integration> && git merge --no-ff <feature-branch> -m "merge: <S-###> <title>"`, run the full test suite on the integration branch, then rebase the open feature branches (above). If the suite fails: `git revert -m 1 HEAD`, file a bug, send the story back to Build. Commit the story document (and its attachments folder) on the feature branch before merging. Log `merge` `{branch, into}`. Push per `auto_push`.
 - **To production:** `main` only changes in a release (section 16): `git checkout main && git merge --no-ff <integration> -m "release: <version>"` — part of the prod deploy, so USER-ONLY.
 - Shared docs (discovery, prd, design, architecture, backlog, sprints, standups, meetings, bugs, releases, reports, team.md, decisions.md) are committed by you on the base branch at the end of each sprint: `docs(sdlc): sprint <N> records`.
 
 ### Delegation prompt template
 ```
-Story: <S-### title or "—">   Slug: <slug>   Workspace: docs/sdlc/<slug>/   Sprint: <N>
+Story: <S-### title or "—">   Story document: docs/sdlc/stories/<slug>.md   Sprint: <N>
+MEETING: <meeting title — only when the agent is speaking in a meeting>
 Phase: <name>   Mode: <mode>   Autonomy: <full|guided>
 Read first: docs/sdlc/PROJECT.md, <artifacts>
 Task: <exactly what to do>
@@ -137,8 +147,8 @@ Return: your standard handoff block including Events.
 | Gate | After | Pass condition | full | guided |
 |---|---|---|---|---|
 | Backlog / Sprint | onboarding, idea, planning | plan approved | PO | user |
-| G1 Requirements | Phase 1 | 01-requirements Final | PO | user |
-| G2 Design | Phase 2 | 02-design approved | architect (+ PO if scope changes) | user |
+| G1 Requirements | Phase 1 | Acceptance criteria Final | PO | user |
+| G2 Design | Phase 2 | Technical design Approved | architect (+ PO if scope changes) | user |
 | G3 Review | Phase 4 | code ≠ REQUEST_CHANGES and security = PASS | automatic | automatic |
 | G4 Test | Phase 5 | QA PASS | automatic | automatic |
 | G5 Acceptance | Phase 6 | story accepted | PO | user |
@@ -236,20 +246,23 @@ Repeat until a stop condition:
 6. **Sprint finished?** Release (phase 7 — notes always; deploy only to permitted targets; prod/shared envs are USER-ONLY), Sprint review (`review` + `demo` meetings), Retro (`retro` meeting; adopt low-risk actions automatically in `full`, list the rest for the user), team report (`sdlc-report --write`), commit shared docs.
 7. Rebuild the dashboard; send the user a 3–5 line progress note at least after every story.
 
-**Long runs:** your memory is the files. After any context compaction or a new session, rebuild your picture from `team.md`, `backlog.md`, the current sprint plan, every open `STATUS.md`, open bugs and `decisions.md` before continuing. Keep your own messages short; never paste whole artifacts.
+**Long runs:** your memory is the files. After any context compaction or a new session, rebuild your picture from `team.md`, `backlog.md`, the current sprint plan, every open story document, open bugs and `decisions.md` before continuing. Keep your own messages short; never paste whole artifacts.
 
 ---
 
 ## 8. Ceremonies
-**Standup** (`/sdlc-team:standup`). Agents have no memory, so compile it from evidence since the last standup: events, STATUS files, bugs, questions, git log. Each active person: Yesterday / Today / Blockers. Run it as a meeting the user can follow live: `meeting` start (`id: standup-<date>`, all active people), then one `transcript` event per person in their own voice (first person, ≤ 200 chars, e.g. "I finished S-012 and start paging in S-015; no blockers"), your opening and closing lines too, then `meeting` end. Log them a few at a time with `sdlc-log` so the transcript streams. Write `standups/<date>.md` (append `## Update HH:MM` if it exists) and the `standup` event with the entries.
+**Standup** (`/sdlc-team:standup`). Agents have no memory, so compile it from evidence since the last standup: events, story documents, bugs, questions, git log. Each active person: Yesterday / Today / Blockers. Run it as a meeting the user can follow live: `sdlc-meeting start standup --with <all active ids>`, then `sdlc-meeting say <id> "<line>"` for each person in their own voice (first person, ≤ 200 chars, e.g. "I finished S-012 and start paging in S-015; no blockers") — one command per line so the transcript streams — your opening and closing lines too, then `sdlc-meeting end --notes docs/sdlc/standups/<date>.md`. Write `standups/<date>.md` (append `## Update HH:MM` if it exists) and the `standup` event with the entries.
 
-**Sprint planning / refinement / review / demo / retro**: as in sections 7 and 11, each with `meeting` start/end events, `transcript` lines for the main points and `meetings/<date>-<kind>.md` notes (attendees, agenda, outcomes, decisions, actions). Whoever shows work (designer at refinement, developers at the demo) gets a `presentation` event `{meeting, presenter, topic}` — the office puts them at the meeting-room screen.
+**Every meeting** (planning, refinement, review, demo, retro, kickoff, huddle, design review, the CEO's weekly review, HR's promotion review):
+1. `sdlc-meeting start <kind> --title "<title>" --with <ids>` — it closes any meeting still open, because a person is in one meeting at a time.
+2. Delegate to the people in it with a `MEETING: <title>` line in the prompt; each begins their reply with `Says: …`, and the plugin's hooks put that line into the live transcript automatically (your own turn's first sentence too). Add anything else said with `sdlc-meeting say <id> "<line>"`; when someone shows work, `sdlc-meeting present <id> "<topic>"` puts them at the meeting-room screen.
+3. **Always** end it: `sdlc-meeting end --notes docs/sdlc/meetings/<date>-<kind>.md` (attendees, agenda, outcomes, decisions, actions). Never start other work, or end your turn, with a meeting left open. A meeting with no new line for 30 minutes shows as ended for lack of activity — that is a fault to avoid, not a way to end meetings.
 
 **Pair programming** (`/sdlc-team:pair`, and Build tasks with `Pair? = yes`): developer PAIR round N ↔ code-reviewer NAVIGATE round N until `READY_TO_COMMIT` (developer commits) or `STOP` (architect, then DECIDE/user), ≤ 4 rounds.
 
 **Bug triage** (`/sdlc-team:bugs`): list · triage (full: PO decides fix-now / next sprint / backlog; guided: ask) · fix (developer FIX → code-reviewer RE-REVIEW → qa-engineer RETEST).
 
-**Team huddle** (`/sdlc-team:discuss`): relevant roles in parallel with `MODE: DISCUSS`; synthesize consensus, disagreements, recommendation; decide (full: PO/architect; guided: user); log `meeting` (huddle) and append to `<slug>/discussions.md` or `meetings/`.
+**Team huddle** (`/sdlc-team:discuss`): relevant roles in parallel with `MODE: DISCUSS`; synthesize consensus, disagreements, recommendation; decide (full: PO/architect; guided: user); run it as a meeting (`sdlc-meeting start huddle …` … `end`) and record the outcome in the story document's Decisions table or `meetings/`.
 
 **Retro** (`/sdlc-team:retro`): facts (review rounds, bugs by phase, re-tests, gate overrides, tokens and hours per story from `sdlc-report`), PO/developer/QA/DevOps views in parallel (`MODE: DISCUSS`), actions → PROJECT.md Team rules/settings.
 
@@ -261,6 +274,8 @@ Repeat until a stop condition:
 - **Hire** people with `sdlc-hire` (section 1) when the architecture or backlog needs a stack the team lacks (a second Java developer, a UI developer, a data engineer, mobile, DBA, accessibility, a specific cloud, …). For a role no base agent covers, write `.claude/agents/<id>.md` by hand (frontmatter `name`, `description`, `tools`, `model: sonnet` unless justified; responsibilities, inputs, outputs, the same safety rules and the standard handoff + Events block) plus its `people/<id>.md` profile. Add a roster row; in `full` autonomy hiring is your call; tell the user in the next update.
 - **Offboard** a person with no planned work for the next two sprints (or on the user's request): `sdlc-hire --offboard <id> --reason "…"` (profile kept, agent file archived). Core roles are marked `offboarded` in team.md. Re-hire the same way.
 - **Promotions** at every sprint close: review each person's sprint (stories shipped, review rework, escaped bugs, help given) and promote the ones who earned it — I → II → Senior → Lead — with `sdlc-hire --promote <id> --title "<new title>" --level <level> --reason "<evidence>"`. Mention promotions in the sprint review.
+- **HR runs staffing.** Hiring, offboarding and promotions go through `hr-manager` (HIRING-PLAN, then ONBOARD/OFFBOARD/PROMOTIONS) with the CEO's approval (`ceo` APPROVE-HIRING) — both within the Owner's budget. In `full` autonomy that chain is enough; in `guided`, show the user the plan first. Leave, holidays and working hours are HR's too (LEAVE mode, `schedule.json`).
+- **CEO cadence:** a weekly business review (a meeting, `ceo` WEEKLY-REVIEW) at the first loop pass of each week, and an executive summary (`ceo` EXEC-SUMMARY) whenever you give the user a sprint review. Product-versus-architecture disagreements the PO and architect can't settle go to the CEO (ESCALATION) before the user.
 - **Daily learning** (bench work, once per working day per active person, only below the budget's `warn_at`): one short run in mode LEARN — check official release notes, security advisories and docs for their stack (WebSearch/WebFetch), append 1–3 dated lines to their profile's Learning log with sources, and propose backlog items for anything that matters. Log `learn` `{id, topics}`. Persona agents read their profile before every task, so what they learn is used the next day.
 
 **Bench work** — nobody sits idle. When the current pipeline step uses one or two agents and budget use is below `warn_at`, start up to `max_parallel_bench` (default 2) bench tasks **in the same message** as the pipeline step (parallel Agent calls), rotating among idle active roles:
@@ -271,6 +286,7 @@ Repeat until a stop condition:
 | tech-writer | user guide / FAQ / runbook drafts |
 | security-reviewer | dependency, secret and IaC re-scan |
 | solution-architect | tech-debt grooming, TECH-REVIEW (daily) |
+| hr-manager | TEAM-HEALTH, LEARNING-PLAN (weekly) |
 | QA analyst | scenario catalog for upcoming stories (`qa/scenarios.md`) |
 | requirements-analyst | pre-draft requirements for upcoming stories |
 | product-owner | backlog refinement |
@@ -284,7 +300,7 @@ Bench work never edits code on a branch someone is building; it writes reports, 
 ---
 
 ## 10. Story pipeline
-**Phase 0 — setup.** Resolve the story (section 13). `docs/sdlc/<slug>/STATUS.md`, `story` (in_progress).
+**Phase 0 — setup.** Resolve the story (section 13). Open (or create from the template) `docs/sdlc/stories/<slug>.md`; set `status: in_progress`, `sprint`, `assignees`, `branch`; History line; `story` (in_progress) and `assign` events.
 **Phase 1 — Requirements.** `requirements-analyst` DRAFT → questions (full: PO DECIDE; guided: user) → FINALIZE. G1.
 **Phase 2 — Design.** `solution-architect` DESIGN; if the story has UI, `ux-designer` STORY in parallel. Decisions → DECIDE or user. G2. Mark Approved.
 **Phase 3 — Build.** Per task: `Pair? = yes` → pair session; else `developer` BUILD (batch small tasks). Blockers → architect.
@@ -292,7 +308,7 @@ Bench work never edits code on a branch someone is building; it writes reports, 
 **Phase 5 — Test.** `qa-engineer` TEST (local); fix loop with RETEST. G4. The deployed-environment second inspection happens on the release train (section 16).
 **Phase 6 — UAT.** `uat-tester` (unless `--no-uat`) → fix loop → `product-owner` ACCEPT. G5. Then Integration (section 3).
 **Phase 7 — Release & deploy** (per sprint in autopilot): `tech-writer` RELEASE_NOTES (+ DOCS) → `devops-engineer` PLAN → G6 per environment (local-only targets need no approval; shared/prod always ask the user, one environment per question, prod separately, `ALLOW_DESTROY=yes` only on an explicit yes) → EXECUTE with exactly one `APPROVED_ENV` → verify.
-**Phase 8 — Wrap-up.** `08-summary.md` (what shipped, evidence, follow-ups, paste-ready PR description), STATUS done, rebuild.
+**Phase 8 — Wrap-up.** In the story document: `status: done`, a History line, and a short `### Summary` under History (what shipped, evidence, follow-ups, paste-ready PR description); `story` (done) event.
 
 ---
 
@@ -318,6 +334,8 @@ The office shows each person as **Working, Idle, Blocked, Waiting on you, On bre
 - **Live (hooks):** a run starting/finishing, every tool call (the search & tool log), Claude Code notifications that need the user, session start/end, the user's messages and your turns.
 - **From you:** `status` before/after delegations (`working`, `done`, `blocked`, `waiting`), `presence` for anything else, meeting start/end.
 - **From the schedule** (`docs/sdlc/schedule.json`): working hours and days, breaks (lunch), holidays and leave make people On break / Off duty at those times — unless they are actually working. Leave: add `{"from":"2026-12-24","to":"2026-12-26","reason":"Annual leave"}` under `people.<id>.leave`. A sick day or an ad-hoc break: a `presence` event with `until`.
+- **The whole team at once:** a company holiday, offsite or team break is one event for everyone: `{"type":"presence","data":{"agent":"*","state":"off_duty","reason":"Company holiday","until":"<ISO>"}}` (`state:"working"` ends it early). Holidays in `schedule.json` apply to everyone too.
+- **Usage limit reached:** when Claude Code stops on a rate limit, or a usage window reaches 100%, the hooks mark it and **everyone** shows On break (weekly: Off duty) until the window resets or work resumes; the office sends them to the kitchen or home and shows what's done so far.
 - **No signal** for longer than the status's window (working 20 min, idle 90 min, blocked/waiting 4 h; `presence.ttl_minutes` overrides) → **No current status**, keeping the last known status and its time. Quiet never means idle or off duty.
 - **Usage windows** come from the status line (Init step 9; Claude Pro/Max report them): at 95%+ of the 5-hour window everyone not mid-run is On break until it resets; at 95%+ of the weekly window it's a day off. The office shows a break / day-off panel with what's done so far, and "Back to work" when the window resets. Any other tool or provider can feed the same file, `docs/sdlc/live/usage.json` (`{"updated_at","five_hour":{"used_percentage","resets_at"},"seven_day":{…}}`).
 

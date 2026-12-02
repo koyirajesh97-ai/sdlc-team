@@ -2,7 +2,7 @@
 // session end, alerts. Run: node --test office/server/test/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computePresence, scheduleStatus, usageState } from '../presence.mjs';
+import { computePresence, scheduleStatus, usageState, meetingTimeline } from '../presence.mjs';
 
 const T0 = Date.parse('2026-12-01T15:00:00Z'); // 09:00 in America/Chicago
 const at = (min) => new Date(T0 + min * 60000).toISOString();
@@ -197,4 +197,94 @@ test('run start keeps the lead’s description of the work', () => {
   const a = P(events, 1).people['asha-rao'];
   assert.equal(a.detail, 'Export and county fix');
   assert.equal(a.tasks.length, 2);
+});
+
+test('meeting end without participants releases everyone in it; people return to Idle', () => {
+  const events = [
+    { ts: at(0), actor: 'delivery-lead', type: 'meeting', title: 'Sprint 1 planning', data: { kind: 'planning', id: 'plan-1', participants: ['asha-rao', 'qa-engineer'] } },
+    { ts: at(10), actor: 'delivery-lead', type: 'meeting', data: { kind: 'planning', state: 'end' } }
+  ];
+  assert.equal(P(events.slice(0, 1), 5).people['asha-rao'].detail, 'In sprint 1 planning');
+  const r = P(events, 11);
+  assert.equal(r.people['asha-rao'].status, 'idle');
+  assert.equal(r.people['qa-engineer'].status, 'idle');
+  const m = meetingTimeline(events, T0 + 11 * 60000)[0];
+  assert.equal(m.endReason, 'ended');
+});
+
+test('a meeting nobody closes is not shown as running forever', () => {
+  const events = [{ ts: at(0), actor: 'delivery-lead', type: 'meeting', title: 'Refinement', data: { kind: 'refinement', participants: ['asha-rao'] } }];
+  const a = P(events, 45).people['asha-rao'];
+  assert.equal(a.status, 'none');
+  assert.equal(a.lastKnown.detail, 'In refinement');
+  const m = meetingTimeline(events, T0 + 45 * 60000)[0];
+  assert.equal(m.endReason, 'no activity');
+  assert.equal(m.end, T0 + 30 * 60000);
+});
+
+test('transcript lines keep a meeting alive and add the speaker', () => {
+  const events = [
+    { ts: at(0), actor: 'delivery-lead', type: 'meeting', title: 'Planning', data: { kind: 'planning', id: 'p1', participants: ['asha-rao'] } },
+    { ts: at(25), actor: 'qa-engineer', type: 'transcript', data: { meeting: 'p1', speaker: 'qa-engineer', text: 'I will write the scenarios.' } }
+  ];
+  const r = P(events, 40);
+  assert.equal(r.people['asha-rao'].status, 'working');
+  assert.equal(r.people['qa-engineer'].status, 'working');
+  const m = meetingTimeline(events, T0 + 40 * 60000)[0];
+  assert.equal(m.end, null);
+  assert.deepEqual(m.participants, ['asha-rao', 'qa-engineer']);
+});
+
+test('one meeting at a time: joining a new meeting leaves the old one; an emptied meeting closes', () => {
+  const events = [
+    { ts: at(0), actor: 'delivery-lead', type: 'meeting', data: { kind: 'kickoff', id: 'k', participants: ['asha-rao'] } },
+    { ts: at(5), actor: 'delivery-lead', type: 'meeting', data: { kind: 'standup', id: 's', participants: ['asha-rao', 'qa-engineer'] } }
+  ];
+  const [k, s2] = meetingTimeline(events, T0 + 6 * 60000);
+  assert.equal(k.endReason, 'everyone left');
+  assert.deepEqual(s2.participants, ['asha-rao', 'qa-engineer']);
+  assert.equal(P(events, 6).people['asha-rao'].detail, 'In standup');
+});
+
+test('session end closes open meetings', () => {
+  const events = [
+    { ts: at(0), actor: 'delivery-lead', type: 'meeting', data: { kind: 'planning', participants: ['asha-rao'] } },
+    { ts: at(3), actor: 'delivery-lead', type: 'session', data: { state: 'end' } }
+  ];
+  assert.equal(meetingTimeline(events, T0 + 4 * 60000)[0].endReason, 'session ended');
+  assert.equal(P(events, 4).people['asha-rao'].status, 'none');
+});
+
+test('team-wide presence: holiday for everyone until it ends; real work still shows', () => {
+  const events = [
+    { ts: at(0), actor: 'asha-rao', type: 'run', data: { phase: 'start', agent_id: 'r1' } },
+    { ts: at(1), actor: 'delivery-lead', type: 'presence', title: 'Company holiday', data: { agent: '*', state: 'off_duty', reason: 'Company holiday', until: at(120) } }
+  ];
+  const r = P(events, 5);
+  assert.equal(r.people['qa-engineer'].status, 'off_duty');
+  assert.equal(r.people['qa-engineer'].detail, 'Company holiday');
+  assert.equal(r.people['asha-rao'].status, 'working');
+  assert.equal(P(events, 125).people['qa-engineer'].status, 'none');
+});
+
+test('usage limit reached (rate limit) puts everyone on a break until work resumes', () => {
+  const events = [
+    { ts: at(0), actor: 'asha-rao', type: 'run', data: { phase: 'start', agent_id: 'r1' } },
+    { ts: at(2), actor: 'delivery-lead', type: 'limit', title: 'Usage limit reached', data: { state: 'reached', kind: 'rate_limit' } }
+  ];
+  const r = P(events, 3);
+  assert.equal(r.people['asha-rao'].status, 'on_break');
+  assert.equal(r.people['qa-engineer'].status, 'on_break');
+  assert.equal(r.usage.mode, 'break');
+  const resumed = [...events, { ts: at(30), actor: 'delivery-lead', type: 'notification', data: { kind: 'quota_auto_resume_fired' } }];
+  assert.notEqual(P(resumed, 31).usage.mode, 'break');
+});
+
+test('5-hour window at 100% puts everyone on a break, even mid-run', () => {
+  const reset = Math.floor((T0 + 60 * 60000) / 1000);
+  const usage = { updated_at: at(0), five_hour: { used_percentage: 100, resets_at: reset } };
+  const events = [{ ts: at(0), actor: 'asha-rao', type: 'run', data: { phase: 'start', agent_id: 'r1' } }];
+  const r = P(events, 2, { usage });
+  assert.equal(r.people['asha-rao'].status, 'on_break');
+  assert.match(r.people['asha-rao'].detail, /everyone/);
 });

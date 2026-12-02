@@ -32,7 +32,7 @@ const WEB = path.resolve(args.web || path.join(here, '..', 'web', 'dist'));
 const FILES = { activity: path.join(SDLC, 'activity.jsonl'), tools: path.join(SDLC, 'live', 'tools.jsonl') };
 const POLL_MS = +(args.poll || 1000);
 const HEARTBEAT_MS = +(args.heartbeat || 5000);
-const VERSION = '4.0.0';
+const VERSION = '4.1.0';
 const BOOT_ID = `${Date.now().toString(36)}-${process.pid}`;
 
 // ---------- state ----------
@@ -75,7 +75,8 @@ function tail(kind) {
 
 // ---------- roster ----------
 const CORE = [
-  ['delivery-lead', 'Delivery lead', 'Scrum master', 'lead'],
+  ['ceo', null, 'Chief Executive Officer', 'exec'], ['hr-manager', null, 'HR Manager', 'hr'],
+  ['delivery-lead', null, 'Delivery Lead', 'lead'],
   ['product-owner', null, 'Product Owner', 'product'], ['market-researcher', null, 'Market Researcher', 'product'],
   ['requirements-analyst', null, 'Requirements Analyst', 'product'], ['ux-designer', null, 'UX Designer', 'product'],
   ['uat-tester', null, 'UAT Tester', 'product'], ['solution-architect', null, 'Solution Architect', 'eng'],
@@ -109,7 +110,7 @@ function roster() {
     const p = prof[id] || {};
     const personaOfBase = Object.values(prof).some((x) => x.base === id && x.id !== id);
     if (personaOfBase && !hired.has(id) && id !== 'delivery-lead') continue; // replaced by named personas
-    list.push({ id, name: p.name || name || title, title: p.title || title, squad: p.squad || squad, base: p.base || id, active: id === 'delivery-lead' ? true : (hired.has(id) ? hired.get(id) : !anyHire), level: p.level || null, stack: p.stack || null });
+    list.push({ id, name: p.name || name || title, title: p.title || title, profile: !!p.name, squad: p.squad || squad, base: p.base || id, active: id === 'delivery-lead' ? true : hired.has(id) ? hired.get(id) : p.name ? p.status !== 'offboarded' : !anyHire, level: p.level || null, stack: p.stack || null });
     seen.add(id);
   }
   for (const p of Object.values(prof)) {
@@ -117,7 +118,10 @@ function roster() {
     list.push({ id: p.id, name: p.name || p.id, title: p.title || p.base || 'Specialist', squad: p.squad || 'spec', base: p.base || null, active: hired.has(p.id) ? hired.get(p.id) : (p.status ? p.status !== 'offboarded' : true), level: p.level || null, stack: p.stack || null, path: p.path });
     seen.add(p.id);
   }
-  for (const [id, on] of hired) if (!seen.has(id)) list.push({ id, name: id, title: 'Specialist', squad: 'spec', active: on });
+  const hireInfo = {};
+  for (const e of store.activity) if (e.type === 'hire') { const d = e.data || {}; hireInfo[String(d.role || d.id || e.actor).split(':').pop()] = d; }
+  const pretty = (id) => id.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  for (const [id, on] of hired) if (!seen.has(id)) { const h = hireInfo[id] || {}; list.push({ id, name: h.name || pretty(id), title: h.title || pretty(id), squad: h.squad || 'spec', base: h.base || null, active: on }); }
   return list;
 }
 
@@ -205,7 +209,11 @@ function listDocs() {
       if (e.name.startsWith('.') || e.name === 'live') continue;
       const p = path.join(dir, e.name);
       if (e.isDirectory()) walk(p);
-      else if (/\.(md|html|png|jpe?g|gif|webp|txt|json)$/i.test(e.name) && e.name !== 'dashboard.html') out.push({ path: path.relative(ROOT, p).split(path.sep).join('/'), mtime: mtime(p), size: fs.statSync(p).size });
+      else if (/\.(md|html|png|jpe?g|gif|webp|txt|json)$/i.test(e.name) && e.name !== 'dashboard.html') {
+        let title = '';
+        if (/\.md$/i.test(e.name)) { try { const head = fs.readFileSync(p, 'utf8').slice(0, 4000).replace(/^---\n[\s\S]*?\n---\n/, ''); const m = /^#\s+(.+)$/m.exec(head); title = m ? m[1].trim() : ''; } catch { /* unreadable */ } }
+        out.push({ path: path.relative(ROOT, p).split(path.sep).join('/'), title, mtime: mtime(p), size: fs.statSync(p).size });
+      }
     }
   };
   walk(SDLC);
@@ -217,6 +225,51 @@ function safeDocPath(rel) {
   const abs = path.resolve(ROOT, rel);
   if (!abs.startsWith(SDLC + path.sep)) return null;
   return abs;
+}
+
+// ---------- story documents ----------
+const LEGACY = [['01-requirements', 'Requirements'], ['02-ui-spec', 'UX'], ['02-design', 'Technical design'], ['03-build-log', 'Build log'], ['03-pairing', 'Pairing'], ['04-code-review', 'Code review'], ['04-security-review', 'Security review'], ['05-test-report', 'Test results'], ['06-uat-report', 'UAT'], ['06-uat-script', 'UAT script'], ['08-summary', 'Summary'], ['STATUS', 'Status']];
+function sections(md) {
+  const out = []; let cur = null;
+  for (const line of String(md).replace(/\r/g, '').replace(/^---\n[\s\S]*?\n---\n/, '').split('\n')) {
+    const h = /^##\s+(.+?)\s*$/.exec(line);
+    if (h) { cur = { title: h[1], body: '' }; out.push(cur); continue; }
+    if (cur) cur.body += line + '\n';
+  }
+  return out.map((x) => ({ title: x.title, body: x.body.replace(/<!--[\s\S]*?-->/g, '').trim() }));
+}
+function storyFiles() {
+  const dir = path.join(SDLC, 'stories'); let names = [];
+  try { names = fs.readdirSync(dir).filter((f) => /\.md$/i.test(f)); } catch { /* none */ }
+  return names.map((f) => {
+    const abs = path.join(dir, f); const text = fs.readFileSync(abs, 'utf8');
+    const fm = frontMatter(text);
+    const id = (fm.id && !/#/.test(fm.id) ? fm.id : (/^(S-\d+)/i.exec(f) || [])[1] || f.replace(/\.md$/, '')).toUpperCase();
+    const h1 = /^#\s+(.+)$/m.exec(text.replace(/^---\n[\s\S]*?\n---\n/, ''));
+    return { id, path: `docs/sdlc/stories/${f}`, file: abs, title: fm.title || (h1 ? h1[1].replace(new RegExp(`^${id}\\s*`, 'i'), '') : ''), status: fm.status || '', sprint: fm.sprint || '', size: fm.size || '', priority: fm.priority || '', epic: fm.epic || '', assignees: fm.assignees || '', branch: fm.branch || '', mtime: mtime(abs) };
+  });
+}
+function story(id) {
+  id = String(id || '').toUpperCase();
+  if (!/^[A-Z]+-\d{1,6}$/.test(id)) return null;
+  const doc = storyFiles().find((x) => x.id === id);
+  if (doc) {
+    const text = fs.readFileSync(doc.file, 'utf8');
+    const att = path.join(SDLC, 'stories', path.basename(doc.file, '.md'));
+    let attachments = []; try { attachments = fs.readdirSync(att).map((f) => `docs/sdlc/stories/${path.basename(att)}/${f}`); } catch { /* none */ }
+    const { file, ...meta } = doc;
+    return { ...meta, legacy: false, sections: sections(text), attachments };
+  }
+  // projects from before v4.1 kept one folder per story with a file per phase
+  let dirs = []; try { dirs = fs.readdirSync(SDLC, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name.toLowerCase().startsWith(id.toLowerCase() + '-')); } catch { /* none */ }
+  if (!dirs.length) return null;
+  const dir = path.join(SDLC, dirs[0].name);
+  const secs = [];
+  for (const [base, title] of LEGACY) {
+    const f = path.join(dir, `${base}.md`);
+    if (fs.existsSync(f)) secs.push({ title, body: fs.readFileSync(f, 'utf8').replace(/^#\s.*\n/, '').trim() });
+  }
+  return { id, path: `docs/sdlc/${dirs[0].name}/`, title: '', legacy: true, sections: secs, attachments: [] };
 }
 
 // ---------- http ----------
@@ -253,6 +306,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (p === '/api/docs') return json(res, 200, { docs: listDocs() });
+    if (p === '/api/stories') return json(res, 200, { stories: storyFiles().map(({ file, ...x }) => x) });
+    if (p === '/api/story') { const st = story(url.searchParams.get('id')); return st ? json(res, 200, st) : json(res, 404, { error: 'No story document yet' }); }
     if (p === '/api/file') {
       const abs = safeDocPath(url.searchParams.get('path'));
       if (!abs || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return json(res, 404, { error: 'Not found' });

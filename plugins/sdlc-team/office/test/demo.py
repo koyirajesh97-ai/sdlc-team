@@ -12,6 +12,8 @@ def at(minutes_ago):
     return (NOW - datetime.timedelta(minutes=minutes_ago)).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 P = [  # id, name, title, base, squad, level, stack
+    ('ceo', 'Elena Varga', 'Chief Executive Officer', 'ceo', 'exec', 'Executive', 'Strategy, budgets, priorities'),
+    ('hr-manager', 'Mia Thompson', 'HR Manager', 'hr-manager', 'hr', 'Senior', 'Hiring, people operations'),
     ('delivery-lead', 'Nora Lindqvist', 'Delivery Lead', 'delivery-lead', 'lead', 'Lead', 'Scrum, delivery'),
     ('product-owner', 'Daniel Okafor', 'Product Owner', 'product-owner', 'product', 'Senior', 'Product discovery'),
     ('market-researcher', 'Leo Park', 'Market Researcher', 'market-researcher', 'product', 'Mid', 'Competitor analysis'),
@@ -69,15 +71,28 @@ e(S, 'delivery-lead', 'init', 'AI office set up for "case-tracker"')
 for pid, name, title, base, squad, level, stack in P:
     if pid != 'delivery-lead':
         e(S - 1, 'delivery-lead', 'hire', f'{name} joined as {title}', data={'role': pid, 'id': pid, 'name': name, 'title': title, 'base': base, 'kind': 'core' if pid == base else 'specialist', 'reason': f'{stack} expertise'})
-e(S - 3, 'delivery-lead', 'meeting', 'Kick-off', data={'kind': 'kickoff', 'participants': [p[0] for p in P]})
-e(S - 15, 'delivery-lead', 'meeting', data={'kind': 'kickoff', 'state': 'end'})
+e(S - 3, 'delivery-lead', 'meeting', 'Kickoff: case-tracker', data={'kind': 'kickoff', 'id': 'kickoff-1', 'participants': [p[0] for p in P]})
+for i, (sp, tx) in enumerate([('ceo', 'Welcome, everyone. Our goal this quarter: caseworkers find and export the cases they need in seconds.'),
+                              ('product-owner', 'I will have the backlog ready today; search and export come first.'),
+                              ('hr-manager', 'Developers join after the architecture is set; I have a Java and a UI profile ready.')]):
+    e(S - 4 - i, sp, 'transcript', data={'meeting': 'kickoff-1', 'speaker': sp, 'text': tx})
+e(S - 15, 'delivery-lead', 'meeting', data={'kind': 'kickoff', 'id': 'kickoff-1', 'state': 'end'})
 a = run(S - 16, 24, 'market-researcher', 'Researching 8 competitors')
 tool(S - 18, a, 'market-researcher', 'WebSearch', 'search', 'case management software for child welfare agencies 2026', 3)
 tool(S - 21, a, 'market-researcher', 'WebFetch', 'fetch', 'https://www.g2.com/categories/case-management', 6)
 e(S - 41, 'market-researcher', 'research', 'Market research: 8 competitors, 3 ways to stand out', ref='docs/sdlc/research.md')
 e(S - 42, 'delivery-lead', 'offboard', f'{NAME["market-researcher"]} rolled off', data={'role': 'market-researcher', 'id': 'market-researcher', 'reason': 'Research finished'})
+e(S - 40, 'delivery-lead', 'meeting', 'Sprint 1 planning', data={'kind': 'planning', 'id': 'planning-1', 'participants': ['product-owner', 'solution-architect', 'ravi-menon', 'qa-engineer', 'devops-engineer']})
+for i, (sp, tx) in enumerate([('product-owner', 'Seven stories for sprint 1: search, filters, case detail, export, audit log, paging and saved searches.'),
+                              ('solution-architect', 'Export streams rows; anything over 5,000 rows runs in the background.'),
+                              ('ravi-menon', 'Asha takes search and export, Tomas the filters, I take detail and paging.'),
+                              ('qa-engineer', 'Isabel writes the scenarios today; I run them on QA after each release train.')]):
+    e(S - 41 - i, sp, 'transcript', data={'meeting': 'planning-1', 'speaker': sp, 'text': tx})
+e(S - 45, 'delivery-lead', 'meeting', data={'kind': 'planning', 'id': 'planning-1', 'state': 'end'})
 e(S - 44, 'product-owner', 'sprint', 'Sprint 1 started', data={'number': 1, 'status': 'active', 'goal': 'Caseworkers can find and export the cases they need', 'stories': ['S-010', 'S-011', 'S-012', 'S-013', 'S-014', 'S-015', 'S-016']})
 STORIES = {'S-010': 'Search cases by client name', 'S-011': 'Filter cases by status and county', 'S-012': 'Case detail page', 'S-013': 'Export filtered cases to CSV', 'S-014': 'Audit log for exports', 'S-015': 'Paging for large case lists', 'S-016': 'Saved searches'}
+for sid, t, pr in [('S-023', 'Bulk reassign cases to another worker', 'P1'), ('S-024', 'Export history for auditors', 'P2'), ('S-025', 'Dark mode', 'P3'), ('S-026', 'Mobile-friendly case list', 'P2')]:
+    e(S - 45, 'product-owner', 'story', f'{sid} {t}', story=sid, data={'status': 'backlog', 'size': 'M', 'priority': pr})
 for sid, t in STORIES.items():
     e(S - 45, 'product-owner', 'story', f'{sid} {t}', story=sid, data={'status': 'todo', 'size': random.choice(['S', 'M', 'M', 'L'])})
 OWN = {'S-010': 'asha-rao', 'S-011': 'tomas-novak', 'S-012': 'ravi-menon', 'S-013': 'asha-rao', 'S-014': 'kenji-sato', 'S-015': 'ravi-menon', 'S-016': 'emily-carter'}
@@ -99,7 +114,7 @@ LINES = [('delivery-lead', 'Morning all. Sprint 1 goal is search and export for 
          ('delivery-lead', 'Thanks. Omar, I will put the masking question to Sai. Let us go.')]
 for i, (sp, tx) in enumerate(LINES):
     e(S - 51 - i * 0.6, sp, 'transcript', data={'meeting': 'standup-d1', 'speaker': sp, 'text': tx})
-e(S - 58, 'delivery-lead', 'meeting', data={'kind': 'standup', 'state': 'end'})
+e(S - 58, 'delivery-lead', 'meeting', data={'kind': 'standup', 'id': 'standup-d1', 'state': 'end'})
 
 # morning work
 a = run(S - 60, 30, 'solution-architect', 'Daily tech review: stack and designs')
@@ -174,8 +189,10 @@ a = run(11, 0, 'qa-engineer', 'QA-004 on the dev environment', finish=False)
 e(10, 'isabel-santos', 'qa_ticket', 'QA-004 for S-014', ref='docs/sdlc/qa/QA-004.md', data={'id': 'QA-004', 'story': 'S-014', 'scenarios': 26, 'status': 'in_progress', 'env': 'dev', 'owner': 'qa-engineer'})
 tool(9, a, 'qa-engineer', 'Bash', 'shell', 'npx playwright test qa/QA-004 --project=chromium', 70)
 tool(2, a, 'qa-engineer', 'WebFetch', 'fetch', 'https://dev.case-tracker.internal/audit?export=latest', running=True)
-run(40, 22, 'isabel-santos', 'Scenario catalog for Sprint 2 stories', base='qa-engineer')
-run(45, 21, 'tech-writer', 'User guide: exporting cases')
+run(10, 6, 'isabel-santos', 'Scenario catalog for Sprint 2 stories', base='qa-engineer')
+run(12, 7, 'tech-writer', 'User guide: exporting cases')
+run(150, 20, 'hr-manager', 'Hiring plan: one more UI developer for sprint 2')
+e(170, 'hr-manager', 'hiring_plan', 'Plan: hire 1 UI Developer for sprint 2', ref='docs/sdlc/people/plans/plan.md', data={'hires': 1})
 a = run(55, 0, 'uat-tester', 'UAT walkthrough of search', finish=False)
 tool(54, a, 'uat-tester', 'WebFetch', 'fetch', 'https://qa.case-tracker.internal/cases', 4)
 # refinement meeting with a presentation, live now
@@ -210,6 +227,61 @@ docs = {
     'releases/v0.2.md': '# Release v0.2\n\n- Search cases by client name\n- Case detail page\n- Filter cases by status (county filter fix pending)\n',
     'stories/S-013.md': '# S-013 Export filtered cases to CSV\n\nAs a caseworker I can export the cases I filtered so that I can share them with my supervisor.\n\n## Acceptance criteria\n\n1. The CSV has the same rows as the filtered list.\n2. Client names with commas are quoted.\n',
 }
+for sid, t in STORIES.items():
+    slug = f"{sid}-{t.lower().replace(' ', '-')}"[:40]
+    status = {'S-010': 'done', 'S-012': 'done', 'S-011': 'in_progress', 'S-013': 'in_progress', 'S-014': 'testing', 'S-015': 'in_progress', 'S-016': 'in_progress'}[sid]
+    docs[f'stories/{slug}.md'] = f'''---
+id: {sid}
+title: {t}
+status: {status}
+sprint: 1
+size: M
+priority: P1
+assignees: [{OWN[sid]}]
+branch: feature/{OWN[sid]}/{sid.lower()}
+---
+
+# {sid} {t}
+
+## Story
+As a caseworker, I want to {t[0].lower() + t[1:]} so that I spend less time hunting for cases.
+
+## Acceptance criteria
+Status: Final
+### US-1 {t}
+- AC-1.1 Given a signed-in caseworker, when they {t[0].lower() + t[1:]}, then the result appears within 2 seconds.
+- AC-1.2 Given no matching cases, then a clear empty state explains what to try next.
+
+## Requirements notes
+### Constraints
+No real client data in tests; synthetic cases only.
+
+## Technical design
+Status: Approved
+### Summary
+Server-side query with cursor paging; results streamed to the UI.
+
+## Tasks
+| Task | Goal | Owner | Pair? | Status |
+|---|---|---|---|---|
+| T1 | API endpoint | {OWN[sid]} | no | done |
+| T2 | UI | tomas-novak | yes | {"done" if status == "done" else "in progress"} |
+
+## Test results
+{"### Run 1 — PASS · unit 112/112 · e2e 9/9" if status == "done" else ""}
+
+## Gates
+| Gate | Result | Date | By |
+|---|---|---|---|
+| G1 Requirements | approved | today | product-owner |
+
+## History
+- today — in_progress — {OWN[sid]}
+{"- today — done — delivery-lead" if status == "done" else ""}
+'''
+docs['company/goals.md'] = '# Company goals\n\n1. Caseworkers find and export cases in seconds.\n2. Supervisors approve exports before data leaves the system.\n'
+docs['people/plans/plan.md'] = '# Hiring plan\n\n| Person | Title | Stack | Why |\n|---|---|---|---|\n| (new) | UI Developer II | React, TypeScript | Sprint 2 approval flow |\n\n## CEO decision\nApproved.\n'
+os.makedirs(os.path.join(sd, 'company'), exist_ok=True); os.makedirs(os.path.join(sd, 'people', 'plans'), exist_ok=True)
 for rel, body in docs.items():
     with open(os.path.join(sd, rel), 'w') as f: f.write(body)
 # a small PNG as evidence (solid colour)

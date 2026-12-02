@@ -8,15 +8,17 @@ const V = [-12.6, 15.6];          // vertical walkways joining them
 
 export const ZONES = {
   yourOffice: { x0: -22.6, x1: -14.2, z0: -14.2, z1: -5.6, label: 'Your office' },
+  ceo: { x0: 17.2, x1: 22.6, z0: -3.4, z1: 4.4, label: 'CEO' },
+  hr: { x0: -22.6, x1: -14.2, z0: 7, z1: 14.6, label: 'HR' },
   meeting: { x0: -11.8, x1: -2.2, z0: -14.2, z1: -5.6, label: 'Meeting room' },
   standup: { cx: 3, cz: -9.6, r: 2.5, label: 'Standup' },
   kitchen: { x0: 8.4, x1: 22.6, z0: -14.2, z1: -5.6, label: 'Kitchen & lounge' },
-  lab: { x0: -22.6, x1: -14.2, z0: -2.4, z1: 14.6, label: 'Test lab' },
+  lab: { x0: -22.6, x1: -14.2, z0: -2.4, z1: 6.4, label: 'Test lab' },
   servers: { x0: 17.2, x1: 22.6, z0: 6, z1: 14.6, label: 'Server room' }
 };
 
 export const PODS = [[-8.6, 1], [-2.9, 1], [2.8, 1], [8.5, 1], [-8.6, 8.2], [-2.9, 8.2], [2.8, 8.2], [8.5, 8.2]];
-const SQUAD_PODS = { lead: [0], product: [0, 4], eng: [1, 2, 3, 5, 6], quality: [5, 6], release: [7, 3], spec: [6, 7, 5], data: [7, 6] };
+const SQUAD_PODS = { lead: [0], product: [0, 4], eng: [1, 2, 3, 5, 6], quality: [5, 6], release: [7, 3], spec: [6, 7, 5], data: [7, 6], exec: [0], hr: [4] };
 
 function deskSeats() {
   const seats = [];
@@ -31,7 +33,9 @@ function deskSeats() {
 }
 export const DESKS = deskSeats();
 
-export const LAB_SEATS = [0.2, 2.6, 5, 7.4, 9.8, 12.2].map((z, i) => ({ key: `lab-${i}`, pos: [-19.4, z], face: -Math.PI / 2, out: [[-16.2, z], [-16.2, 4.6]], monitor: [-20.35, z], sit: true, lab: true }));
+export const LAB_SEATS = [-0.6, 1.4, 3.4, 5.4].map((z, i) => ({ key: `lab-${i}`, pos: [-19.4, z], face: -Math.PI / 2, out: [[-16.2, z], [-16.2, 4.6]], monitor: [-20.35, z], sit: true, lab: true }));
+export const HR_SEATS = [9.4, 12.2].map((z, i) => ({ key: `hr-${i}`, pos: [-19.4, z], face: -Math.PI / 2, out: [[-16.2, z], [-16.2, 12]], monitor: [-20.35, z], sit: true, hr: true }));
+export const CEO_SEAT = { key: 'ceo', pos: [21.5, 0.4], face: -Math.PI / 2, out: [[21.5, 2.2], [16.4, 2.2], [15.6, 2.2], [15.6, -4]], monitor: [20.55, 0.4], sit: true, ceo: true };
 
 export const MEETING_SEATS = [
   ...[-8.6, -7, -5.4].map((x) => [x, -11.55, 0]),
@@ -82,9 +86,13 @@ export function route(from, to) {
 export function assignSeats(roster) {
   const taken = new Set();
   const seat = {};
+  const ceo = roster.find((r) => r.squad === 'exec' || r.id === 'ceo');
+  if (ceo) { taken.add(CEO_SEAT.key); seat[ceo.id] = CEO_SEAT; }
+  for (const r of roster.filter((x) => x.squad === 'hr' || x.id === 'hr-manager')) { const s = HR_SEATS.find((x) => !taken.has(x.key)); if (s) { taken.add(s.key); seat[r.id] = s; } }
   const qaLike = (r) => /qa|test/i.test(`${r.base || ''} ${r.title || ''} ${r.id}`) && !/security/i.test(`${r.base || ''} ${r.title || ''}`);
   const sorted = [...roster].sort((a, b) => (a.id === 'delivery-lead' ? -1 : b.id === 'delivery-lead' ? 1 : 0));
   for (const r of sorted) {
+    if (seat[r.id]) continue;
     if (qaLike(r)) {
       const s = LAB_SEATS.find((x) => !taken.has(x.key));
       if (s) { taken.add(s.key); seat[r.id] = s; continue; }
@@ -101,12 +109,14 @@ export function assignSeats(roster) {
 // ---------- what each person is doing in the office ----------
 // The status always comes from presence; the office only chooses *where* to show it.
 // Idle teammates may gather for a chat; that is a visual choice and never changes their status.
+const CHAT_MINUTES = 8; // idle teammates chat for a few minutes, then go back to their desks
+
 export function placements({ people, seats, meetings, now }) {
   const out = {};
   const used = new Set();
   const take = (list, pred = () => true) => { const s = list.find((x) => !used.has(x.key) && pred(x)); if (s) used.add(s.key); return s; };
   const inMeeting = {};
-  for (const m of meetings) for (const id of m.participants) if (!inMeeting[id]) inMeeting[id] = m;
+  for (const m of meetings) if (!m.end) for (const id of m.participants) if (!inMeeting[id]) inMeeting[id] = m;
   const ids = Object.keys(people).sort();
   const idle = [];
   for (const id of ids) {
@@ -136,7 +146,7 @@ export function placements({ people, seats, meetings, now }) {
       screen = kind === 'search' || kind === 'fetch' ? 'web' : (kind === 'file' || kind === 'shell' || kind === 'search-code' || /build|implement|fix|code|refactor|test/i.test(detail)) ? 'code' : 'doc';
       pose = spot === RACK_SPOT ? 'stand' : 'type';
     } else if (st === 'blocked') { bubble = { kind: 'blocked', text: 'Blocked' }; screen = 'doc'; pose = 'sit'; }
-    else if (st === 'idle') { idle.push(id); screen = 'idle'; pose = 'lean'; }
+    else if (st === 'idle') { if (p.since && now - p.since < CHAT_MINUTES * 60e3) idle.push(id); screen = 'idle'; pose = 'lean'; }
     out[id] = { id, spot, pose, screen, bubble, ghost, hidden, desk, status: st };
   }
   // idle teammates pair up for a chat at the high table (two pairs at most); the rest relax at their desks

@@ -40,26 +40,36 @@ export function UsageMeter({ usage, now }) {
   );
 }
 
-export function TopBar({ view, people, alerts, onBell, bellOpen, sound, setSound, notif, setNotif }) {
+export function TopBar({ view, alerts, onBell, bellOpen, sound, setSound, notif, setNotif, onSprint, sideOpen, setSideOpen }) {
   const meta = view.meta || {};
-  const sp = useMemo(() => view.events.filter((e) => e.type === 'sprint').slice(-1)[0], [view.events.length]);
+  const [menu, setMenu] = useState(false);
+  const sp = useMemo(() => [...view.events].reverse().find((e) => e.type === 'sprint' && /active|started|in_progress/.test((e.data || {}).status || '')) || view.events.filter((e) => e.type === 'sprint').slice(-1)[0], [view.events.length]);
   return (
     <header className="topbar">
       <div className="brand">
         <span className="brand-mark" aria-hidden="true" />
-        <div><h1>{meta.repo || 'AI office'}</h1><p className="muted small">{dayClock(view.now)}{sp && sp.data ? ` · Sprint ${sp.data.number}${sp.data.goal ? `: ${sp.data.goal}` : ''}` : ''}</p></div>
+        <div><h1>{meta.repo || 'AI office'}</h1><p className="muted small">{dayClock(view.now)}</p></div>
       </div>
+      {sp && sp.data && <button className="sprint-pill" onClick={onSprint} title={sp.data.goal || ''}>Sprint {sp.data.number}{sp.data.goal ? <span className="muted"> · {sp.data.goal}</span> : null}</button>}
       <UsageMeter usage={view.presence && view.presence.usage} now={view.now} />
       <div className="top-actions">
         <ConnectionPill conn={view.conn} now={Date.now()} />
-        <button className={`toggle${sound ? ' on' : ''}`} aria-pressed={sound} onClick={() => { unlockAudio(); setSound(!sound); if (!sound) chime(); }} title="Play a sound when the team needs you">Sound {sound ? 'on' : 'off'}</button>
-        <button className={`toggle${notif === 'granted' ? ' on' : ''}`} onClick={async () => setNotif(await askNotifications())} disabled={notif === 'unsupported' || notif === 'denied'} title={notif === 'denied' ? 'Notifications are blocked in your browser settings' : 'Show a desktop notification when the team needs you'}>
-          {notif === 'granted' ? 'Desktop alerts on' : notif === 'denied' ? 'Desktop alerts blocked' : 'Desktop alerts off'}
-        </button>
         <button className={`bell${alerts.length ? ' has' : ''}`} onClick={onBell} aria-expanded={bellOpen} aria-label={`${alerts.length} waiting on you`}>
           <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v2.6L2 11h12l-1.5-2.4V6A4.5 4.5 0 0 0 8 1.5ZM6 12.5a2 2 0 0 0 4 0H6Z" /></svg>
           {alerts.length > 0 && <span className="badge">{alerts.length}</span>}
         </button>
+        <div className="menu-wrap">
+          <button className="icon-btn" aria-label="Settings" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.8 1h2.4l.4 1.9 1.3.6 1.7-1 1.7 1.7-1 1.7.6 1.3 1.9.4v2.4l-1.9.4-.6 1.3 1 1.7-1.7 1.7-1.7-1-1.3.6-.4 1.9H6.8l-.4-1.9-1.3-.6-1.7 1-1.7-1.7 1-1.7-.6-1.3L.2 9.2V6.8l1.9-.4.6-1.3-1-1.7 1.7-1.7 1.7 1 1.3-.6L6.8 1ZM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" /></svg>
+          </button>
+          {menu && (
+            <div className="menu" role="menu">
+              <label className="menu-item"><input type="checkbox" checked={sound} onChange={() => { unlockAudio(); setSound(!sound); if (!sound) chime(); }} /> Sound when the team needs you</label>
+              <label className="menu-item"><input type="checkbox" checked={notif === 'granted'} disabled={notif === 'unsupported' || notif === 'denied'} onChange={async () => setNotif(await askNotifications())} /> Desktop notifications{notif === 'denied' ? ' (blocked in the browser)' : ''}</label>
+              <label className="menu-item"><input type="checkbox" checked={sideOpen} onChange={() => setSideOpen(!sideOpen)} /> Show the side panel</label>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -119,36 +129,35 @@ export function AlertCenter({ alerts, people, mode, open, setOpen, sound }) {
   );
 }
 
-// ---------- usage windows: break, day off, new day ----------
+// ---------- usage windows and team-wide days: break, day off, holiday, new day ----------
 export function UsageOverlay({ view, people, newDay }) {
   const u = view.presence && view.presence.usage;
+  const team = view.presence && view.presence.team;
   const sum = useMemo(() => summary(view.events), [view.events.length]);
+  const [hidden, setHidden] = useState(null);
   if (view.mode !== 'live') return null;
+  let panel = null;
   if (u && (u.mode === 'break' || u.mode === 'dayoff')) {
     const w = u.mode === 'break' ? u.five : u.seven;
-    const back = w.resetsAt;
-    const working = Object.values(people).filter((p) => p.status === 'working');
-    return (
-      <div className={`usage-overlay ${u.mode}`} role="status">
-        <h2>{u.mode === 'break' ? 'The team is on a break' : 'The team has the day off'}</h2>
-        <p>{u.mode === 'break' ? `The 5-hour usage window is at ${Math.round(w.pct)}%.` : `The weekly usage window is at ${Math.round(w.pct)}%.`} {back ? `Work picks up when it resets at ${u.mode === 'break' ? clock(back) : dayClock(back)} (${until(back)}).` : 'Work picks up when the window resets.'}</p>
-        {working.length > 0 && <p className="muted">Finishing up first: {working.map((p) => p.name).join(', ')}.</p>}
-        <Summary sum={sum} title="Done so far" />
-      </div>
-    );
+    const back = (u.limit && u.limit.until) || (w && w.resetsAt);
+    const title = u.mode === 'dayoff' ? 'The team has the day off' : 'The team is on a break';
+    const why = u.limit ? 'Claude Code reached its usage limit.' : u.mode === 'dayoff' ? `The weekly usage window is at ${Math.round(w.pct)}%.` : `The 5-hour usage window is at ${Math.round(w.pct)}%.`;
+    const finishing = u.all ? [] : Object.values(people).filter((p) => p.status === 'working');
+    panel = { key: `u-${u.mode}-${back}`, cls: u.mode, title, body: `${why} ${back ? `Work picks up when it resets at ${u.mode === 'dayoff' ? dayClock(back) : clock(back)} (${until(back)}).` : 'Work picks up when the limit resets.'}${finishing.length ? ` Finishing up first: ${finishing.map((p) => p.name).join(', ')}.` : ''}` };
+  } else if (team) {
+    panel = { key: `t-${team.at}`, cls: team.status === 'off_duty' ? 'dayoff' : 'break', title: team.status === 'off_duty' ? (team.detail || 'The whole team is off') : (team.detail || 'The whole team is on a break'), body: team.until ? `Everyone is back ${dayClock(team.until)}.` : 'Everyone is back when the lead says so.' };
+  } else if (newDay && Date.now() - newDay.at < 30 * 60e3) {
+    const wip = [...stories(view.events, view.stories).values()].filter((s) => /in_progress|review|testing|uat/.test(s.status));
+    panel = { key: `n-${newDay.at}`, cls: 'newday', title: newDay.from === 'dayoff' ? 'A new week starts' : 'Back to work', body: `The usage window reset at ${clock(newDay.at)}. ${wip.length ? `Picking up ${wip.map((s) => s.id).join(', ')}.` : 'The lead is planning the next work.'}`, close: dismissNewDay };
   }
-  if (newDay && Date.now() - newDay.at < 30 * 60e3) {
-    const wip = [...stories(view.events).values()].filter((s) => /in_progress|review|testing|uat/.test(s.status));
-    return (
-      <div className="usage-overlay newday" role="status">
-        <h2>{newDay.from === 'dayoff' ? 'A new week starts' : 'Back to work'}</h2>
-        <p>The usage window reset at {clock(newDay.at)}. {wip.length ? `Picking up ${wip.map((s) => s.id).join(', ')}.` : 'The lead is planning the next work.'}</p>
-        <Summary sum={sum} title="Done so far" />
-        <button className="btn" onClick={dismissNewDay}>Close</button>
-      </div>
-    );
-  }
-  return null;
+  if (!panel || hidden === panel.key) return null;
+  return (
+    <div className={`usage-overlay ${panel.cls}`} role="status">
+      <div className="uo-head"><h2>{panel.title}</h2><button className="icon-btn" aria-label="Hide" onClick={() => { setHidden(panel.key); if (panel.close) panel.close(); }}>✕</button></div>
+      <p>{panel.body}</p>
+      <Summary sum={sum} title="Done so far" />
+    </div>
+  );
 }
 function until(ms) { const m = Math.max(0, Math.round((ms - Date.now()) / 60000)); return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} h ${m % 60} min`; }
 function summary(events) {

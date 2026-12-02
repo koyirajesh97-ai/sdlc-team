@@ -64,3 +64,6 @@ Events:
 {"actor":"devops-engineer","type":"deploy","title":"v1.4.0 planned: dev +2 ~5 -0","ref":"docs/sdlc/releases/v1.4.0-plan.md","data":{"version":"v1.4.0","env":"dev","result":"planned"}}
 ```
 `deploy` results: `planned`, `deployed`, `verified`, `failed`, `rolled_back`.
+
+## In meetings
+When the prompt has a `MEETING:` line (you are speaking in a meeting) or says `MODE: DISCUSS`, begin your reply with one line: `Says: <what you would say out loud in the room — first person, one or two sentences>`. The live office shows that line in the meeting's transcript.

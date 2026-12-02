@@ -11,6 +11,8 @@ These are written the moment they happen and reach the browser within about a se
 | A teammate's agent run starts and finishes | Claude Code hooks `SubagentStart` / `SubagentStop` (`scripts/usage-tracker.sh`) | **Working** while a run is open, **Idle** when it finishes; hours, tokens and cost |
 | Every tool call: search query, web page, command, file, hand-off, question | Hooks `PreToolUse` (searches, web pages, hand-offs, questions) and `PostToolUse` (every tool, with its duration) (`scripts/presence-hook.sh`) | The "now doing" line, the search & tool log, and re-confirming Working |
 | Claude Code needs you (permission prompt, input, elicitation) | Hook `Notification` | **Waiting on you**, a pop-up alert with sound, the bell count |
+| What someone says in a meeting | Hooks `SubagentStop` and `Stop` while a meeting is open: the reply's `Says:` line, else its first sentence | The live meeting and standup transcripts |
+| Claude Code stops on a rate limit / resumes after one | Hook `StopFailure` (`rate_limit`) / `Notification` (`quota_auto_resume_fired`) | **Everyone On break** until the window resets or work resumes |
 | You type in Claude Code / the lead finishes a turn | Hooks `UserPromptSubmit` / `Stop` | Clears notification alerts; the lead's Working / Idle |
 | A session opens or closes | Hooks `SessionStart` / `SessionEnd` | Lead Off duty after the session ends; runs cut short become No current status ("session ended during work") |
 | What only the lead knows: status, presence, meetings, transcripts, questions, assignments, QA tickets, promotions | The delivery lead writes them with `sdlc-log` before and after each hand-off (playbook section 4) | **Blocked**, **Waiting on you** (decisions), **On break** / **Off duty** for ad-hoc reasons, current tasks (several at once), meetings and live transcripts, the sprint and assignment boards |
@@ -24,6 +26,8 @@ These are written the moment they happen and reach the browser within about a se
 | Outside working hours, non-working days, holidays | `schedule.json` → `hours`, `workdays`, `holidays`, `timezone` |
 | Leave for one person | `schedule.json` → `people.<id>.leave: [{from, to, reason}]` |
 | A one-off break, sick day, or "back now" | A `presence` event: `{"type":"presence","data":{"agent":"<id>","state":"on_break","reason":"Coffee","until":"<ISO time>"}}` |
+| A company holiday, offsite or break for the whole team | `{"type":"presence","data":{"agent":"*","state":"off_duty","reason":"Company holiday","until":"<ISO time>"}}` (`state:"working"` ends it) |
+| Meetings | `sdlc-meeting start` / `end` (one meeting per person at a time; a session end closes them) |
 | Blocked | A `status` event with `state: "blocked"` |
 | Waiting on you for a decision | A `question` event (`state: "open", to: "user"`) or `status` `waiting` |
 | Break / day off for usage limits | The status line (Init step 9) writes `docs/sdlc/live/usage.json`; at 95%+ of the 5-hour window the team is On break, at 95%+ of the weekly window it has the day off |
@@ -35,6 +39,7 @@ Real work beats the schedule: someone with an open agent run shows Working even 
 | What | Why | How the office shows it |
 |---|---|---|
 | Everything, while the office server is unreachable | The browser keeps the last data it received | The connection pill turns red and counts down to the next retry; statuses stay visible and are marked **stale**; it reconnects by itself and catches up on missed events |
+| A meeting nobody ended | No new line for 30 minutes | Shown as "Ended — no activity for 30 minutes"; its people show No current status (never Idle) until they report again |
 | Someone with no signal past their window (working 20 min, idle 90 min, blocked or waiting 4 h; configurable in `schedule.json` → `presence.ttl_minutes`) | Nothing new was reported | **No current status**, plus "Last known: Working, 42m ago" |
 | Usage windows | The status line only runs while Claude Code is open, on Pro/Max plans, after the first response | Shown with "resets at"; faded when older than 30 minutes; "not reported" when absent |
 | Pull requests | Fetched with the GitHub CLI (`gh pr list`) at most once a minute | "From GitHub, checked 10:42"; without `gh` or a GitHub remote, the merges the team logged |

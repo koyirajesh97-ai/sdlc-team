@@ -1,5 +1,5 @@
 // Pure helpers that turn the activity log into boards, histories and numbers.
-import { bindRuns, bare } from '../../server/presence.mjs';
+import { bindRuns, bare, meetingTimeline } from '../../server/presence.mjs';
 
 export const t = (e) => Date.parse(e.ts) || 0;
 
@@ -18,7 +18,7 @@ export function nameOf(all, id) {
   if (!id) return '';
   if (id === 'user') return 'You';
   const p = all[bare(id)];
-  return p ? p.name : bare(id).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  return p ? p.name : bare(id).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 // ---------- stories, sprints, assignments ----------
@@ -31,7 +31,7 @@ export const COLUMNS = [
   ['done', 'Done', /^(done|released|deployed)$/]
 ];
 
-export function stories(events) {
+export function stories(events, docs = []) {
   const map = new Map();
   const get = (id) => { if (!map.has(id)) map.set(id, { id, title: '', status: '', size: '', assignees: [], phases: {}, updated: 0, qa: [] }); return map.get(id); };
   for (const e of events) {
@@ -43,6 +43,8 @@ export function stories(events) {
       if (d.status) s.status = d.status;
       if (d.size || d.points) s.size = d.size || d.points;
       if (d.sprint) s.sprint = d.sprint;
+      if (d.priority) s.priority = d.priority;
+      if (d.epic) s.epic = d.epic;
       s.updated = t(e);
     } else if (e.type === 'phase' && e.story && d.phase) {
       const s = get(e.story);
@@ -59,6 +61,18 @@ export function stories(events) {
     } else if (e.type === 'qa_ticket' && d.story) {
       const q = get(d.story).qa; if (!q.includes(d.id || e.title)) q.push(d.id || e.title);
     }
+  }
+  for (const d of docs) {
+    const s = get(d.id);
+    if (!s.title && d.title) s.title = d.title;
+    if (!s.status && d.status) s.status = d.status;
+    if (!s.size && d.size) s.size = d.size;
+    if (!s.sprint && d.sprint) s.sprint = d.sprint;
+    if (d.priority) s.priority = d.priority;
+    if (d.epic) s.epic = d.epic;
+    s.doc = d.path;
+    const fmAssignees = String(d.assignees || '').replace(/[[\]"']/g, '').split(',').map((x) => x.trim()).filter(Boolean);
+    for (const a of fmAssignees) if (!s.assignees.includes(a)) s.assignees.push(a);
   }
   for (const s of map.values()) if (!s.status) s.status = s.phaseStatus || 'todo';
   return map;
@@ -193,36 +207,8 @@ export function analytics(events) {
 }
 
 // ---------- meetings & transcripts ----------
-export function meetings(events) {
-  const list = [];
-  let cur = null;
-  for (const e of events) {
-    const d = e.data || {};
-    if (e.type === 'meeting') {
-      if (d.state === 'end') { if (cur && (!d.kind || d.kind === cur.kind)) { cur.end = t(e); cur = null; } continue; }
-      cur = { id: d.id || `${d.kind || 'meeting'}-${e.ts}`, kind: d.kind || 'meeting', title: e.title, start: t(e), end: null, until: d.until ? Date.parse(d.until) : null, participants: (d.participants || []).map(bare), lines: [], presenter: null, topic: null };
-      list.push(cur);
-    } else if (e.type === 'transcript') {
-      let m = (d.meeting && list.find((x) => x.id === d.meeting)) || cur;
-      if (!m) { m = { id: d.meeting || `talk-${e.ts}`, kind: d.kind || 'chat', title: e.title || 'Conversation', start: t(e), end: null, participants: [], lines: [] }; list.push(m); cur = m; }
-      m.lines.push({ at: t(e), speaker: bare(d.speaker || e.actor), text: d.text || e.title, to: d.to ? bare(d.to) : null });
-    } else if (e.type === 'standup' && Array.isArray(d.entries)) {
-      const m = cur && cur.kind === 'standup' ? cur : (() => { const x = { id: `standup-${e.ts}`, kind: 'standup', title: e.title || 'Standup', start: t(e), end: t(e), participants: [], lines: [] }; list.push(x); return x; })();
-      for (const en of d.entries) {
-        const sp = bare(en.role || en.agent || '');
-        if (!m.participants.includes(sp)) m.participants.push(sp);
-        const parts = [en.yesterday && `Yesterday: ${en.yesterday}`, en.today && `Today: ${en.today}`, en.blockers && en.blockers !== 'none' && `Blocked: ${en.blockers}`].filter(Boolean);
-        m.lines.push({ at: t(e), speaker: sp, text: parts.join(' · ') || '…' });
-      }
-    } else if (e.type === 'presentation' && cur) {
-      cur.presenter = bare(d.presenter || e.actor); cur.topic = d.topic || e.title;
-    }
-  }
-  return list;
-}
-export function activeMeetings(list, now) {
-  return list.filter((m) => !m.end && now - m.start < 3 * 3600e3 && (!m.until || m.until > now) && (m.lines.length ? now - m.lines[m.lines.length - 1].at < 45 * 60e3 : now - m.start < 45 * 60e3));
-}
+export const meetings = (events, now = Date.now()) => meetingTimeline(events, now);
+export const activeMeetings = (list) => list.filter((m) => !m.end);
 
 // ---------- formatting ----------
 export function ago(ms, now = Date.now()) {
@@ -240,3 +226,20 @@ export const tok = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` 
 export const hours = (s) => (s >= 3600 ? `${(s / 3600).toFixed(1)} h` : `${Math.round((s || 0) / 60)} min`);
 export const usd = (n) => `$${(n || 0).toFixed(n >= 100 ? 0 : 2)}`;
 export const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+
+// ---------- one ticket's history ----------
+export function ticketEvents(events, id) {
+  const lc = id.toLowerCase();
+  return events.filter((e) => {
+    const d = e.data || {};
+    return e.story === id || d.ticket === id || d.story === id || d.id === id
+      || (e.type === 'branch' && String(d.name || '').toLowerCase().includes(`/${lc}`))
+      || (e.type === 'merge' && String(d.branch || '').toLowerCase().includes(`/${lc}`))
+      || (e.type === 'commit' && (e.story === id || String(e.title || '').includes(id)));
+  });
+}
+export const STORY_STATUS = { backlog: 'Backlog', todo: 'To do', ready: 'To do', planned: 'To do', in_progress: 'In progress', review: 'In review', testing: 'In QA', qa: 'In QA', uat: 'In UAT', done: 'Done', released: 'Released', deployed: 'Deployed' };
+export const statusText = (s) => STORY_STATUS[s] || String(s || 'To do').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+export const MEETING_KIND = { standup: 'Standup', planning: 'Sprint planning', refinement: 'Refinement', review: 'Sprint review', demo: 'Demo', retro: 'Retrospective', kickoff: 'Kickoff', huddle: 'Huddle', 'design-review': 'Design review', 'weekly-review': 'Weekly business review', 'all-hands': 'All hands', '1-1': 'One-to-one', conversation: 'Conversation' };
+export const kindText = (k) => MEETING_KIND[k] || String(k || 'Meeting').replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
+export const parseList = (v) => (Array.isArray(v) ? v : String(v || '').replace(/[[\]"']/g, '').split(',')).map((x) => String(x).trim()).filter(Boolean);

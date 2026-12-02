@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# sdlc-meeting — run a meeting the live office can show: who is in it, a live transcript, and a clean end.
+#
+#   sdlc-meeting start <kind> [--title "Sprint 2 planning"] [--with id,id,…] [--id <id>] [--notes <path>]
+#        kinds: standup, planning, refinement, review, demo, retro, kickoff, huddle, design-review, 1-1, all-hands
+#        Ends any meeting still open first (one meeting at a time). Prints the meeting id.
+#   sdlc-meeting say <speaker-id> "<what they said>"     one line of the transcript (≤ 280 chars)
+#   sdlc-meeting present <presenter-id> "<topic>"         someone presents at the meeting-room screen
+#   sdlc-meeting join <id,id,…>                           more people join the open meeting
+#   sdlc-meeting end [--notes docs/sdlc/meetings/<file>.md]
+#   sdlc-meeting status                                   the open meeting, if any
+#
+# While a meeting is open, the plugin's hooks also add a transcript line for every teammate who finishes
+# a turn (their "Says:" line, else their first sentence) — so the transcript streams even between your lines.
+
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+log="$root/docs/sdlc/activity.jsonl"
+[ -d "$root/docs/sdlc" ] || { echo "sdlc-meeting: no docs/sdlc here — run /sdlc-team:init first" >&2; exit 1; }
+json() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\000-\037'; }
+emit() { printf '%s\n' "$1" | bash "$here/sdlc-log" --root "$root" >/dev/null; }
+ids_json() { printf '%s' "$1" | tr ',' '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -E '^[a-z][a-z0-9:-]*$' | sed 's/^.*:\(.*\)$/\1/; s/.*/"&"/' | paste -sd, -; }
+open_line() {
+  local line; line="$(tail -n 800 "$log" 2>/dev/null | grep '"type":"meeting"' | tail -n 1)"
+  [ -n "$line" ] && ! printf '%s' "$line" | grep -q '"state":"end"' && printf '%s' "$line"
+}
+open_id() { open_line | sed -nE 's/.*"data":\{.*"id":"([^"]*)".*/\1/p' | head -n 1; }
+open_kind() { open_line | sed -nE 's/.*"kind":"([^"]*)".*/\1/p' | head -n 1; }
+
+cmd="${1:-status}"; shift || true
+case "$cmd" in
+  start)
+    kind="${1:-}"; shift || true
+    [ -n "$kind" ] || { echo "sdlc-meeting: start needs a kind (standup, planning, refinement, review, demo, retro, kickoff, huddle…)" >&2; exit 1; }
+    title=""; with=""; id=""; notes=""
+    while [ $# -gt 0 ]; do case "$1" in --title) title="$2"; shift ;; --with) with="$2"; shift ;; --id) id="$2"; shift ;; --notes) notes="$2"; shift ;; esac; shift; done
+    if [ -n "$(open_line)" ]; then
+      prev="$(open_id)"; pk="$(open_kind)"
+      emit "{\"actor\":\"delivery-lead\",\"type\":\"meeting\",\"title\":\"$(json "${pk:-Meeting}") ended\",\"data\":{\"kind\":\"$(json "$pk")\",\"id\":\"$(json "$prev")\",\"state\":\"end\"}}"
+    fi
+    [ -z "$id" ] && id="$(printf '%s' "$kind" | tr -c 'a-z0-9-' '-')-$(date -u +%Y%m%d-%H%M)"
+    [ -z "$title" ] && title="$(printf '%s' "$kind" | sed 's/-/ /g' | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
+    emit "{\"actor\":\"delivery-lead\",\"type\":\"meeting\",\"title\":\"$(json "$title")\"${notes:+,\"ref\":\"$(json "$notes")\"},\"data\":{\"kind\":\"$(json "$kind")\",\"id\":\"$(json "$id")\",\"participants\":[$(ids_json "$with")]}}"
+    echo "$id" ;;
+  say)
+    who="${1:-}"; text="${2:-}"
+    [ -n "$who" ] && [ -n "$text" ] || { echo "usage: sdlc-meeting say <speaker-id> \"<text>\"" >&2; exit 1; }
+    [ -n "$(open_line)" ] || { echo "sdlc-meeting: no meeting is open — start one first" >&2; exit 1; }
+    emit "{\"actor\":\"$(json "${who##*:}")\",\"type\":\"transcript\",\"data\":{\"meeting\":\"$(json "$(open_id)")\",\"speaker\":\"$(json "${who##*:}")\",\"text\":\"$(json "$(printf '%s' "$text" | cut -c1-280)")\"}}" ;;
+  present)
+    who="${1:-}"; topic="${2:-}"
+    [ -n "$(open_line)" ] || { echo "sdlc-meeting: no meeting is open" >&2; exit 1; }
+    emit "{\"actor\":\"$(json "${who##*:}")\",\"type\":\"presentation\",\"title\":\"$(json "$topic")\",\"data\":{\"meeting\":\"$(json "$(open_id)")\",\"presenter\":\"$(json "${who##*:}")\",\"topic\":\"$(json "$topic")\"}}" ;;
+  join)
+    [ -n "$(open_line)" ] || { echo "sdlc-meeting: no meeting is open" >&2; exit 1; }
+    emit "{\"actor\":\"delivery-lead\",\"type\":\"meeting\",\"title\":\"Joined\",\"data\":{\"kind\":\"$(json "$(open_kind)")\",\"id\":\"$(json "$(open_id)")\",\"state\":\"join\",\"participants\":[$(ids_json "${1:-}")]}}" ;;
+  end)
+    notes=""; [ "${1:-}" = "--notes" ] && notes="${2:-}"
+    [ -n "$(open_line)" ] || { echo "sdlc-meeting: no meeting is open"; exit 0; }
+    id="$(open_id)"; kind="$(open_kind)"
+    emit "{\"actor\":\"delivery-lead\",\"type\":\"meeting\",\"title\":\"$(json "${kind:-Meeting}") ended\"${notes:+,\"ref\":\"$(json "$notes")\"},\"data\":{\"kind\":\"$(json "$kind")\",\"id\":\"$(json "$id")\",\"state\":\"end\"}}"
+    echo "sdlc-meeting: ended $id" ;;
+  status)
+    if [ -n "$(open_line)" ]; then echo "open: $(open_id) ($(open_kind))"; else echo "no meeting open"; fi ;;
+  -h|--help|*) sed -n '2,14p' "$0" ;;
+esac

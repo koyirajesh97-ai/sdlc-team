@@ -41,9 +41,13 @@ Existing half-built repo instead? `/sdlc-team:onboard [docs/notes.md] "what you 
 
 Everyone is a named person with a role title, a level and one stack they know end to end — e.g. **Asha Rao · Java Developer II**, **Tomas Novak · UI Developer**, **Kenji Sato · Data Engineer**. Core roles are named when the team is set up; developers are hired for the stack the architect picks (`/sdlc-team:staff hire "Java Developer" "Spring Boot backend"`), and promoted at sprint close when they earn it (Junior → I → II → Senior → Lead). Each person's profile (`docs/sdlc/people/<id>.md`) keeps a daily learning log from official release notes and advisories for their stack.
 
+You are the **Owner** — like a board: you set the budget and decide anything about money, accounts, shared or production deploys, legal matters and personal data. Everyone else is AI:
+
 | Squad | Role (default name) | Agent | Does |
 |---|---|---|---|
-| — | Delivery Lead (Nora Lindqvist) | your Claude Code session | Plans, runs standups and meetings, delegates, logs, staffing, promotions, reports |
+| Leadership | Chief Executive Officer (Elena Varga) | `ceo` | Company goals, weekly business review, approves hiring plans within your budget, settles escalated disagreements, writes your executive summary |
+| Leadership | HR Manager (Mia Thompson) | `hr-manager` | Hiring plans, onboarding and offboarding, promotions, working hours, holidays and leave, learning plans, team health |
+| Leadership | Delivery Lead (Nora Lindqvist) | your Claude Code session | Plans, runs standups and meetings, delegates, logs, reports |
 | Product | Product Owner (Daniel Okafor) | `product-owner` | Vision, PRD, backlog, sprint plans, **product decisions**, acceptance; has sprint N+1 ready before sprint N ends |
 | Product | Market Researcher (Leo Park) | `market-researcher` | Competitors, pricing, feature matrix, gaps — with sources |
 | Product | Business Analyst (Hannah Weiss) | `requirements-analyst` | Stories, Given/When/Then criteria, as-is inventory of existing code |
@@ -72,6 +76,8 @@ IDEA ─► research ─► vision & PRD ─► UX design ∥ architecture ─�
 - **Release train:** after every 10 finished stories, or at the day's close, DevOps deploys `develop` to the QA environment; the QA analyst cuts second-inspection tickets of 20–30 scenarios, and QA runs them on the deployed app in a real browser, attaches evidence and updates each story.
 - **Technical specification:** mandatory, updated with every technical change; the reviewer blocks changes that skip it. The architect reviews designs and the stack's current versions every morning and turns findings into stories.
 - Several tasks at once: a person can hold a story and a bug fix (configurable `wip_limit`).
+- **One document per story:** `docs/sdlc/stories/S-###-<slug>.md` is the ticket — story, acceptance criteria, UX, technical design, tasks, build log, reviews, test results, QA inspection, UAT, gates, decisions and history. Each teammate edits only their section; the office shows it as the ticket.
+- **Meetings start and end cleanly:** the lead runs them with `sdlc-meeting start|say|present|end`; one person is in one meeting at a time, and every teammate's spoken line streams into the live transcript automatically.
 - **Only you decide**: spending money, new accounts or credentials, deploying to shared environments or production, going over budget, destructive actions, legal/compliance and real personal data. Everything else keeps moving.
 - Type into Claude Code any time: questions get answered from the team's records; suggestions become backlog changes; "pause" stops after the current step.
 - Prefer approving each step? Add `--guided` (or set `level: guided` in `docs/sdlc/PROJECT.md`).
@@ -80,16 +86,15 @@ IDEA ─► research ─► vision & PRD ─► UX design ∥ architecture ─�
 
 `/sdlc-team:office` starts a small server on your machine (`http://localhost:4777/`, nothing is exposed to the network) and opens it. It updates the moment the team does something — no refresh — and comes back by itself with every new Claude Code session until you run `sdlc-office --stop`.
 
-- **Office** — a 3D scale model of the floor: desk pods, meeting room with a presentation screen, standup circle with the sprint whiteboard, kitchen and lounge, test lab, server room, your office. People walk between them: to the standup circle, into meetings (the presenter stands at the screen), to the kitchen at lunch, chatting in the lounge when idle, to the server racks for a deploy, out of the entrance when off duty, and into the queue at your door when they need you. Developers who are coding have scrolling code on their screens; searches show a browser. Drag to turn the model, scroll to zoom, click anyone.
-- **Presence** — Working, Idle, Blocked, Waiting on you, On break, Off duty or No current status for each person, with when it was last confirmed and their current tasks. See [docs/SIGNALS.md](docs/SIGNALS.md) for what is live, what comes from the schedule, and what is last-known.
-- **Searches & tools** (right side) — every web search, page, command, file edit and hand-off as it happens, filterable, per person.
-- **Click a person** — what they're doing right now, their tickets, hours and tokens, and everything they've done.
-- **Alerts** — anything waiting on you pops up with a sound (and a desktop notification if you allow it), and clears when you answer in Claude Code.
-- **Usage limits** — the 5-hour and weekly windows in the top bar. At 95%+ the team takes a break (or the day off) with a summary of what's done so far, and you get a "Back to work" banner when the window resets.
-- **Standups** (live transcript of every meeting), **Sprint board**, **Assignments** (who has which ticket, QA tickets with evidence), **Code** (recent commits per branch, open and closed pull requests), **Reports**, **Documents**.
+- **Office** — a 3D scale model of the floor: desk pods, meeting room with a presentation screen, standup circle with the sprint whiteboard, kitchen and lounge, test lab, server room, the CEO's office, HR, and your office. People walk to the standup circle and into meetings and back to their desks when they end, to the kitchen at lunch or on a break, out of the entrance when off duty, and into the queue at your door when they need you. Idle people chat in the lounge for a few minutes, then go back to their desks. Developers who are coding have scrolling code on their screens. Drag to turn the model, scroll to zoom, click anyone.
+- **Team** (right side, by department: Leadership, Product, Engineering, Quality, Release) — Working, Idle, Blocked, Waiting on you, On break, Off duty or No current status, with when it was last confirmed and their current tasks. See [docs/SIGNALS.md](docs/SIGNALS.md) for what is live, what comes from the schedule, and what is last-known. **Live log** (same panel) — every search, web page, command, file edit and hand-off as it happens. Click a person for their tickets, history, tools and numbers. Hide the panel when you want the room.
+- **Standups** — one a day, with the live transcript. **Meetings** — planning, refinement, reviews, demos, retros, kickoffs, the CEO's and HR's meetings, each with its attendees, transcript, presenter, notes and how it ended.
+- **Sprint & backlog** — switch between sprints or see the backlog; click any story for its ticket: requirements and acceptance criteria, design, tasks, test results, QA inspection with evidence, bugs, branch and commits, and its history — in a dialog, without leaving the board.
+- **Assignments** — for each person: what they're working on, what is assigned but not started, and what they've finished; every ticket opens the same dialog. QA tickets with their results and environments.
+- **Alerts** — anything waiting on you pops up with a sound (and a desktop notification if you allow it in the settings menu), and clears when you answer in Claude Code.
+- **Breaks and holidays for everyone** — at 95% of the 5-hour window the team takes a break; when the limit is reached (or Claude Code stops on a rate limit) everyone is on a break until it resets; the weekly window means a day off; a company holiday is one event for the whole team. Each shows what's done so far, and "Back to work" when it's over.
+- **Code** (recent commits per branch, open and closed pull requests), **Reports**, and **Documents** grouped by purpose — product, architecture, company, people, quality, releases, meetings — with readable titles and an outline.
 - **Replay** the day at 10–900× without stopping the live feed.
-
-Try it without a team, from a clone of this repo: `python3 plugins/sdlc-team/office/test/demo.py /tmp/office-demo && plugins/sdlc-team/tools/sdlc-office --root /tmp/office-demo --open` (a simulated working day).
 
 No Node.js? `/sdlc-team:dashboard` still builds the static `docs/sdlc/dashboard.html`.
 

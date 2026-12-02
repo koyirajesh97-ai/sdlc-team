@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
-import { DESKS, LAB_SEATS, PODS, ZONES, FURNITURE, ENTRANCE, PRESENTER, route, assignSeats, placements } from './layout.js';
+import { DESKS, LAB_SEATS, HR_SEATS, CEO_SEAT, PODS, ZONES, FURNITURE, ENTRANCE, PRESENTER, route, assignSeats, placements } from './layout.js';
 import { makeScreens, slideTexture, boardTexture } from './screens.js';
 
 import { STATUS_COLOR, SQUAD_COLOR } from '../theme.js';
@@ -61,7 +61,7 @@ function Windows({ night }) {
   );
 }
 function Architecture({ night }) {
-  const { yourOffice: yo, meeting: mt, kitchen: kt, lab, servers: sv } = ZONES;
+  const { yourOffice: yo, meeting: mt, kitchen: kt, lab, servers: sv, ceo, hr } = ZONES;
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow><planeGeometry args={[47, 30.5]} /><meshStandardMaterial color={M.floor} roughness={1} /></mesh>
@@ -103,8 +103,19 @@ function Architecture({ night }) {
       <Plant p={[9.2, -6.3]} /><Plant p={[22.2, -9.8]} s={0.9} />
       {/* test lab */}
       <Glass from={[lab.x1, lab.z0]} to={[lab.x1, 3.8]} /><Glass from={[lab.x1, 5.4]} to={[lab.x1, lab.z1]} /><Glass from={[lab.x0, lab.z0]} to={[lab.x1, lab.z0]} />
-      <Box p={[-20.6, 0.74, 6.2]} s={[1.1, 0.06, 13.6]} c={M.birch} /><Box p={[-20.6, 0.36, 6.2]} s={[0.9, 0.7, 13.2]} c="#DADDE0" />
-      <Box p={[-22.8, 1.1, 13.4]} s={[0.6, 2.2, 1.6]} c="#3B4046" />
+      <Box p={[-20.6, 0.74, 2.4]} s={[1.1, 0.06, 7.6]} c={M.birch} /><Box p={[-20.6, 0.36, 2.4]} s={[0.9, 0.7, 7.2]} c="#DADDE0" />
+      <Box p={[-22.8, 1.1, -1.2]} s={[0.6, 2.2, 1.6]} c="#3B4046" />
+      {/* HR office (below the test lab) */}
+      <Rug z={hr} c="#E2D6DA" />
+      <Glass from={[hr.x1, hr.z0]} to={[hr.x1, 11.3]} /><Glass from={[hr.x1, 12.8]} to={[hr.x1, hr.z1]} /><Glass from={[hr.x0, hr.z0]} to={[hr.x1, hr.z0]} />
+      {HR_SEATS.map((s) => <Box key={s.key} p={[-20.6, 0.74, s.pos[1]]} s={[1.1, 0.06, 1.8]} c={M.birch} />)}
+      <Plant p={[-22.1, 14]} s={0.8} />
+      {/* CEO office (east wall) */}
+      <Rug z={ceo} c="#CBD3DC" />
+      <Glass from={[ceo.x0, ceo.z0]} to={[ceo.x0, 1.5]} /><Glass from={[ceo.x0, 2.9]} to={[ceo.x0, ceo.z1]} /><Glass from={[ceo.x0, ceo.z0]} to={[ceo.x1, ceo.z0]} /><Glass from={[ceo.x0, ceo.z1]} to={[ceo.x1, ceo.z1]} />
+      <RoundedBox args={[1.2, 0.08, 2.2]} radius={0.03} position={[20.55, 0.74, 0.4]} castShadow receiveShadow><meshStandardMaterial color="#6B4F3A" /></RoundedBox>
+      <Box p={[20.55, 0.36, 0.4]} s={[1, 0.7, 2]} c="#5A4232" />
+      <Plant p={[22.1, -2.8]} s={1} /><Plant p={[22.1, 3.8]} s={0.8} />
       {/* server room */}
       <Glass from={[sv.x0, sv.z0]} to={[sv.x0, 7.2]} /><Glass from={[sv.x0, 8.6]} to={[sv.x0, sv.z1]} /><Glass from={[sv.x0, sv.z0]} to={[sv.x1, sv.z0]} />
       {/* desk pods */}
@@ -125,7 +136,7 @@ function Architecture({ night }) {
 
 function ZoneLabels() {
   const labels = [
-    [ZONES.yourOffice.label, -18.4, -6.4], [ZONES.meeting.label, -7, -6.4], [ZONES.standup.label, 3, -6.6],
+    ['Your office (Owner)', -18.4, -6.4], [ZONES.ceo.label, 19.9, -2.8], [ZONES.hr.label, -18.4, 7.6], [ZONES.meeting.label, -7, -6.4], [ZONES.standup.label, 3, -6.6],
     [ZONES.kitchen.label, 13.6, -6.4], [ZONES.lab.label, -18.4, -1.6], [ZONES.servers.label, 19.9, 6.8], ['Entrance', 0.4, 14.2]
   ];
   return labels.map(([t, x, z]) => (
@@ -367,7 +378,7 @@ function Scene({ people, places, seats, night, selected, onSelect, presenting, b
       {night && PODS.map(([x, z], i) => <pointLight key={i} position={[x, 2.4, z]} intensity={6} distance={7} color="#FFD9A0" />)}
       <Architecture night={night} />
       <ZoneLabels />
-      {[...DESKS, ...LAB_SEATS].map((s) => <React.Fragment key={s.key}><Chair seat={s} /><Monitor seat={s} map={screenFor(s)} /></React.Fragment>)}
+      {[...DESKS, ...LAB_SEATS, ...HR_SEATS, CEO_SEAT].map((s) => <React.Fragment key={s.key}><Chair seat={s} /><Monitor seat={s} map={screenFor(s)} /></React.Fragment>)}
       <Racks busy={busyRacks} />
       <PresentationScreen texture={slide} />
       <Whiteboard texture={boardTex} />

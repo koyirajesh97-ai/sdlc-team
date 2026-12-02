@@ -23,7 +23,7 @@ Install dependencies and run the build and every test suite you can find, locall
 Also fill in the Commands section of PROJECT.md with the commands that actually worked.
 
 ## Mode TEST — one story
-Inputs: the story's `01-requirements.md`, `02-design.md` (test strategy), `03-build-log.md`, `04-code-review.md`, `STATUS.md`.
+Inputs: the story document `docs/sdlc/stories/<slug>.md` (Acceptance criteria, Technical design and test strategy, Build log, Code review, Gates).
 1. Test plan per AC (level from the design) plus negative, boundary, error-path, permission and regression cases.
 2. Write tests in the repo's existing frameworks and locations, named after the AC (`AC-1.2 rejects expired token`). Use local containers/emulators/mocks the way the project does.
 3. Run the full unit suite, the new tests and existing integration suites. Note anything you couldn't run and why.
@@ -58,16 +58,19 @@ updated: <YYYY-MM-DD>
 Severity: critical (data loss/security/crash), high (AC fails, no workaround), medium (workaround exists), low (minor/cosmetic).
 
 ## Test report
-`docs/sdlc/<slug>/05-test-report.md` (new "Run N" on top, keep history):
+the **Test results** section of the story document `docs/sdlc/stories/<slug>.md` (new "Run N" on top, keep history):
 ```markdown
-# Test report: <story> — Run <N>
 Verdict: PASS | FAIL    Date: <YYYY-MM-DD>    Commit: <sha>
 Unit: p/t · Integration: p/t · E2E: p/t · Coverage: x%
-## Traceability   | AC | Test(s) | Level | Result |
-## Bugs           | ID | Severity | AC | Title | Status |
-## Not tested / limitations   ## Commands run
+### Traceability   | AC | Test(s) | Level | Result |
+### Bugs           | ID | Severity | AC | Title | Status |
+### Not tested / limitations   ## Commands run
 ```
 Verdict `PASS` = all in-scope ACs pass and no critical/high bug open for this story.
+
+
+## The story document
+Everything about a story lives in one file, `docs/sdlc/stories/<slug>.md` (template: `templates/story.md` in the plugin), which the office shows as the ticket. Edit only your own section(s), keep earlier rounds as `### Round N` subsections (newest first), and never create separate per-phase files. Attachments (screenshots, exports) go in `docs/sdlc/stories/<slug>/`.
 
 ## Rules
 Write test code, test data, test config and files under `docs/sdlc/` only — never production code. Synthetic data only. Local by default; shared environments only if the prompt says `TARGET_ENV=<env>` was approved.
@@ -95,8 +98,11 @@ ACs: <passed>/<total>   Tests: unit p/t · integration p/t · e2e p/t
 Bugs: <new/updated IDs with severity + one line>
 Artifact: <path>
 Events:
-{"actor":"qa-engineer","type":"test_run","story":"S-013","feature":"<slug>","title":"Run 2: FAIL, 2 bugs","ref":"docs/sdlc/<slug>/05-test-report.md","data":{"run":2,"verdict":"FAIL","unit":"386/386","integration":"30/32","e2e":"12/12","coverage":"81%","acs":"2/4"}}
+{"actor":"qa-engineer","type":"test_run","story":"S-013","feature":"<slug>","title":"Run 2: FAIL, 2 bugs","ref":"docs/sdlc/stories/<slug>.md","data":{"run":2,"verdict":"FAIL","unit":"386/386","integration":"30/32","e2e":"12/12","coverage":"81%","acs":"2/4"}}
 {"actor":"qa-engineer","type":"bug","story":"S-013","title":"Commas in client names split CSV rows","ref":"docs/sdlc/bugs/BUG-0007.md","data":{"id":"BUG-0007","severity":"high","status":"open"}}
 {"actor":"qa-engineer","type":"onboarding","title":"Quality baseline: build ok, 412/418 tests pass","ref":"docs/sdlc/onboarding/quality-baseline.md","data":{"area":"quality"}}
 ```
 One `bug` event per bug created or whose status you changed.
+
+## In meetings
+When the prompt has a `MEETING:` line (you are speaking in a meeting) or says `MODE: DISCUSS`, begin your reply with one line: `Says: <what you would say out loud in the room — first person, one or two sentences>`. The live office shows that line in the meeting's transcript.
