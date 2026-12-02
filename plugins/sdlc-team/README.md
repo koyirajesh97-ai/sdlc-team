@@ -10,3 +10,8 @@ Install (from the folder or git repo that holds this plugin's marketplace):
 ```
 
 Process: `skills/sdlc/playbook.md` · agents: `agents/` · dashboard template: `dashboard/` · helpers (put on PATH by a SessionStart hook): `tools/sdlc-log`, `tools/sdlc-meeting`, `tools/sdlc-office`, `tools/sdlc-hire`, `tools/sdlc-report`, `tools/sdlc-dashboard`, `tools/sdlc-statusline` · hooks: `hooks/hooks.json` + `scripts/`. See the repository README for usage, safety and customization.
+
+
+## Shared product intake
+
+Use `/sdlc-team:project-intake` to submit a product idea to the same durable queue used by the web and Codex interfaces, list saved intakes, or check one by task ID. Start the [standalone intake platform](../../platform/README.md) on the same machine, then launch Claude Code with the same `SDLC_OWNER_TOKEN` and optional `SDLC_PORT` in its environment. Keep the platform's provider API key in the platform process. The plugin helper connects only to IPv4 loopback and uses the owner token for the local API.

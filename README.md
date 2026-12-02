@@ -162,9 +162,10 @@ Requires Claude Code, git and `bash` (Git Bash on Windows); Node.js 18+ for the 
 
 ## 5.0 development branch
 
-The development branch adds a local standalone product-intake workflow and a Codex plugin that shares the same persisted queue. The legacy Claude Code plugin and office remain available.
+The development branch adds a local product-intake workflow with one persisted queue for the standalone web app, Claude Code, and Codex. The existing Claude workflows and 3D office remain available.
 
 - [Standalone setup and API](platform/README.md)
+- [Claude Code shared intake](plugins/sdlc-team/README.md#shared-product-intake)
 - [Codex plugin installation](plugins/sdlc-team-codex/README.md)
 - [Implementation progress](docs/implementation/PROGRESS.md)
 - [Verification results](docs/implementation/TEST_REPORT.md)
