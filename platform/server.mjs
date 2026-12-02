@@ -110,6 +110,16 @@ export function createIntakeServer({ store, ownerToken }) {
         });
         return json(response, 202, { task: publicTask(task) });
       }
+      const control = /^\/api\/intakes\/([\w-]{1,128})\/(pause|resume|cancel)$/.exec(pathname);
+      if (control && request.method === 'POST') {
+        const [, id, action] = control;
+        if (store.get(LOCAL_TENANT, id)?.kind !== INTAKE_KIND) {
+          throw new RequestFailure(404, 'Intake not found.');
+        }
+        const task = store[action](LOCAL_TENANT, id);
+        if (!task) throw new RequestFailure(409, 'The intake changed state. Refresh and try again.');
+        return json(response, 200, { task: publicTask(task) });
+      }
       const match = /^\/api\/intakes\/([\w-]{1,128})$/.exec(pathname);
       if (match && request.method === 'GET') {
         const task = store.get(LOCAL_TENANT, match[1]);

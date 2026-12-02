@@ -4,7 +4,7 @@ The Codex plugin provides the project intake skill and three tools for the stand
 
 ## Install
 
-From the repository root, with Node.js 22.13 or later and a Codex CLI that supports local plugin marketplaces, run these commands.
+Use Node.js 24 LTS for the complete local setup. With a Codex CLI that supports local plugin marketplaces, run these commands from the repository root.
 
 ```sh
 codex plugin marketplace add .

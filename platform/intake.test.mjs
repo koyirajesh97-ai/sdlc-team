@@ -132,3 +132,24 @@ test('planner sanitizes errors and rejects malformed model output', async () => 
     retryable: false,
   });
 });
+
+test('owner can pause, resume, and cancel an intake without crossing tenant boundaries', async (t) => {
+  const store = new TaskStore(':memory:');
+  t.after(() => store.close());
+  const url = await listen(store, t);
+  const task = store.create(LOCAL_TENANT, { kind: INTAKE_KIND, input: { idea: 'A sortable reading list' } });
+  const other = store.create('another-owner', { kind: INTAKE_KIND, input: { idea: 'A different reading list' } });
+  const control = (id, action, headers = credentials) =>
+    fetch(`${url}/api/intakes/${id}/${action}`, { method: 'POST', headers });
+
+  assert.equal((await control(task.id, 'pause', {})).status, 401);
+  assert.equal((await control(other.id, 'cancel')).status, 404);
+  assert.equal((await (await control(task.id, 'pause')).json()).task.status, 'paused');
+  assert.equal(store.claim(LOCAL_TENANT), null);
+  assert.equal((await (await control(task.id, 'resume')).json()).task.status, 'queued');
+  const claimed = store.claim(LOCAL_TENANT);
+  assert.equal(claimed.id, task.id);
+  assert.equal((await control(task.id, 'pause')).status, 409);
+  assert.equal((await (await control(task.id, 'cancel')).json()).task.status, 'cancelled');
+  assert.equal(store.complete(LOCAL_TENANT, task.id, claimed.leaseToken, plan), null);
+});

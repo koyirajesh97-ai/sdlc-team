@@ -15,6 +15,8 @@ let selectedId;
 let pending;
 let tasks = [];
 let refreshTimer;
+let controlInFlight = false;
+let taskRevision = 0;
 let revision = 0;
 
 class ApiError extends Error {
@@ -49,6 +51,56 @@ function list(values) {
   return node;
 }
 
+async function applyControl(task, action, controls) {
+  const connection = session;
+  if (!connection || controlInFlight) return;
+  controlInFlight = true;
+  taskRevision += 1;
+  for (const button of controls.querySelectorAll('button')) button.disabled = true;
+  try {
+    const { task: updated } = await request(connection, `/${task.id}/${action}`, { method: 'POST' });
+    if (session !== connection) return;
+    tasks = tasks.map((item) => item.id === updated.id ? updated : item);
+    feedback.textContent = {
+      pause: 'Intake paused.',
+      resume: 'Intake returned to the queue.',
+      cancel: 'Intake cancelled.',
+    }[action];
+  } catch (error) {
+    if (session !== connection) return;
+    feedback.textContent = error instanceof ApiError ? error.message : 'Unable to update the intake.';
+  } finally {
+    if (session === connection) {
+      controlInFlight = false;
+      taskRevision += 1;
+      const restoreFocus = plan.contains(document.activeElement) || document.activeElement === document.body;
+      render();
+      if (restoreFocus) {
+        const focusTarget = plan.querySelector(`[data-intake-action="${action}"]`)
+          ?? plan.querySelector('[data-intake-action]')
+          ?? taskList.querySelector('[aria-pressed="true"]');
+        focusTarget?.focus();
+      }
+    }
+  }
+}
+
+function renderControls(task) {
+  const actions = { queued: ['pause', 'cancel'], paused: ['resume', 'cancel'], running: ['cancel'] }[task.status];
+  if (!actions) return null;
+  const controls = element('div', undefined, 'form-row intake-controls');
+  for (const action of actions) {
+    const label = action.charAt(0).toUpperCase() + action.slice(1);
+    const button = element('button', `${label} intake`, 'secondary');
+    button.type = 'button';
+    button.dataset.intakeAction = action;
+    button.disabled = controlInFlight;
+    button.addEventListener('click', () => applyControl(task, action, controls));
+    controls.append(button);
+  }
+  return controls;
+}
+
 function renderPlan(task) {
   plan.replaceChildren();
   if (!task) {
@@ -58,6 +110,8 @@ function renderPlan(task) {
   const label = task.status.charAt(0).toUpperCase() + task.status.slice(1);
   plan.append(element('p', task.input.idea), element('p', `${label} · Attempt ${task.attempt} of ${task.maxAttempts}`, 'muted'));
   if (task.error) plan.append(element('p', task.error));
+  const controls = renderControls(task);
+  if (controls) plan.append(controls);
   if (!task.output) return;
   const { vision, requirements, backlog, openQuestions } = task.output;
   const items = element('ol');
@@ -73,6 +127,7 @@ function renderPlan(task) {
 
 function render() {
   const activeElementId = document.activeElement?.dataset.taskId;
+  const focusedAction = document.activeElement?.dataset.intakeAction;
   selectedId = tasks.find((task) => task.id === selectedId)?.id ?? tasks[0]?.id;
   const children = tasks.map((task) => {
     const row = element('li');
@@ -92,6 +147,11 @@ function render() {
   if (!tasks.length) taskList.append(element('li', 'No ideas submitted.', 'muted'));
   if (activeElementId) children.find((row) => row.firstChild.dataset.taskId === activeElementId)?.firstChild.focus();
   renderPlan(tasks.find((task) => task.id === selectedId));
+  if (focusedAction) {
+    const focusTarget = plan.querySelector(`[data-intake-action="${focusedAction}"]`)
+      ?? taskList.querySelector('[aria-pressed="true"]');
+    focusTarget?.focus();
+  }
 }
 
 function closeSession() {
@@ -101,6 +161,7 @@ function closeSession() {
   clearTimeout(refreshTimer);
   selectedId = undefined;
   pending = undefined;
+  controlInFlight = false;
   tasks = [];
   taskList.replaceChildren();
   plan.replaceChildren();

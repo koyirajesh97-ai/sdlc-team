@@ -26,7 +26,7 @@ const planner = createOpenAIPlanner({ apiKey: 'synthetic-key', fetchImpl: async 
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const url = `http://127.0.0.1:${server.address().port}`;
-const stop = startIntakeWorker(store, planner, { pollMs: 50 });
+let stop;
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
@@ -50,6 +50,16 @@ try {
   if (todoCount) await page.locator('#implementation-state').selectOption('TODO');
   const expectedFilter = todoCount === 0 ? 'No tasks match these filters.' : `Showing ${todoCount} of ${tasks.length} tasks.`;
   assert.equal(await page.locator('#implementation-match-count').textContent(), expectedFilter);
+  await page.getByLabel('Describe what to build and who will use it').fill('A test idea to cancel');
+  await page.getByRole('button', { name: 'Generate product plan' }).click();
+  await page.getByRole('button', { name: 'Pause intake' }).click();
+  await page.getByText('Intake paused.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Resume intake' }).click();
+  await page.getByText('Intake returned to the queue.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Cancel intake' }).click();
+  await page.getByText('Intake cancelled.', { exact: true }).waitFor();
+
+  stop = startIntakeWorker(store, planner, { pollMs: 50 });
   await page.getByLabel('Describe what to build and who will use it').fill('A searchable library catalog');
   await page.getByRole('button', { name: 'Generate product plan' }).click();
   await page.getByText(plan.vision, { exact: true }).waitFor();
@@ -57,10 +67,10 @@ try {
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await page.getByLabel('Owner token').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS: authenticated mobile Chromium intake, provider-response rendering, backlog search/filter, disconnect');
+  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider-response rendering, backlog search/filter, disconnect');
 } finally {
   await browser?.close();
-  await stop();
+  await stop?.();
   await new Promise((done) => server.close(done));
   store.close();
 }

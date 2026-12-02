@@ -33,6 +33,7 @@ Send `Authorization: Bearer <owner-token>` with each request.
 - `POST /api/intakes` accepts JSON with an `idea` string. Reuse the same `Idempotency-Key` on a retried submission to retrieve the original task. A different idea with the same key returns HTTP 409.
 - `GET /api/intakes` lists the latest intake tasks.
 - `GET /api/intakes/:id` returns a specific intake task.
+- `POST /api/intakes/:id/pause`, `/resume`, and `/cancel` control eligible intakes. Only queued work can be paused. Cancelling running work fences any later result and signals the worker at its next heartbeat. A provider request already sent may still incur charges.
 - `GET /api/implementation-backlog` reads the canonical repository tracker.
 
 Run checks with `node --test platform/*.test.mjs`. The intake integration tests exercise the HTTP API and persistent worker using a deterministic provider transport. A live OpenAI smoke test requires an authorized credential.
