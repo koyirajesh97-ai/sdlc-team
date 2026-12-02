@@ -1,0 +1,12 @@
+OK	gh workflow run deploy-qa.yml -f version=v0.3
+OK	helm upgrade --install api ./chart -n qa
+OK	kubectl -n dev apply -f deploy.yaml
+OK	terraform -chdir=infra/qa apply tfplan
+ASK	terraform -chdir=infra/qa destroy
+ASK	kubectl -n qa delete pod api-1
+ASK	helm upgrade --install api ./chart -n prod
+ASK	gh workflow run deploy-prod.yml -f version=v0.3
+ASK	terraform -chdir=infra/staging apply
+ASK	kubectl apply -f deploy.yaml
+ASK	git push origin main
+ASK	aws ecs update-service --cluster qa-cluster --service api --force-new-deployment

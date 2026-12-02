@@ -1,13 +1,15 @@
-# SDLC Team — an AI office for Claude Code (v3)
+# SDLC Team — an AI office for Claude Code (v4)
 
-Give it an idea in plain English — or a half-built repo — and a team of AI agents runs the whole product lifecycle by itself: market and competitor research, product vision and requirements, UX design, system architecture, building with pair programming, code and security review, testing, bug fixing, user acceptance testing, documentation, release notes and releases. Idle teammates pick up bench work (regression testing, docs, security scans, backlog refinement). You watch an **animated office**, see **hours, tokens, cost and budget per teammate**, and step in whenever you want.
+Give it an idea in plain English — or a half-built repo — and a team of AI agents runs the whole product lifecycle by itself: market and competitor research, product vision and requirements, UX design, system architecture, building with pair programming, code and security review, testing, bug fixing, user acceptance testing, documentation, release notes and releases. Idle teammates pick up bench work (regression testing, docs, security scans, backlog refinement). You watch a **live 3D office** in your browser — named teammates with real role titles at their desks, in standups and meetings, at lunch, testing in the lab, and queuing at your door when they need you — with live presence, a search & tool log, standup transcripts, boards, PRs, **hours, tokens, cost and budget per teammate**, and an alert with sound whenever something waits on you.
+
+![The live office: presence on the left, the 3D office in the middle, the live search and tool log on the right](docs/office.png)
 
 ## Where you use it
 
 | | Where | What for |
 |---|---|---|
 | **The team works** | **Claude Code** — the **Code** tab in the Claude desktop app, the terminal (`claude`), or VS Code — opened in your product's folder | Running the agents, writing code, git, tests, the dashboard |
-| **You watch** | `docs/sdlc/dashboard.html` in any browser | Animated office, board, standups, reviews, bugs, analytics |
+| **You watch** | The live office at `http://localhost:4777/` (started by `/sdlc-team:office`; needs Node.js 18+) | 3D office, presence, search & tool log, transcripts, boards, code & PRs, reports, documents, alerts |
 | **You talk** | The same Claude Code session | Ask questions or make suggestions at any time — the delivery lead answers and feeds them to the team |
 
 Claude chat (claude.ai) is where this plugin was designed; the team itself needs Claude Code because it runs code and git on your machine.
@@ -23,7 +25,7 @@ Claude chat (claude.ai) is where this plugin was designed; the team itself needs
 2. **Make a folder** for the product and open Claude Code in it.
 3. **Let it run unattended** — switch Claude Code to auto mode (Shift+Tab until it says auto, or start with `claude --permission-mode auto`) and allow the team's helpers once:
    ```json
-   { "permissions": { "allow": ["Bash(sdlc-log:*)", "Bash(sdlc-dashboard:*)", "Bash(sdlc-report:*)"] } }
+   { "permissions": { "allow": ["Bash(sdlc-log:*)", "Bash(sdlc-dashboard:*)", "Bash(sdlc-report:*)", "Bash(sdlc-office:*)", "Bash(sdlc-hire:*)"] } }
    ```
    (in `.claude/settings.json`). The safety hooks still ask you before deploys, risky infrastructure commands and budget overruns.
 4. **Start:**
@@ -31,28 +33,29 @@ Claude chat (claude.ai) is where this plugin was designed; the team itself needs
    /sdlc-team:idea "An app where neighbours lend each other tools, with reminders and ratings"
    /sdlc-team:office
    ```
-   It asks you a few questions once (budget, where it should run, remote repo — all with defaults you can just accept), then works sprint after sprint.
+   It asks you a few questions once (time zone and hours, budget, where it may deploy, remote repo, whether to show usage limits — all with defaults you can just accept), then works sprint after sprint. The office opens in your browser and keeps itself in sync with the chat.
 
 Existing half-built repo instead? `/sdlc-team:onboard [docs/notes.md] "what you want next"`.
 
 ## The team
 
-| Squad | Teammate | Agent | Does |
+Everyone is a named person with a role title, a level and one stack they know end to end — e.g. **Asha Rao · Java Developer II**, **Tomas Novak · UI Developer**, **Kenji Sato · Data Engineer**. Core roles are named when the team is set up; developers are hired for the stack the architect picks (`/sdlc-team:staff hire "Java Developer" "Spring Boot backend"`), and promoted at sprint close when they earn it (Junior → I → II → Senior → Lead). Each person's profile (`docs/sdlc/people/<id>.md`) keeps a daily learning log from official release notes and advisories for their stack.
+
+| Squad | Role (default name) | Agent | Does |
 |---|---|---|---|
-| — | Delivery lead / scrum master | your Claude Code session | Plans, runs standups and meetings, delegates, logs, staffing, reports |
-| Product | Product Owner | `product-owner` | Vision, personas, PRD, backlog & roadmap, sprint plans, **product decisions**, acceptance |
-| Product | Market Researcher | `market-researcher` | Competitors, pricing, feature matrix, gaps — with sources |
-| Product | Requirements Analyst | `requirements-analyst` | Stories, Given/When/Then criteria, as-is inventory of existing code |
-| Product | UX Designer | `ux-designer` | User flows, design system, clickable HTML wireframes, design requirements |
-| Product | UAT Tester | `uat-tester` | Persona journeys through the running app, UAT scripts for humans |
-| Engineering | Solution Architect | `solution-architect` | System architecture from scratch, ADRs, story designs, **technical decisions** |
-| Engineering | Developer | `developer` | Codebase scaffold, features with tests, drives pair sessions, fixes bugs |
-| Engineering | Code Reviewer | `code-reviewer` | Reviews every change, navigates pair sessions |
-| Quality | QA Engineer | `qa-engineer` | Test stack, tests per acceptance criterion, bugs, regression |
-| Quality | Security Reviewer | `security-reviewer` | Secrets, OWASP, IAM/IaC, dependency scans |
-| Release | DevOps Engineer | `devops-engineer` | CI, local environment, IaC, release plans, deploys with rollback |
-| Release | Tech Writer | `tech-writer` | Release notes, changelog, user guides, runbooks |
-| — | Specialists | hired per project | e.g. data engineer, mobile developer, DBA — created as `.claude/agents/<name>.md` |
+| — | Delivery Lead (Nora Lindqvist) | your Claude Code session | Plans, runs standups and meetings, delegates, logs, staffing, promotions, reports |
+| Product | Product Owner (Daniel Okafor) | `product-owner` | Vision, PRD, backlog, sprint plans, **product decisions**, acceptance; has sprint N+1 ready before sprint N ends |
+| Product | Market Researcher (Leo Park) | `market-researcher` | Competitors, pricing, feature matrix, gaps — with sources |
+| Product | Business Analyst (Hannah Weiss) | `requirements-analyst` | Stories, Given/When/Then criteria, as-is inventory of existing code |
+| Product | UX Designer (Sofia Reyes) | `ux-designer` | User flows, design system, clickable wireframes; presents at refinement |
+| Product | UAT Tester (Ben Adler) | `uat-tester` | Persona journeys through the running app, UAT scripts |
+| Engineering | System Architect (Marcus Bell) | `solution-architect` | Architecture, ADRs, the mandatory **technical specification**, a **daily tech review** of designs and the stack's latest versions |
+| Engineering | Lead / Java / UI / Full Stack / Backend / Junior Developers, Data Engineer, Data Analyst | persona agents built on `developer` | Features with tests on their own branches, pair sessions, bug fixes |
+| Engineering | Senior Developer (Grace Liu) | `code-reviewer` | Reviews every change (including the spec), navigates pair sessions |
+| Quality | QA Engineer (Priya Nair) + QA Analyst | `qa-engineer` | Tests per story; scenario catalog; QA tickets of 20–30 scenarios run on the deployed environment with evidence |
+| Quality | Security Engineer (Omar Haddad) | `security-reviewer` | Secrets, OWASP, IAM/IaC, dependency scans |
+| Release | DevOps Engineer (Lucas Martin) | `devops-engineer` | CI, environments, IaC, the release train, deploys with rollback |
+| Release | Technical Writer (Chloe Dubois) | `tech-writer` | Release notes, changelog, user guides, runbooks |
 
 ## How it runs by itself (full autonomy)
 
@@ -64,18 +67,31 @@ IDEA ─► research ─► vision & PRD ─► UX design ∥ architecture ─�
    │ bench work for idle teammates · release notes ─► release ─► review ─► retro    │
    └──────────────────────────────────────────────────────────────── repeat ───────┘
 ```
-- Product questions are decided by the **Product Owner**, technical ones by the **Architect**; every decision is logged in `docs/sdlc/decisions.md` and on the dashboard.
+- Product questions are decided by the **Product Owner**, technical ones by the **Architect**; every decision is logged in `docs/sdlc/decisions.md`.
+- **Git:** each developer works on their own `feature/<person>/<story>` branch from `develop`; merges are `--no-ff` and branches are never deleted; after every merge into `develop` or `main` the open feature branches are rebased.
+- **Release train:** after every 10 finished stories, or at the day's close, DevOps deploys `develop` to the QA environment; the QA analyst cuts second-inspection tickets of 20–30 scenarios, and QA runs them on the deployed app in a real browser, attaches evidence and updates each story.
+- **Technical specification:** mandatory, updated with every technical change; the reviewer blocks changes that skip it. The architect reviews designs and the stack's current versions every morning and turns findings into stories.
+- Several tasks at once: a person can hold a story and a bug fix (configurable `wip_limit`).
 - **Only you decide**: spending money, new accounts or credentials, deploying to shared environments or production, going over budget, destructive actions, legal/compliance and real personal data. Everything else keeps moving.
 - Type into Claude Code any time: questions get answered from the team's records; suggestions become backlog changes; "pause" stops after the current step.
 - Prefer approving each step? Add `--guided` (or set `level: guided` in `docs/sdlc/PROJECT.md`).
 
-## Watching: the dashboard
+## Watching: the live office
 
-`/sdlc-team:office` (or `sdlc-dashboard --open`) opens `docs/sdlc/dashboard.html` — one self-contained file, no internet needed, refreshing every 30 s.
+`/sdlc-team:office` starts a small server on your machine (`http://localhost:4777/`, nothing is exposed to the network) and opens it. It updates the moment the team does something — no refresh — and comes back by itself with every new Claude Code session until you run `sdlc-office --stop`.
 
-- **Office** — an animated floor plan: each teammate at their desk (bobbing while working, speech bubble with the task), everyone gathering in the standup corner, huddles and kick-offs in the meeting room, developer and reviewer side by side at the pair station, QA and UAT in the test lab, DevOps in the server room, and teammates waiting at **your office** door when they need you. New hires walk in; offboarded teammates leave. **Replay** the whole history at three speeds or scrub with the slider.
-- **Analytics** — hours worked, agent runs, tokens (input / output / cache) and estimated cost per teammate and in total, utilization, spend over time against your budget, onboarding/offboarding history.
-- **Overview, Board, Standups, Pairing, Reviews, Testing, Bugs, User testing, Releases, Activity, Documents, Team & flow.**
+- **Office** — a 3D scale model of the floor: desk pods, meeting room with a presentation screen, standup circle with the sprint whiteboard, kitchen and lounge, test lab, server room, your office. People walk between them: to the standup circle, into meetings (the presenter stands at the screen), to the kitchen at lunch, chatting in the lounge when idle, to the server racks for a deploy, out of the entrance when off duty, and into the queue at your door when they need you. Developers who are coding have scrolling code on their screens; searches show a browser. Drag to turn the model, scroll to zoom, click anyone.
+- **Presence** — Working, Idle, Blocked, Waiting on you, On break, Off duty or No current status for each person, with when it was last confirmed and their current tasks. See [docs/SIGNALS.md](docs/SIGNALS.md) for what is live, what comes from the schedule, and what is last-known.
+- **Searches & tools** (right side) — every web search, page, command, file edit and hand-off as it happens, filterable, per person.
+- **Click a person** — what they're doing right now, their tickets, hours and tokens, and everything they've done.
+- **Alerts** — anything waiting on you pops up with a sound (and a desktop notification if you allow it), and clears when you answer in Claude Code.
+- **Usage limits** — the 5-hour and weekly windows in the top bar. At 95%+ the team takes a break (or the day off) with a summary of what's done so far, and you get a "Back to work" banner when the window resets.
+- **Standups** (live transcript of every meeting), **Sprint board**, **Assignments** (who has which ticket, QA tickets with evidence), **Code** (recent commits per branch, open and closed pull requests), **Reports**, **Documents**.
+- **Replay** the day at 10–900× without stopping the live feed.
+
+Try it without a team, from a clone of this repo: `python3 plugins/sdlc-team/office/test/demo.py /tmp/office-demo && plugins/sdlc-team/bin/sdlc-office --root /tmp/office-demo --open` (a simulated working day).
+
+No Node.js? `/sdlc-team:dashboard` still builds the static `docs/sdlc/dashboard.html`.
 
 **How the numbers are measured:** hooks record every agent run's real start/stop time and the token counts from its transcript, plus the delivery lead's turns. Cost is an **API-equivalent estimate** using Anthropic's published per-token prices (editable in `docs/sdlc/budget.json`); on a Claude Pro/Max subscription you aren't billed per token — your plan's usage limits are what apply. "Hours" are agent working time; parallel agents overlap.
 
@@ -83,7 +99,7 @@ IDEA ─► research ─► vision & PRD ─► UX design ∥ architecture ─�
 
 **Budget:** `/sdlc-team:budget set 50` — the team warns at 80% and Claude Code asks you before starting any new agent once the limit is reached.
 
-**Staffing:** `/sdlc-team:staff list | hire data-engineer "export pipeline" | offboard market-researcher "research done"`.
+**Staffing:** `/sdlc-team:staff list | hire "Data Engineer" "export pipeline" | promote asha-rao "Java Developer II" "3 stories, zero rework" | offboard leo-park "research done"`.
 
 ## All commands
 
@@ -93,7 +109,7 @@ IDEA ─► research ─► vision & PRD ─► UX design ∥ architecture ─�
 | `/sdlc-team:onboard` | `/sdlc-team:sprint plan\|start\|review\|close` | `/sdlc-team:dashboard` |
 | `/sdlc-team:autopilot start\|status\|stop` | `/sdlc-team:requirements` · `design` · `build` · `pair` · `review` · `test` · `uat` | `/sdlc-team:status` |
 | `/sdlc-team:sdlc <one feature>` | `/sdlc-team:bugs list\|triage\|fix` | `/sdlc-team:report` |
-| `/sdlc-team:init` | `/sdlc-team:release` · `deploy` | `/sdlc-team:budget` |
+| `/sdlc-team:init` | `/sdlc-team:release train\|<version>` · `deploy` | `/sdlc-team:budget` |
 | | `/sdlc-team:discuss "<question>"` · `retro` | `/sdlc-team:staff` |
 
 ## Pushing the product to GitHub
@@ -102,7 +118,8 @@ In `docs/sdlc/PROJECT.md` → `## Autonomy`: `auto_push: none | feature-branches
 
 ## Safety
 
-- **Deploy guard** (hook): asks before `terraform apply/destroy`, `kubectl apply/delete`, `helm upgrade`, mutating `aws` calls, `aws s3 rm`, `ansible-playbook` without `--check`, `docker push`, publishing packages, force or protected-branch pushes, `git reset --hard`, `DROP/TRUNCATE`, DB migrations. `SDLC_GUARD_DISABLE=1` turns it off for a session; `SDLC_GUARD_EXTRA` adds patterns.
+- **Deploy guard** (hook): asks before `terraform apply/destroy`, `kubectl apply/delete`, `helm upgrade`, mutating `aws` calls, `aws s3 rm`, `ansible-playbook` without `--check`, `docker push`, `gh workflow run` of deploy/release workflows, publishing packages, force or protected-branch pushes (`--force-with-lease` to a `feature/*` branch is allowed for rebases), `git reset --hard`, `DROP/TRUNCATE`, DB migrations. `SDLC_GUARD_DISABLE=1` turns it off for a session; `SDLC_GUARD_EXTRA` adds patterns.
+- **Unattended release train:** only if you `export SDLC_GUARD_AUTO_ENVS='dev|qa'` (and list them in `auto_deploy_envs`): deploy commands that name only those environments run without a prompt; anything naming prod/main, or destroying or deleting, still asks.
 - **Budget guard** (hook): asks before new agents once `usd_limit` is reached.
 - **Production** and shared environments are always your decision, one environment at a time.
 - No secrets or real personal data in docs, logs or commits; testing is local unless you approve otherwise.
@@ -110,11 +127,13 @@ In `docs/sdlc/PROJECT.md` → `## Autonomy`: `auto_push: none | feature-branches
 ## What lands in your product's repo
 
 ```
-docs/sdlc/  PROJECT.md · team.md · budget.json · decisions.md · activity.jsonl · dashboard.html (git-ignored)
-            discovery/ · prd.md · design/ (wireframes) · architecture/ (ADRs) · backlog.md
+docs/sdlc/  PROJECT.md · team.md · people/ · schedule.json · budget.json · decisions.md · activity.jsonl
+            live/ (git-ignored: usage, tool log, office server) · dashboard.html (git-ignored)
+            discovery/ · prd.md · design/ (wireframes) · architecture/ (technical-specification.md, ADRs, tech reviews) · backlog.md
+            qa/ (scenarios.md, QA-### tickets, evidence/)
             sprints/ · standups/ · meetings/ · bugs/ · bench/ · releases/ · reports/
             <story>/ STATUS · requirements · design · build log · pairing · reviews · tests · UAT · summary
-.claude/agents/   specialists the team hired for this project
+.claude/agents/   the people hired for this project (persona agents)
 ```
 
 ## Cost & speed
@@ -123,11 +142,15 @@ A story typically takes 8–14 agent runs; a sprint of 5 stories with bench work
 
 ## Customize
 
-- `docs/sdlc/PROJECT.md` (per product): autonomy, auto_push, deploy targets, sprint capacity, bench parallelism, team rules.
+- `docs/sdlc/PROJECT.md` (per product): autonomy, auto_push, deploy targets, `auto_deploy_envs`, integration branch, sprint capacity, `wip_limit`, bench parallelism, team rules.
+- `docs/sdlc/schedule.json`: time zone, working hours, lunch, holidays, leave.
+- `docs/sdlc/people/<id>.md`: rename anyone or change their title and stack (`sdlc-hire --refresh` rebuilds their agent).
 - `plugins/sdlc-team/skills/sdlc/playbook.md`: the whole operating model.
 - `plugins/sdlc-team/agents/*.md`: each teammate's job description, tools and model.
 - Validate after edits: `claude plugin validate ./plugins/sdlc-team`
+- Tests: `node --test plugins/sdlc-team/office/server/test/` (presence rules), `node plugins/sdlc-team/office/test/live.e2e.cjs` (live office in a real browser; needs Playwright), `bash plugins/sdlc-team/tests/run-guard-tests.sh plugins/sdlc-team/scripts/deploy-guard.sh plugins/sdlc-team/tests/guard-cases.txt` (deploy guard).
+- Change the office UI: `cd plugins/sdlc-team/office/web && npm install && npm run dev` (proxies to a running `sdlc-office`), then `npm run build` to update `web/dist`.
 
-`examples/sample-dashboard.html` shows the dashboard with a simulated day of work.
+`examples/sample-dashboard.html` shows the static dashboard with a simulated day of work. The live office's own code is in `plugins/sdlc-team/office/` (`server/` has no dependencies; `web/` is React + three.js, prebuilt into `web/dist`).
 
-Requires Claude Code, git and `bash` (Git Bash on Windows). `python3` or `jq` optional.
+Requires Claude Code, git and `bash` (Git Bash on Windows); Node.js 18+ for the live office. `python3` or `jq` optional; the GitHub CLI (`gh`) for pull requests in the office.

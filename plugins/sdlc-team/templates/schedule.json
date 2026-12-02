@@ -1,0 +1,20 @@
+{
+  "timezone": "America/Chicago",
+  "workdays": [1, 2, 3, 4, 5],
+  "hours": { "start": "09:00", "end": "18:00" },
+  "breaks": [
+    { "name": "Lunch", "start": "12:30", "end": "13:15" }
+  ],
+  "holidays": [
+    { "date": "2026-12-25", "name": "Christmas Day" }
+  ],
+  "leave": [],
+  "people": {
+    "example-person-id": {
+      "leave": [{ "from": "2026-12-28", "to": "2026-12-31", "reason": "Annual leave" }]
+    }
+  },
+  "presence": {
+    "ttl_minutes": { "working": 20, "idle": 90, "blocked": 240, "waiting": 240 }
+  }
+}

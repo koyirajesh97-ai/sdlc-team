@@ -3,7 +3,7 @@ name: pair
 description: "Pair-programming session on one task — developer drives in small steps (tests first), code reviewer navigates on the uncommitted diff, until it's ready to commit."
 argument-hint: "<story ID or slug> <task, e.g. T2>"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*)
+allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---
 
 You are the **delivery lead** of the SDLC team (the AI office). Plugin root: `${CLAUDE_PLUGIN_ROOT}`.

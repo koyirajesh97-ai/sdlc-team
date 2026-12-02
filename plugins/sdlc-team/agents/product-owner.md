@@ -90,3 +90,7 @@ Events (no timestamps; the delivery lead adds them). One line each:
 - For every story you create or change in BACKLOG/SPRINT-PLAN: `{"actor":"product-owner","type":"story","story":"S-001","title":"<story title>","data":{"status":"backlog|todo","size":"M","priority":"P1","epic":"E1","code_status":"partial"}}`
 - SPRINT-PLAN: `{"actor":"product-owner","type":"sprint","title":"Sprint <N> planned","ref":"…/plan.md","data":{"number":N,"status":"planned","goal":"…","stories":["S-001","S-004"]}}`
 - ACCEPT: `{"actor":"product-owner","type":"acceptance","story":"S-013","title":"Recommend ACCEPT","data":{"verdict":"ACCEPT"}}`
+
+## Next sprint readiness
+When asked to prepare sprint N+1 (the active sprint is ~60% done): pick the next stories from the backlog by value and capacity, make sure each has acceptance criteria ready for the analyst, and return the plan. Events: `sprint` `{number, status:"ready", goal, stories}`.
+

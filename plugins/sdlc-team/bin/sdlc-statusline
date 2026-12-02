@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# sdlc-statusline — Claude Code status line that also feeds the AI office.
+#
+# Reads the status line JSON Claude Code sends on stdin. When docs/sdlc/ exists in the
+# project, writes docs/sdlc/live/usage.json with the subscription rate-limit windows
+# (5-hour and 7-day used % and reset time) and context usage, which the office uses for
+# "team break" / "day off" / "new day" screens. Prints a one-line status.
+#
+# rate_limits only exist for Pro/Max/Ultra (or gateway spend limits) and only after the first
+# API response, so the office shows "usage unknown" until then.
+#
+# Install (project): copy to .claude/sdlc-statusline.sh and add to .claude/settings.local.json:
+#   "statusLine": {"type":"command","command":"bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.claude/sdlc-statusline.sh\"","refreshInterval":30}
+
+input="$(cat | tr -d '\r\n')"
+after() { # after <object key> <field> -> first numeric <field> after "<object key>"
+  printf '%s' "$input" | awk -v k="\"$1\"" -v f="\"$2\":" '{ p = index($0, k); if (!p) exit; s = substr($0, p); q = index(s, f); if (!q) exit; s = substr(s, q + length(f)); sub(/^[ \t]*/, "", s); if (match(s, /^[0-9.]+/)) print substr(s, 1, RLENGTH) }'
+}
+str() { printf '%s' "$input" | sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n 1; }
+
+f_pct="$(after five_hour used_percentage)"; f_rst="$(after five_hour resets_at)"
+s_pct="$(after seven_day used_percentage)"; s_rst="$(after seven_day resets_at)"
+c_pct="$(after context_window used_percentage)"
+model="$(str display_name)"
+dir="$(str project_dir)"; [ -z "$dir" ] && dir="$(str current_dir)"; [ -z "$dir" ] && dir="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+dir="$(printf '%s' "$dir" | sed 's#\\\\#/#g')"
+
+if [ -d "$dir/docs/sdlc" ]; then
+  mkdir -p "$dir/docs/sdlc/live" 2>/dev/null
+  tmp="$dir/docs/sdlc/live/.usage.$$"
+  printf '{"updated_at":"%s","five_hour":{"used_percentage":%s,"resets_at":%s},"seven_day":{"used_percentage":%s,"resets_at":%s},"context_used_percentage":%s,"model":"%s"}\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${f_pct:-null}" "${f_rst:-null}" "${s_pct:-null}" "${s_rst:-null}" "${c_pct:-null}" "$(printf '%s' "$model" | tr -d '"\\')" > "$tmp" \
+    && mv "$tmp" "$dir/docs/sdlc/live/usage.json"
+fi
+
+line="${model:-Claude}"
+[ -n "$f_pct" ] && line="$line · 5h ${f_pct%.*}%"
+[ -n "$s_pct" ] && line="$line · 7d ${s_pct%.*}%"
+[ -n "$c_pct" ] && line="$line · ctx ${c_pct%.*}%"
+[ -d "$dir/docs/sdlc" ] && line="$line · AI office live"
+printf '%s\n' "$line"

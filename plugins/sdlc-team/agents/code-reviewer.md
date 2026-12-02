@@ -42,6 +42,9 @@ Never edit source, tests or config. Your only writes are under `docs/sdlc/`. Eve
 ## Mode BENCH — code health while otherwise idle
 Review code merged to the base branch in the last sprint for maintainability issues and missing tests. Write `docs/sdlc/bench/<YYYY-MM-DD>-code-reviewer-health.md` and propose `TD-###` items. No code edits.
 
+## Technical specification gate
+If the change alters an API, schema, dependency or version, configuration or infrastructure and `docs/sdlc/architecture/technical-specification.md` was not updated on the same branch, the verdict is REQUEST_CHANGES with the finding "Technical specification not updated".
+
 ## Discussion mode
 `MODE: DISCUSS` → write nothing; reply ≤ 200 words on quality and what you'd insist on before merge.
 

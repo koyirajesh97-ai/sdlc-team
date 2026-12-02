@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# sdlc-office — start, stop or check the live AI office server for this repo.
+#
+#   sdlc-office                 start in the foreground (Ctrl+C to stop)
+#   sdlc-office --background    start in the background; pid/log in docs/sdlc/live/
+#   sdlc-office --open          also open the browser
+#   sdlc-office --port 4800     use another port (default 4777)
+#   sdlc-office --stop | --status   (--background also restarts it with every new session; --stop ends that)
+#
+# Needs Node.js 18+. Serves http://localhost:<port>/ to this machine only.
+
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+server="$here/../office/server/server.mjs"
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+port="${SDLC_OFFICE_PORT:-4777}"; bg=0; open=""; action="start"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --background|-b) bg=1 ;;
+    --open) open="--open" ;;
+    --port) port="${2:-4777}"; shift ;;
+    --root) root="${2:-$root}"; shift ;;
+    --stop) action="stop" ;;
+    --status) action="status" ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+  esac
+  shift
+done
+live="$root/docs/sdlc/live"; pidf="$live/office.pid"; logf="$live/office.log"
+node_bin="$(command -v node || command -v nodejs || true)"
+
+case "$action" in
+  stop)
+    rm -f "$live/office.autostart"
+    if [ -f "$pidf" ] && kill "$(cat "$pidf")" 2>/dev/null; then rm -f "$pidf"; echo "sdlc-office: stopped (it will not start with new sessions until you start it again)"; else echo "sdlc-office: not running"; fi
+    exit 0 ;;
+  status)
+    if [ -f "$pidf" ] && kill -0 "$(cat "$pidf")" 2>/dev/null; then echo "sdlc-office: running (pid $(cat "$pidf")) — http://localhost:$(cat "$live/office.port" 2>/dev/null || echo "$port")/"; else echo "sdlc-office: not running"; fi
+    exit 0 ;;
+esac
+
+[ -d "$root/docs/sdlc" ] || { echo "sdlc-office: no docs/sdlc in $root — run /sdlc-team:init, /sdlc-team:idea or /sdlc-team:onboard first" >&2; exit 1; }
+if [ -z "$node_bin" ]; then
+  echo "sdlc-office: Node.js 18+ is required for the live office. Install it (https://nodejs.org) or use the static dashboard: sdlc-dashboard --open" >&2; exit 1
+fi
+major="$("$node_bin" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
+[ "$major" -ge 18 ] 2>/dev/null || { echo "sdlc-office: Node.js 18+ required (found $("$node_bin" --version 2>/dev/null))" >&2; exit 1; }
+mkdir -p "$live"
+
+if [ -f "$pidf" ] && kill -0 "$(cat "$pidf")" 2>/dev/null; then
+  echo "sdlc-office: already running — http://localhost:$(cat "$live/office.port" 2>/dev/null || echo "$port")/"
+  [ -n "$open" ] && { command -v open >/dev/null && open "http://localhost:$(cat "$live/office.port" 2>/dev/null || echo "$port")/" || xdg-open "http://localhost:$(cat "$live/office.port" 2>/dev/null || echo "$port")/" >/dev/null 2>&1 || true; }
+  exit 0
+fi
+
+if [ "$bg" -eq 1 ]; then
+  echo "$port" > "$live/office.autostart"   # new Claude Code sessions in this repo restart it (see hooks)
+  nohup "$node_bin" "$server" --root "$root" --port "$port" $open > "$logf" 2>&1 &
+  echo $! > "$pidf"; echo "$port" > "$live/office.port"
+  sleep 1
+  if kill -0 "$(cat "$pidf")" 2>/dev/null; then echo "sdlc-office: running in the background — http://localhost:$port/  (log: docs/sdlc/live/office.log)"; else echo "sdlc-office: failed to start:"; tail -5 "$logf"; exit 1; fi
+else
+  echo "$port" > "$live/office.port"
+  exec "$node_bin" "$server" --root "$root" --port "$port" $open
+fi

@@ -1,8 +1,8 @@
 {
   "name": "sdlc-team",
   "displayName": "SDLC Team",
-  "version": "3.0.0",
-  "description": "An AI office for Claude Code: from a plain-English idea or a half-built repo, 13 AI teammates research, design, architect, build with pair programming, review, test, run user acceptance, document and release \u2014 on autopilot, with an animated office view, per-teammate hours/tokens/cost analytics, budgets and staffing.",
+  "version": "4.0.0",
+  "description": "An AI office for Claude Code: from a plain-English idea or a half-built repo, named AI teammates with real role titles research, design, architect, build on their own branches, review, test (with QA second inspection on a deployed environment), document and release on autopilot \u2014 watched in a live 3D office with presence, alerts, transcripts, boards and per-person hours, tokens and cost.",
   "author": {
     "name": "Sai"
   },
@@ -17,16 +17,22 @@
     "code-review",
     "dashboard",
     "devops",
+    "live-office",
     "pair-programming",
+    "personas",
+    "presence",
     "qa",
     "release-notes",
+    "release-train",
     "research",
     "scrum",
     "sdlc",
     "security",
     "sprint",
     "standup",
+    "three-js",
     "uat",
     "ux"
-  ]
+  ],
+  "icon": ".claude-plugin/icon.png"
 }

@@ -3,7 +3,7 @@ name: sprint
 description: "Plan, start, review or close a sprint — PO planning, standups, each committed story end to end, bench work, release, sprint review, retro."
 argument-hint: "plan | start [--autopilot] [--no-pair] [--no-uat] [--story S-###] | review | close"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*)
+allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---
 
 You are the **delivery lead** of the SDLC team (the AI office). Plugin root: `${CLAUDE_PLUGIN_ROOT}`.

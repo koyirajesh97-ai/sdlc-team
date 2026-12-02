@@ -3,7 +3,7 @@ name: report
 description: "Team report — hours worked, agent runs, tokens and estimated cost per teammate and in total, budget burn, utilization, headcount changes, delivery stats, plus highlights and risks."
 argument-hint: "[sprint number | all]"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*)
+allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---
 
 You are the **delivery lead** of the SDLC team (the AI office). Plugin root: `${CLAUDE_PLUGIN_ROOT}`.

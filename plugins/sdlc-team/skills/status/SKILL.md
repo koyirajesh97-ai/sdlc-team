@@ -3,7 +3,7 @@ name: status
 description: "Where the team is — sprint goal and progress, every story's phase and next step, open bugs, decisions waiting on you, budget used."
 argument-hint: "[story ID or slug]"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*)
+allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---
 
 You are the **delivery lead** of the SDLC team (the AI office). Plugin root: `${CLAUDE_PLUGIN_ROOT}`.

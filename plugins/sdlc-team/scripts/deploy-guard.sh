@@ -9,6 +9,7 @@
 # Disable for a session:   export SDLC_GUARD_DISABLE=1
 # Add your own patterns:   export SDLC_GUARD_EXTRA='mytool +release|other-cli +push'
 # Let the team push main:   export SDLC_GUARD_ALLOW_MAIN_PUSH=1   (force pushes still ask)
+# Release-train envs:      export SDLC_GUARD_AUTO_ENVS='dev|qa'  (deploys naming only these envs run without a prompt)
 #                          (POSIX extended regex, matched case-insensitively)
 
 [ "${SDLC_GUARD_DISABLE:-0}" = "1" ] && exit 0
@@ -76,10 +77,17 @@ match "${B}(npm|pnpm|yarn)${S}publish|${B}twine${S}upload|${B}mvn${S}[^;&|]*depl
   && add "Publishing a package"
 
 # --- Git -------------------------------------------------------------------------------
-match "${B}git${S}push${S}[^;&|]*(--force|--force-with-lease|-f([[:space:]\"']|$)|--mirror|--delete|:refs/)" \
-  && add "Force/destructive git push"
+# Rebased feature branches may be updated with --force-with-lease (never main/develop/release).
+lease_feature=0
+if match "${B}git${S}push${S}[^;&|]*--force-with-lease" && match "${B}git${S}push${S}[^;&|]*feature/" \
+   && ! match "${B}git${S}push${S}[^;&|]*(--force([[:space:]\"']|$)|-f([[:space:]\"']|$)|--mirror|--delete|:refs/)" \
+   && ! match "${B}git${S}push${S}[^;&|]*[[:space:]:+](main|master|develop|integration|release/[^[:space:]]*|prod[a-z0-9-]*)([[:space:];&|\"']|$)"; then
+  lease_feature=1
+fi
+[ "$lease_feature" = 1 ] || match "${B}git${S}push${S}[^;&|]*(--force|--force-with-lease|-f([[:space:]\"']|$)|--mirror|--delete|:refs/)" \
+  && [ "$lease_feature" = 0 ] && add "Force/destructive git push"
 if [ "${SDLC_GUARD_ALLOW_MAIN_PUSH:-0}" != "1" ]; then
-  match "${B}git${S}push${S}([^;&|]*${S})?([^[:space:];&|]*:)?\+?(main|master|develop|release/[^[:space:];&|]*|prod[a-z0-9-]*)([[:space:];&|\"']|$)" \
+  match "${B}git${S}push${S}([^;&|]*${S})?([^[:space:];&|]*:)?\+?(main|master|develop|integration|release/[^[:space:];&|]*|prod[a-z0-9-]*)([[:space:];&|\"']|$)" \
     && add "Push to a protected branch"
 fi
 match "${B}git${S}(reset${S}--hard|clean${S}-[a-z]*f[a-z]*d|clean${S}-[a-z]*d[a-z]*f)" && add "Destructive local git operation"
@@ -89,12 +97,25 @@ match "(drop${S}(table|database|schema)|truncate${S}table)" && add "Destructive 
 match "${B}(flyway${S}(migrate|clean|repair)|liquibase${S}(update|rollback|drop-all)|alembic${S}(upgrade|downgrade)|rails${S}db:(migrate|rollback|drop)|prisma${S}migrate${S}deploy)" \
   && add "Database migration"
 
+match "${B}gh${S}(workflow${S}run|run${S}rerun)${S}[^;&|]*(deploy|release|prod|rollout|promote)" && add "Triggers a deployment workflow"
+
 # --- User-defined extras ---------------------------------------------------------------
 if [ -n "${SDLC_GUARD_EXTRA:-}" ] && match "${SDLC_GUARD_EXTRA}"; then
   add "Matches SDLC_GUARD_EXTRA"
 fi
 
 [ -z "$reason" ] && exit 0
+
+# --- Release train to environments the user approved for unattended deploys ---------------
+# export SDLC_GUARD_AUTO_ENVS='dev|qa'   lets the team deploy to those environments without a prompt.
+# Only when the command names one of those environments, names no production-like target, and
+# does not destroy or delete anything. Everything else still asks.
+if [ -n "${SDLC_GUARD_AUTO_ENVS:-}" ] \
+   && printf '%s' "$cmd" | grep -Eiq -- "(^|[^a-z0-9])(${SDLC_GUARD_AUTO_ENVS})([^a-z0-9]|$)" \
+   && ! match "(^|[^a-z0-9])(prod|production|prd|live|main|master|release)([^a-z0-9]|$)" \
+   && ! match "(destroy|delete|terminate|deregister|drop|truncate|[[:space:]]rm[[:space:]]|--force|--mirror|state${S}rm|run-all|-auto-approve.*destroy|purge|uninstall)"; then
+  exit 0
+fi
 
 # JSON-escape the reason (it only contains our own fixed strings, but be safe).
 esc="$(printf '%s' "$reason" | sed 's/\\/\\\\/g; s/"/\\"/g')"

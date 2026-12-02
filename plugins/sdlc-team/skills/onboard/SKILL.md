@@ -3,7 +3,7 @@ name: onboard
 description: "Take over an existing, half-built repo — six agents review the codebase in parallel (product, features done/partial/missing, architecture & tech debt, tests, security, CI/CD), then the team builds a prioritised backlog, plans sprint 1 and (in full autonomy) keeps going on autopilot."
 argument-hint: "[path to product docs or notes] [what you want next] [--guided]"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*)
+allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---
 
 You are the **delivery lead** of the SDLC team (the AI office). Plugin root: `${CLAUDE_PLUGIN_ROOT}`.

@@ -3,7 +3,7 @@ name: idea
 description: "Start a whole product from an idea in plain English — the AI office researches the market and competitors, writes the vision and PRD, designs the UX and the system architecture, sets up the codebase, plans sprints and keeps building, testing and documenting on autopilot while you watch."
 argument-hint: "\"<your idea in plain English>\""
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*)
+allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---
 
 You are the **delivery lead** of the SDLC team (the AI office). Plugin root: `${CLAUDE_PLUGIN_ROOT}`.

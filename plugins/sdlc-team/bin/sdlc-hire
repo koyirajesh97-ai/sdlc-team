@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# sdlc-hire — named teammates (personas) for the SDLC team.
+#
+#   sdlc-hire <id> --name "Asha Rao" --title "Java Developer" --base developer \
+#             --stack "Java 21, Spring Boot 3, PostgreSQL" [--squad eng] [--level I] [--model sonnet] [--reason "…"]
+#   sdlc-hire --core                 name the core roles (default names; edit docs/sdlc/people/*.md to change)
+#   sdlc-hire --promote <id> --title "Java Developer II" [--level II] [--reason "…"]
+#   sdlc-hire --offboard <id> [--reason "…"]
+#   sdlc-hire --refresh              rebuild .claude/agents/<id>.md from the profiles (after a plugin update)
+#   sdlc-hire --list
+#
+# A persona is a profile (docs/sdlc/people/<id>.md: name, title, level, stack, learning log) plus,
+# for anyone who is not a core role, a project agent (.claude/agents/<id>.md) built from the base
+# agent's instructions. Hooks then report the persona's own name, so the live office, the reports
+# and the logs show "Asha Rao (Java Developer)" rather than "developer". Claude Code loads new
+# project agents at the next session start; until then the lead delegates to the base agent and
+# announces the persona with {"type":"status","data":{"agent":"<id>","base":"<base>",…}}.
+
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+plugin="$(cd "$here/.." && pwd)"
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+people="$root/docs/sdlc/people"
+agents="$root/.claude/agents"
+log() { if command -v sdlc-log >/dev/null 2>&1; then sdlc-log --root "$root" >/dev/null; else bash "$here/sdlc-log" --root "$root" >/dev/null; fi; }
+die() { echo "sdlc-hire: $*" >&2; exit 1; }
+json() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\000-\037'; }
+fm() { sed -n '/^---$/,/^---$/p' "$1" | sed -n "s/^$2:[[:space:]]*//p" | head -n 1 | sed 's/^"\(.*\)"$/\1/'; }
+setfm() { # setfm <file> <key> <value>
+  local f="$1" k="$2" v="$3" tmp; tmp="$(mktemp)"
+  awk -v k="$k" -v v="$v" 'BEGIN{n=0;done=0} /^---$/{n++; if(n==2 && !done){print k": "v; done=1}} n==1 && index($0, k":")==1 {print k": "v; done=1; next} {print}' "$f" > "$tmp" && mv "$tmp" "$f"
+}
+valid_id() { printf '%s' "$1" | grep -Eq '^[a-z][a-z0-9-]{1,40}$'; }
+mkdir -p "$people"
+
+squad_of() { case "$1" in product-owner|market-researcher|requirements-analyst|ux-designer|uat-tester) echo product ;; qa-engineer|security-reviewer) echo quality ;; devops-engineer|tech-writer) echo release ;; *) echo eng ;; esac; }
+
+write_profile() { # id name title base squad level stack status
+  local f="$people/$1.md"
+  if [ -f "$f" ]; then
+    setfm "$f" name "$2"; setfm "$f" title "$3"; setfm "$f" base "$4"; setfm "$f" squad "$5"; setfm "$f" level "$6"; setfm "$f" stack "$7"; setfm "$f" status "$8"
+    return
+  fi
+  cat > "$f" <<EOF
+---
+id: $1
+name: $2
+title: $3
+base: $4
+squad: $5
+level: $6
+stack: $7
+status: $8
+hired: $(date -u +%Y-%m-%d)
+---
+
+# $2 — $3
+
+End-to-end expert in $7. Works only within this stack; anything outside it goes back to the lead.
+
+## Learning log
+<!-- One line per day: what was learned and where it came from (release notes, advisories, docs). -->
+
+## Promotions
+
+## Notes
+EOF
+}
+
+write_agent() { # id  (from the profile)
+  local id="$1" f="$people/$1.md"
+  local name title base stack model color src desc tools
+  name="$(fm "$f" name)"; title="$(fm "$f" title)"; base="$(fm "$f" base)"; stack="$(fm "$f" stack)"; model="$(fm "$f" model)"
+  [ "$id" = "$base" ] && return 0             # core roles use the plugin's own agent
+  src="$plugin/agents/$base.md"; [ -f "$src" ] || die "no base agent '$base' in the plugin"
+  tools="$(fm "$src" tools)"; color="$(fm "$src" color)"
+  [ -z "$model" ] && model="$(fm "$src" model)"; [ -z "$model" ] && model=inherit
+  desc="$name, $title on the SDLC team, expert in $stack. Use for $base work in that stack; same modes and handoff as the $base agent."
+  mkdir -p "$agents"
+  {
+    printf -- '---\nname: %s\ndescription: "%s"\ntools: %s\nmodel: %s\ncolor: %s\n---\n\n' "$id" "$(json "$desc")" "$tools" "$model" "${color:-blue}"
+    cat <<EOF
+# You are $name — $title
+
+- **Expertise:** $stack, end to end. Stay inside it; if a task needs other skills, say so in your handoff and stop.
+- **Before you start:** read \`docs/sdlc/people/$id.md\` (your learning log and notes) and \`docs/sdlc/architecture/technical-specification.md\`.
+- **Branch:** your own feature branch \`feature/$id/<story-id>-<slug>\` from the integration branch. Never delete branches. After any merge into the integration branch or main, rebase your open branches onto it (\`git rebase <integration>\`; push with \`--force-with-lease\` only to your own feature branch).
+- **Commits:** \`git -c user.name="$name (AI)" -c user.email="$id@sdlc-team.invalid" commit …\`
+- **Technical changes** update the technical specification in the same commit (what changed, why, version).
+- **Handoff and Events:** use \`"actor":"$id"\` in every event you return.
+
+Everything below is the $base playbook you follow.
+
+EOF
+    awk 'n >= 2 { print } /^---$/ { n++ }' "$src"
+  } > "$agents/$id.md"
+}
+
+case "${1:-}" in
+  ""|-h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+  --list)
+    printf '%-22s %-22s %-26s %-18s %s\n' ID NAME TITLE BASE STATUS
+    for f in "$people"/*.md; do [ -f "$f" ] || continue; printf '%-22s %-22s %-26s %-18s %s\n' "$(fm "$f" id)" "$(fm "$f" name)" "$(fm "$f" title)" "$(fm "$f" base)" "$(fm "$f" status)"; done
+    exit 0 ;;
+  --refresh)
+    n=0; for f in "$people"/*.md; do [ -f "$f" ] || continue; id="$(fm "$f" id)"; [ "$(fm "$f" status)" = "offboarded" ] && continue; write_agent "$id" && n=$((n+1)); done
+    echo "sdlc-hire: refreshed $n persona agent(s) in .claude/agents/"; exit 0 ;;
+  --core)
+    while IFS='|' read -r id name title; do
+      [ -f "$people/$id.md" ] && continue
+      write_profile "$id" "$name" "$title" "$id" "$(squad_of "$id")" Senior "${title}" active
+    done <<'EOF'
+delivery-lead|Nora Lindqvist|Delivery Lead
+product-owner|Daniel Okafor|Product Owner
+market-researcher|Leo Park|Market Researcher
+requirements-analyst|Hannah Weiss|Business Analyst
+ux-designer|Sofia Reyes|UX Designer
+solution-architect|Marcus Bell|System Architect
+code-reviewer|Grace Liu|Senior Developer
+qa-engineer|Priya Nair|QA Engineer
+security-reviewer|Omar Haddad|Security Engineer
+devops-engineer|Lucas Martin|DevOps Engineer
+tech-writer|Chloe Dubois|Technical Writer
+uat-tester|Ben Adler|UAT Tester
+EOF
+    echo "sdlc-hire: core roles named in docs/sdlc/people/ (edit any profile to rename)"; exit 0 ;;
+  --promote)
+    id="${2:-}"; shift 2 || true; title=""; level=""; reason=""
+    while [ $# -gt 0 ]; do case "$1" in --title) title="$2"; shift ;; --level) level="$2"; shift ;; --reason) reason="$2"; shift ;; esac; shift; done
+    f="$people/$id.md"; [ -f "$f" ] || die "no profile for '$id'"; [ -n "$title" ] || die "--title is required"
+    old="$(fm "$f" title)"; setfm "$f" title "$title"; [ -n "$level" ] && setfm "$f" level "$level"
+    line="- $(date -u +%Y-%m-%d): $old → $title${reason:+ — $reason}"
+    tmp="$(mktemp)"; awk -v l="$line" '{ print } /^## Promotions/ && !d { print l; d = 1 } END { if (!d) print l }' "$f" > "$tmp" && mv "$tmp" "$f"
+    tmp="$(mktemp)"; awk -v h="# $(fm "$f" name) — $title" '/^# / && !d { print h; d = 1; next } { print }' "$f" > "$tmp" && mv "$tmp" "$f"
+    write_agent "$id"
+    printf '{"actor":"delivery-lead","type":"promote","title":"%s promoted to %s","data":{"id":"%s","from":"%s","to":"%s","reason":"%s"}}\n' "$(json "$(fm "$f" name)")" "$(json "$title")" "$id" "$(json "$old")" "$(json "$title")" "$(json "$reason")" | log
+    echo "sdlc-hire: $(fm "$f" name) is now $title"; exit 0 ;;
+  --offboard)
+    id="${2:-}"; shift 2 || true; reason=""
+    while [ $# -gt 0 ]; do case "$1" in --reason) reason="$2"; shift ;; esac; shift; done
+    f="$people/$id.md"; [ -f "$f" ] || die "no profile for '$id'"
+    setfm "$f" status offboarded
+    if [ -f "$agents/$id.md" ]; then mkdir -p "$people/.offboarded"; mv "$agents/$id.md" "$people/.offboarded/$id.agent.md"; fi
+    printf '{"actor":"delivery-lead","type":"offboard","title":"%s rolled off","data":{"role":"%s","id":"%s","reason":"%s"}}\n' "$(json "$(fm "$f" name)")" "$id" "$id" "$(json "$reason")" | log
+    echo "sdlc-hire: $(fm "$f" name) offboarded (profile kept; agent moved to docs/sdlc/people/.offboarded/)"; exit 0 ;;
+esac
+
+# hire
+id="$1"; shift
+valid_id "$id" || die "the id must be lower-case letters, digits and dashes (e.g. asha-rao)"
+name=""; title=""; base=""; stack=""; squad=""; level="I"; model=""; reason=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --name) name="$2"; shift ;; --title) title="$2"; shift ;; --base) base="$2"; shift ;; --stack) stack="$2"; shift ;;
+    --squad) squad="$2"; shift ;; --level) level="$2"; shift ;; --model) model="$2"; shift ;; --reason) reason="$2"; shift ;;
+    *) die "unknown option $1" ;;
+  esac; shift
+done
+[ -n "$name" ] && [ -n "$title" ] && [ -n "$base" ] && [ -n "$stack" ] || die "--name, --title, --base and --stack are required"
+[ -f "$plugin/agents/$base.md" ] || die "unknown base '$base' (one of: $(ls "$plugin/agents" | sed 's/\.md$//' | tr '\n' ' '))"
+[ -z "$squad" ] && squad="$(squad_of "$base")"
+case "$name$title$stack" in *$'\n'*|*'|'*) die "names, titles and stacks must be one line without '|'" ;; esac
+write_profile "$id" "$name" "$title" "$base" "$squad" "$level" "$stack" active
+[ -n "$model" ] && setfm "$people/$id.md" model "$model"
+write_agent "$id"
+printf '{"actor":"delivery-lead","type":"hire","title":"%s joined as %s","data":{"role":"%s","id":"%s","name":"%s","title":"%s","base":"%s","kind":"specialist","stack":"%s","reason":"%s"}}\n' \
+  "$(json "$name")" "$(json "$title")" "$id" "$id" "$(json "$name")" "$(json "$title")" "$base" "$(json "$stack")" "$(json "$reason")" | log
+echo "sdlc-hire: $name ($title) joined — profile docs/sdlc/people/$id.md$( [ "$id" != "$base" ] && echo ", agent .claude/agents/$id.md (available from the next session; until then delegate to $base with data.base)")"

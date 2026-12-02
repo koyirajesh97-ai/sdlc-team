@@ -1,0 +1,56 @@
+ASK	terraform apply
+ASK	cd infra && terraform apply -auto-approve tfplan
+ASK	terraform -chdir=envs/prod apply
+ASK	terraform destroy -target=aws_s3_bucket.x
+ASK	terragrunt run-all apply
+ASK	terraform state rm aws_instance.a
+ASK	kubectl apply -f deploy.yaml
+ASK	kubectl -n prod delete pod abc
+ASK	kubectl rollout restart deploy/api
+ASK	helm upgrade --install api ./chart -n prod
+ASK	aws ecs update-service --cluster c --service s --force-new-deployment
+ASK	aws --region us-gov-west-1 s3 rm s3://bucket/key --recursive
+ASK	aws s3 sync ./dist s3://site --delete
+ASK	aws cloudformation deploy --template-file t.yml --stack-name s
+ASK	aws rds delete-db-instance --db-instance-identifier db1
+ASK	aws ssm send-command --instance-ids i-1 --document-name AWS-RunShellScript
+ASK	aws iam attach-role-policy --role-name r --policy-arn arn
+ASK	ansible-playbook -i inventories/prod site.yml
+ASK	docker push 123.dkr.ecr.us-gov-west-1.amazonaws.com/app:1
+ASK	git push origin main
+ASK	git push --force origin feature/x
+ASK	git push -f
+ASK	git push origin feature/x:main
+ASK	git reset --hard HEAD~3
+ASK	psql -c 'DROP TABLE users'
+ASK	cdk deploy MyStack
+ASK	npm publish
+ASK	flyway migrate
+ASK	echo hi; terraform apply
+OK	terraform plan -out tfplan
+OK	terraform init
+OK	terraform fmt -check && terraform validate
+OK	kubectl get pods -n prod
+OK	kubectl diff -f deploy.yaml
+OK	helm lint ./chart
+OK	helm diff upgrade api ./chart
+OK	aws sts get-caller-identity
+OK	aws s3 ls s3://bucket
+OK	aws ecs describe-services --cluster c --services s
+OK	aws ssm get-parameter --name x
+OK	ansible-playbook -i inv site.yml --check --diff
+OK	git push origin feature/iaae-1234-csv-export
+OK	git push -u origin feature/maintenance-window
+OK	git status && git diff main...HEAD
+OK	npm test
+OK	docker build -t app .
+OK	pytest -q
+OK	git log --oneline main..HEAD
+OK	git push --force-with-lease origin feature/asha/s-013-csv-export
+ASK	git push --force-with-lease origin main
+ASK	git push --force origin feature/asha/s-013
+ASK	git push origin develop
+ASK	git push origin integration
+ASK	gh workflow run deploy-qa.yml -f version=v0.3
+OK	gh workflow run lint.yml
+ASK	gh workflow run release.yml

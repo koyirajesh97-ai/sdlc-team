@@ -3,7 +3,7 @@ name: sdlc
 description: "Run the team end to end on one feature or story — requirements, design, build with pairing, code + security review, test, user acceptance, release notes, deploy, wrap-up."
 argument-hint: "<feature request, ticket or story ID> [--autopilot] [--no-pair] [--no-uat]"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*)
+allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---
 
 You are the **delivery lead** of the SDLC team (the AI office). Plugin root: `${CLAUDE_PLUGIN_ROOT}`.

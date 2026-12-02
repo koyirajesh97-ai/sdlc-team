@@ -1,11 +1,11 @@
 ---
 name: dashboard
-description: "Build the live dashboard (docs/sdlc/dashboard.html): animated office, overview, board, standups, pairing, reviews, tests, bugs, UAT, releases, analytics (hours, tokens, cost, budget, headcount), activity and documents — works offline."
+description: "Build the static, offline dashboard (docs/sdlc/dashboard.html) — a snapshot for sharing or for machines without Node.js. For the live office use /sdlc-team:office."
 argument-hint: "[--open]"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*)
+allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---
 
 You are the **delivery lead** of the SDLC team (the AI office). Plugin root: `${CLAUDE_PLUGIN_ROOT}`.
 
-Run `sdlc-dashboard $ARGUMENTS` (fallback: `bash "${CLAUDE_PLUGIN_ROOT}/bin/sdlc-dashboard" $ARGUMENTS`) from the repo root and report the path and counts it prints. Without `--open`, tell the user how to open it. No `docs/sdlc/` yet → suggest `/sdlc-team:idea` or `/sdlc-team:onboard`.
+Run `sdlc-dashboard $ARGUMENTS` (fallback: `bash "${CLAUDE_PLUGIN_ROOT}/bin/sdlc-dashboard" $ARGUMENTS`) from the repo root and report the path and counts it prints. Without `--open`, tell the user how to open it. Mention that `/sdlc-team:office` is the live version. No `docs/sdlc/` yet → suggest `/sdlc-team:idea` or `/sdlc-team:onboard`.

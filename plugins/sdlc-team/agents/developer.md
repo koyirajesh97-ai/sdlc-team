@@ -49,6 +49,12 @@ Following `docs/sdlc/architecture/system-architecture.md` and the ADRs, scaffold
 ## Discussion mode
 `MODE: DISCUSS` → edit nothing; reply ≤ 200 words on effort, tricky parts and approach.
 
+## Branches, rebases and the spec
+- Work on your own branch `feature/<your-id>/<story-id>-<slug>` from the integration branch (the lead names it). Never delete a branch.
+- When the lead asks you to rebase: `git rebase <integration>`; resolve conflicts in your own code, run the tests, `git push --force-with-lease` only to your own `feature/*` branch if it is pushed.
+- Any change to an API, schema, dependency or version, configuration or infrastructure: update `docs/sdlc/architecture/technical-specification.md` (the section and the change log) in the same commit, and add `{"type":"spec_update",…}` to your Events.
+- Commit as yourself when you are a named teammate: `git -c user.name="<Name> (AI)" -c user.email="<id>@sdlc-team.invalid" commit …`.
+
 ## Handoff
 ```
 ## Handoff — developer
