@@ -45,3 +45,5 @@ The npm registry `latest` tag reported the following versions on the review date
 | Temporal TypeScript client | 1.27.0 | >=20.3.0 |
 | Playwright test runner | 1.65.2 | >=20 |
 | Codex CLI | 0.173.0 | >=16 |
+
+Repository verification uses the current stable releases observed on December 2, 2026, with actions pinned to the published release commits. Checkout credentials are disabled in test steps. [Checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1) · [Setup Node v7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0) · [Playwright 1.65.2](https://www.npmjs.com/package/playwright/v/1.65.2)

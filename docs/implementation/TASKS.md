@@ -9,28 +9,28 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-001 | Complete repository audit and baseline testing | IN_PROGRESS | P1 | Engineering Lead | — |
-| SDLC-002 | Create or safely resume sdlc-codex branch | VERIFIED | P1 | Engineering Lead | — |
-| SDLC-003 | Prepare architecture decisions and compatibility matrix | TODO | P1 | Engineering Lead | SDLC-001 |
+| SDLC-001 | Complete repository audit and baseline testing | VERIFIED | P1 | Engineering Lead | — |
+| SDLC-002 | Create or safely resume sdlc-codex branch | DONE | P1 | Engineering Lead | — |
+| SDLC-003 | Prepare architecture decisions and compatibility matrix | VERIFIED | P1 | Engineering Lead | SDLC-001 |
 | SDLC-004 | Establish monorepo and development tooling | TODO | P1 | Engineering Lead | SDLC-002, SDLC-003 |
-| SDLC-005 | Implement persistent implementation tracking | VERIFIED | P1 | Engineering Lead | SDLC-002 |
+| SDLC-005 | Implement persistent implementation tracking | DONE | P1 | Engineering Lead | SDLC-002 |
 
 ## E02 — Native plugin architecture
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-006 | Implement Codex plugin | TODO | P1 | Runtime Engineer | SDLC-003, SDLC-008 |
-| SDLC-007 | Upgrade Claude Code plugin | TODO | P1 | Runtime Engineer | SDLC-003, SDLC-008 |
-| SDLC-008 | Implement shared runtime adapter contracts | TODO | P1 | Runtime Engineer | SDLC-003 |
-| SDLC-009 | Expose shared operations through supported MCP interfaces | TODO | P1 | Runtime Engineer | SDLC-008, SDLC-082 |
-| SDLC-010 | Verify plugin installation and execution | TODO | P1 | Runtime Engineer | SDLC-006, SDLC-007, SDLC-009 |
+| SDLC-006 | Implement Codex plugin | DONE | P1 | Runtime Engineer | SDLC-003, SDLC-008 |
+| SDLC-007 | Upgrade Claude Code plugin | DONE | P1 | Runtime Engineer | SDLC-003, SDLC-008 |
+| SDLC-008 | Implement shared runtime adapter contracts | IN_PROGRESS | P1 | Runtime Engineer | SDLC-003 |
+| SDLC-009 | Expose shared operations through supported MCP interfaces | VERIFIED | P1 | Runtime Engineer | SDLC-008, SDLC-082 |
+| SDLC-010 | Verify plugin installation and execution | IN_PROGRESS | P1 | Runtime Engineer | SDLC-006, SDLC-007, SDLC-009 |
 
 ## E03 — AI models and BYOK
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-011 | Implement secure credential management | TODO | P1 | Platform Engineer | SDLC-082 |
-| SDLC-012 | Integrate primary commercial providers | TODO | P1 | Platform Engineer | SDLC-008, SDLC-011 |
+| SDLC-011 | Implement secure credential management | IN_PROGRESS | P1 | Platform Engineer | SDLC-082 |
+| SDLC-012 | Integrate primary commercial providers | IN_PROGRESS | P1 | Platform Engineer | SDLC-008, SDLC-011 |
 | SDLC-013 | Integrate local and compatible providers | TODO | P1 | Platform Engineer | SDLC-008, SDLC-011 |
 | SDLC-014 | Implement model routing and fallback policies | TODO | P1 | Platform Engineer | SDLC-012, SDLC-013, SDLC-082 |
 | SDLC-015 | Implement provider health and usage tracking | TODO | P1 | Platform Engineer | SDLC-012, SDLC-013 |
@@ -39,11 +39,11 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-016 | Implement durable workflow engine | TODO | P1 | Platform Engineer | SDLC-008, SDLC-081 |
-| SDLC-017 | Implement queues, leases and idempotency | TODO | P1 | Platform Engineer | SDLC-016 |
-| SDLC-018 | Implement automatic task dependencies and handoffs | TODO | P1 | Platform Engineer | SDLC-017, SDLC-029 |
-| SDLC-019 | Implement recovery, retries and checkpoints | TODO | P1 | Platform Engineer | SDLC-017 |
-| SDLC-020 | Implement pause, resume, cancel and scheduling | TODO | P1 | Platform Engineer | SDLC-017, SDLC-019 |
+| SDLC-016 | Implement durable workflow engine | IN_PROGRESS | P1 | Platform Engineer | SDLC-008, SDLC-081 |
+| SDLC-017 | Implement queues, leases and idempotency | DONE | P1 | Platform Engineer | SDLC-016 |
+| SDLC-018 | Implement automatic task dependencies and handoffs | IN_PROGRESS | P1 | Platform Engineer | SDLC-017, SDLC-029 |
+| SDLC-019 | Implement recovery, retries and checkpoints | IN_PROGRESS | P1 | Platform Engineer | SDLC-017 |
+| SDLC-020 | Implement pause, resume, cancel and scheduling | IN_PROGRESS | P1 | Platform Engineer | SDLC-017, SDLC-019 |
 
 ## E05 — Organization and employees
 
@@ -69,7 +69,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-031 | Implement plain-English idea intake | TODO | P2 | Product Owner | SDLC-026, SDLC-027 |
+| SDLC-031 | Implement plain-English idea intake | IN_PROGRESS | P2 | Product Owner | SDLC-026, SDLC-027 |
 | SDLC-032 | Implement market and competitor research | TODO | P2 | Product Owner | SDLC-014, SDLC-031 |
 | SDLC-033 | Implement PRDs and acceptance criteria | TODO | P2 | Product Owner | SDLC-031, SDLC-032 |
 | SDLC-034 | Implement feasibility and architecture assessment | TODO | P2 | Product Owner | SDLC-031, SDLC-032 |
@@ -150,7 +150,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
 | SDLC-071 | Implement design system and tokens | TODO | P2 | UI Engineer | SDLC-003 |
-| SDLC-072 | Build organization command center | TODO | P2 | UI Engineer | SDLC-021, SDLC-026, SDLC-071 |
+| SDLC-072 | Build organization command center | IN_PROGRESS | P2 | UI Engineer | SDLC-021, SDLC-026, SDLC-071 |
 | SDLC-073 | Build developer and testing workspaces | TODO | P2 | UI Engineer | SDLC-062, SDLC-071, SDLC-107 |
 | SDLC-074 | Implement command palette and notifications | TODO | P2 | UI Engineer | SDLC-071, SDLC-103 |
 | SDLC-075 | Implement themes, accessibility and performance improvements | TODO | P2 | UI Engineer | SDLC-071 |
@@ -161,7 +161,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | --- | --- | --- | --- | --- | --- |
 | SDLC-076 | Implement scoped GitHub authentication | TODO | P1 | Release Manager | SDLC-081, SDLC-082 |
 | SDLC-077 | Implement automated branches, commits and PRs | TODO | P1 | Release Manager | SDLC-076 |
-| SDLC-078 | Implement mandatory CI quality gates | TODO | P1 | Release Manager | SDLC-004 |
+| SDLC-078 | Implement mandatory CI quality gates | IN_PROGRESS | P1 | Release Manager | SDLC-004 |
 | SDLC-079 | Implement integration and release workflows | TODO | P1 | Release Manager | SDLC-050, SDLC-054, SDLC-077, SDLC-078 |
 | SDLC-080 | Implement deployment approvals and rollback | TODO | P1 | Release Manager | SDLC-079 |
 
@@ -171,7 +171,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | --- | --- | --- | --- | --- | --- |
 | SDLC-081 | Implement authentication and tenant isolation | TODO | P1 | Security Engineer | SDLC-003 |
 | SDLC-082 | Implement RBAC and tool authorization | TODO | P1 | Security Engineer | SDLC-081 |
-| SDLC-083 | Fix path validation and sensitive logging issues | TODO | P1 | Security Engineer | SDLC-001 |
+| SDLC-083 | Fix path validation and sensitive logging issues | IN_PROGRESS | P1 | Security Engineer | SDLC-001 |
 | SDLC-084 | Implement prompt-injection and secret protection | TODO | P1 | Security Engineer | SDLC-011, SDLC-042, SDLC-082, SDLC-083 |
 | SDLC-085 | Implement audit logs and adversarial tests | TODO | P1 | Security Engineer | SDLC-081, SDLC-082, SDLC-083 |
 
@@ -199,8 +199,8 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-096 | Run regression and integration suites | TODO | P1 | QA Lead | SDLC-050, SDLC-052, SDLC-078 |
-| SDLC-097 | Run native plugin compatibility tests | TODO | P1 | QA Lead | SDLC-010 |
+| SDLC-096 | Run regression and integration suites | IN_PROGRESS | P1 | QA Lead | SDLC-050, SDLC-052, SDLC-078 |
+| SDLC-097 | Run native plugin compatibility tests | IN_PROGRESS | P1 | QA Lead | SDLC-010 |
 | SDLC-098 | Run idea-to-pull-request demonstration | TODO | P1 | QA Lead | SDLC-032, SDLC-035, SDLC-041, SDLC-054, SDLC-077 |
 | SDLC-099 | Complete documentation and onboarding | TODO | P1 | QA Lead | SDLC-010, SDLC-094 |
 | SDLC-100 | Prepare verified release candidate | TODO | P1 | QA Lead | SDLC-096, SDLC-097, SDLC-098, SDLC-099, SDLC-080 |

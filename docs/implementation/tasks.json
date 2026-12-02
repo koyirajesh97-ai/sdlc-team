@@ -145,15 +145,23 @@
         "Record exact baseline commands, results and unavailable prerequisites against the verified main revision.",
         "Record actionable findings and link follow-up remediation tasks."
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "docs/implementation/TEST_REPORT.md",
+        "docs/implementation/SECURITY_REVIEW.md"
+      ],
       "testRequirements": [
         "Run the test and build commands exposed by the baseline and record actual results."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS on 4.1.0: 24 presence, 68 guard and 31 Chromium checks. Build, syntax checks and lockfile audit recorded."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#410-baseline",
+        "SECURITY_REVIEW.md#repository-inventory"
+      ],
+      "commitSha": "f2a5fd22cf31b3e091b16b3621fd00a333b54796",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -171,7 +179,7 @@
         "Check whether the remote development ref exists and record the verified source commit.",
         "Confirm the working branch is sdlc-codex and retain any existing remote development history."
       ],
-      "status": "VERIFIED",
+      "status": "DONE",
       "branch": "sdlc-codex",
       "changedFiles": [],
       "testRequirements": [
@@ -179,12 +187,13 @@
       ],
       "actualTestResults": [
         "PASS: git ls-remote returned main at 46d1c48cb9da702090d5adf170ae94bd61586eaf and no sdlc-codex ref.",
-        "PASS: Clone succeeded and git switch created sdlc-codex from origin/main."
+        "PASS: Clone succeeded and git switch created sdlc-codex from origin/main.",
+        "PASS: Initial verified development commit pushed to origin/sdlc-codex and upstream configured."
       ],
       "evidenceReferences": [
         "MASTER_PLAN.md#verified-starting-point"
       ],
-      "commitSha": "46d1c48cb9da702090d5adf170ae94bd61586eaf",
+      "commitSha": "c416afa839f5ea7cfeec3f1ff6f49f6364489d5e",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -199,20 +208,28 @@
         "SDLC-001"
       ],
       "assignedRole": "Engineering Lead",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Link major decisions to dated official sources and verified versions.",
         "Record alternatives, constraints and supported compatibility across standalone, Claude Code and Codex execution."
       ],
-      "status": "TODO",
+      "status": "VERIFIED",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "docs/implementation/ARCHITECTURE.md",
+        "docs/implementation/RESEARCH.md"
+      ],
       "testRequirements": [
         "Verify selected stable versions and runtime prerequisites against official package or host documentation."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "Recorded official documentation, npm release and engine metadata, compatibility observations and planned runtime boundaries."
+      ],
+      "evidenceReferences": [
+        "ARCHITECTURE.md",
+        "RESEARCH.md"
+      ],
+      "commitSha": "f2a5fd22cf31b3e091b16b3621fd00a333b54796",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -262,7 +279,7 @@
         "The task and progress views regenerate from tasks.json and check mode detects stale output.",
         "Validation rejects malformed identity, invalid state and cyclic dependencies."
       ],
-      "status": "VERIFIED",
+      "status": "DONE",
       "branch": "sdlc-codex",
       "changedFiles": [
         "docs/implementation/tasks.json",
@@ -285,7 +302,7 @@
         "PROGRESS.md",
         "../../scripts/implementation-tracker.mjs"
       ],
-      "commitSha": null,
+      "commitSha": "f2a5fd22cf31b3e091b16b3621fd00a333b54796",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -301,20 +318,28 @@
         "SDLC-008"
       ],
       "assignedRole": "Runtime Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement Codex plugin.",
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        ".agents/plugins/marketplace.json",
+        "plugins/sdlc-team-codex/plugin.json",
+        "plugins/sdlc-team-codex/intake-mcp.mjs"
+      ],
       "testRequirements": [
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Codex CLI 0.172.0-alpha.2 installed the plugin, discovered its skill and executed all three MCP tools in an isolated profile."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "f2a5fd22cf31b3e091b16b3621fd00a333b54796",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -330,20 +355,28 @@
         "SDLC-008"
       ],
       "assignedRole": "Runtime Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Upgrade Claude Code plugin.",
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "plugins/sdlc-team/skills/project-intake/SKILL.md",
+        "plugins/sdlc-team/tools/sdlc-intake.mjs",
+        "tests/claude-intake.test.mjs"
+      ],
       "testRequirements": [
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Claude Code 2.1.334 installed and validated the plugin and discovered the new skill. Helper submits and reads records through real HTTP and SQLite."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "d481426693bff7618b4e46600cd0b69948df1855",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -358,21 +391,31 @@
         "SDLC-003"
       ],
       "assignedRole": "Runtime Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement shared runtime adapter contracts.",
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/server.mjs",
+        "plugins/sdlc-team/tools/sdlc-intake.mjs",
+        "plugins/sdlc-team-codex/intake-mcp.mjs"
+      ],
       "testRequirements": [
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Separate native adapters submit and inspect work through the same owner API."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "d481426693bff7618b4e46600cd0b69948df1855",
+      "blockers": [
+        "Shared contracts currently cover product intake. Versioned execution events and native worker lifecycle contracts remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -387,20 +430,27 @@
         "SDLC-082"
       ],
       "assignedRole": "Runtime Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Expose shared operations through supported MCP interfaces.",
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "status": "TODO",
+      "status": "VERIFIED",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "plugins/sdlc-team-codex/intake-mcp.mjs",
+        "tests/codex-intake.test.mjs"
+      ],
       "testRequirements": [
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Standalone MCP transport and installed Codex app-server ran the intake tools against the same authenticated HTTP API and SQLite queue."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "f2a5fd22cf31b3e091b16b3621fd00a333b54796",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -417,21 +467,29 @@
         "SDLC-009"
       ],
       "assignedRole": "Runtime Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Verify plugin installation and execution.",
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "tests/codex-intake.test.mjs"
+      ],
       "testRequirements": [
         "Exercise the supported host entry point and record which runtime was installed."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Actual native installations and runtime-entry checks for Claude Code 2.1.334 and Codex 0.172.0-alpha.2."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "d481426693bff7618b4e46600cd0b69948df1855",
+      "blockers": [
+        "Authenticated model-backed runs require approved account credentials and budget."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -445,21 +503,30 @@
         "SDLC-082"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "web",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement secure credential management.",
         "Exercise provider success and failure, and verify that credentials are absent from client and log output."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/main.mjs",
+        "platform/provider.mjs"
+      ],
       "testRequirements": [
         "Exercise provider success and failure, and verify that credentials are absent from client and log output."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Local server-only key transport, rejected owner access, and sanitized provider errors tested with synthetic keys."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "f2a5fd22cf31b3e091b16b3621fd00a333b54796",
+      "blockers": [
+        "Multi-provider encrypted storage and live credential verification remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -474,21 +541,30 @@
         "SDLC-011"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "web",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Integrate primary commercial providers.",
         "Exercise provider success and failure, and verify that credentials are absent from client and log output."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/provider.mjs",
+        "platform/intake.test.mjs"
+      ],
       "testRequirements": [
         "Exercise provider success and failure, and verify that credentials are absent from client and log output."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: OpenAI Responses request and structured output checked against deterministic transport."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "f2a5fd22cf31b3e091b16b3621fd00a333b54796",
+      "blockers": [
+        "Live OpenAI check requires an authorized key. Other commercial adapters remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -591,21 +667,30 @@
         "SDLC-081"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "engine",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement durable workflow engine.",
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/store.mjs",
+        "platform/intake.mjs"
+      ],
       "testRequirements": [
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: SQL-backed intake transitions, fenced claims and restart tests."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "04c4b3a04198617fbc5a854b9bc7624bd9c5b6b5",
+      "blockers": [
+        "Multi-step checkpoints and durable attempt history remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -619,20 +704,27 @@
         "SDLC-016"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "engine",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement queues, leases and idempotency.",
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/store.mjs",
+        "platform/store.test.mjs"
+      ],
       "testRequirements": [
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: 7 store tests, including idempotency, duplicate-claim contention and abandoned-lease recovery."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "0c09a8582f55467079fce26c6435675c7f483a31",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -648,21 +740,29 @@
         "SDLC-029"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "engine",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement automatic task dependencies and handoffs.",
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/store.mjs"
+      ],
       "testRequirements": [
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Prerequisite completion gates claim and terminal failures cancel dependent tasks."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "0c09a8582f55467079fce26c6435675c7f483a31",
+      "blockers": [
+        "Role handoff records and automated workflow construction remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -676,21 +776,30 @@
         "SDLC-017"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "engine",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement recovery, retries and checkpoints.",
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/store.mjs",
+        "platform/store.test.mjs"
+      ],
       "testRequirements": [
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Abandoned tasks recover, stale lease tokens cannot commit and retry bounds hold."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "0c09a8582f55467079fce26c6435675c7f483a31",
+      "blockers": [
+        "Checkpoint persistence and side-effect reconciliation remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -705,21 +814,31 @@
         "SDLC-019"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement pause, resume, cancel and scheduling.",
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/store.mjs",
+        "platform/server.mjs",
+        "platform/public/app.js"
+      ],
       "testRequirements": [
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Owner pauses, resumes and cancels eligible intakes through authenticated API and Chromium."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "04c4b3a04198617fbc5a854b9bc7624bd9c5b6b5",
+      "blockers": [
+        "Scheduled execution and controls at organization, project, department and employee scopes remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -1018,21 +1137,31 @@
         "SDLC-027"
       ],
       "assignedRole": "Product Owner",
-      "assignedAgent": null,
+      "assignedAgent": "web",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement plain-English idea intake.",
         "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/intake.mjs",
+        "platform/provider.mjs",
+        "platform/public/app.js"
+      ],
       "testRequirements": [
         "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Plain-English idea persisted and resulting structured plan rendered in Chromium using deterministic provider response."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "04c4b3a04198617fbc5a854b9bc7624bd9c5b6b5",
+      "blockers": [
+        "Live OpenAI and sourced research remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -2191,22 +2320,31 @@
         "SDLC-071"
       ],
       "assignedRole": "UI Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Build organization command center.",
         "Exercise the primary user flow and verify accessible operation and failure states.",
         "Display the implementation backlog and its progress counts from canonical task records."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/backlog.mjs",
+        "platform/public/backlog.js"
+      ],
       "testRequirements": [
         "Exercise the primary user flow and verify accessible operation and failure states."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Owner opens canonical backlog and filters live task records by search text or state in Chromium."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "04c4b3a04198617fbc5a854b9bc7624bd9c5b6b5",
+      "blockers": [
+        "Organization command center remains open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -2364,21 +2502,29 @@
         "SDLC-004"
       ],
       "assignedRole": "Release Manager",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement mandatory CI quality gates.",
         "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        ".github/workflows/verify.yml"
+      ],
       "testRequirements": [
         "Exercise the authorized flow against a test repository and verify traceable revision and approval evidence."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Hosted verification of legacy office, guards, tracker, native protocol and both Chromium workflows."
+      ],
+      "evidenceReferences": [
+        "https://github.com/koyirajesh97-ai/sdlc-team/actions/runs/46969933405"
+      ],
+      "commitSha": "d481426693bff7618b4e46600cd0b69948df1855",
+      "blockers": [
+        "Product-level exact-commit gates and enforced branch protection remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -2507,21 +2653,32 @@
         "SDLC-001"
       ],
       "assignedRole": "Security Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Fix path validation and sensitive logging issues.",
         "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "plugins/sdlc-team/office/server/files.mjs",
+        "plugins/sdlc-team/scripts/presence-hook.sh",
+        "plugins/sdlc-team/office/web/src/md.js"
+      ],
       "testRequirements": [
         "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: File window, office Markdown and Chromium checks. Native Claude session events recorded without model prompts."
+      ],
+      "evidenceReferences": [
+        "SECURITY_REVIEW.md#mitigations-in-the-first-increment",
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "a3fcc7adde1dd828f7eb74d9a64c4fa3fef473c9",
+      "blockers": [
+        "Legacy office assumes a trusted local filesystem. Historical event data requires independent review."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -2886,21 +3043,29 @@
         "SDLC-078"
       ],
       "assignedRole": "QA Lead",
-      "assignedAgent": null,
+      "assignedAgent": "audit",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Run regression and integration suites.",
         "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "docs/implementation/TEST_REPORT.md"
+      ],
       "testRequirements": [
         "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Baseline suites, current office and standalone Chromium, and local intake and Codex checks."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md"
+      ],
+      "commitSha": "04c4b3a04198617fbc5a854b9bc7624bd9c5b6b5",
+      "blockers": [
+        "End-to-end organization and release scenarios remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -2914,21 +3079,30 @@
         "SDLC-010"
       ],
       "assignedRole": "QA Lead",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Run native plugin compatibility tests.",
         "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "tests/codex-intake.test.mjs",
+        "docs/implementation/TEST_REPORT.md"
+      ],
       "testRequirements": [
         "Run the documented acceptance exercise and capture actual results and unavailable prerequisites."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Native install and session-hook smoke on Claude 2.1.334 and native tool execution on Codex 0.172.0-alpha.2."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#local-intake-milestone"
+      ],
+      "commitSha": "d481426693bff7618b4e46600cd0b69948df1855",
+      "blockers": [
+        "Verified Codex host is a prerelease. Native authenticated model turns remain unverified."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },

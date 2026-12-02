@@ -18,3 +18,16 @@ Reviewed December 2, 2026 against commit `46d1c48cb9da702090d5adf170ae94bd61586e
 | Low | The lockfile audit reported zero advisories. The install reported the transitive `three-mesh-bvh@0.7.8` compatibility deprecation, and the Three.js chunk builds to roughly 993 kB before compression. | Evaluate dependency compatibility and monitor office load performance before changing the React/Three.js stack. |
 
 Preserve the current loopback binding and Host validation, sandboxed document HTML responses, separated presence derivation, event replay with stale-state labels, consolidated story documents with older layout support, versioned plugin distribution and owner approval prompts.
+
+## Repository inventory
+
+The 4.1.0 Git tree contains 112 tracked paths. Its Claude distribution includes 14 role records, 25 skills, the playbook, five Bash hook scripts, seven command-line tools, a plugin manifest, a marketplace manifest, and schedule and story templates. The office includes a Node HTTP and presence server, 18 client source files, an npm manifest and lockfile, bundled assets, server tests, and Chromium and demo drivers. The baseline also includes guard fixtures and a Bash runner, a static dashboard template and sample, project templates, and user and signal documentation. Generated assets are paired with their source and rebuild checks. The review focused on implementation and runtime trust boundaries.
+
+## Mitigations in the first increment
+
+- Office document and static reads now reject linked descendants inside the local workspace, use no-follow opens on supported hosts, handle stream errors, and exclude hidden and live support files from the document route. The workspace and its parent directories remain trusted. The local path checks do not provide a race-free boundary for a hostile process able to replace intermediate directories.
+- The office tailer reads at most 256 KiB of new data per poll, bounds retained fragments, and detects inode replacement. SSE disconnects clients whose queued response exceeds 1 MiB.
+- Automatic Claude hook signals omit user prompt text, notification bodies, raw tool arguments, and provider error details. Explicit meeting excerpt capture requires opt-in. Existing history and user-authored events may contain project content and are subject to local retention and review.
+- The Markdown renderer validates links and escapes text and attributes. The shipped office bundle was rebuilt.
+- The standalone endpoint binds to IPv4 loopback, rejects unexpected Host and Origin headers, requires a bearer token for APIs, and uses a restrictive content policy. The owner token and provider API key are separate. Ideas and plans are stored in a local plaintext database. This authentication scheme is for a single local owner.
+- GitHub Actions runs legacy checks, the office build, the task tracker validator, and platform and Codex protocol tests. Required merge rules and deployment authority stay open under SDLC-078 and SDLC-080.
