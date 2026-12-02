@@ -1,7 +1,7 @@
 ---
 name: discuss
 description: "Team huddle — every relevant teammate gives a view on a question in parallel; you get a recommendation, and the decision is made by the PO/architect (full) or you (guided)."
-argument-hint: "<question or proposal> [--story S-###] [--with architect,security,…]"
+argument-hint: "\"question or proposal\" [--story S-###] [--with architect,security,…]"
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---

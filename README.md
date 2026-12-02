@@ -89,7 +89,7 @@ IDEA ─► research ─► vision & PRD ─► UX design ∥ architecture ─�
 - **Standups** (live transcript of every meeting), **Sprint board**, **Assignments** (who has which ticket, QA tickets with evidence), **Code** (recent commits per branch, open and closed pull requests), **Reports**, **Documents**.
 - **Replay** the day at 10–900× without stopping the live feed.
 
-Try it without a team, from a clone of this repo: `python3 plugins/sdlc-team/office/test/demo.py /tmp/office-demo && plugins/sdlc-team/bin/sdlc-office --root /tmp/office-demo --open` (a simulated working day).
+Try it without a team, from a clone of this repo: `python3 plugins/sdlc-team/office/test/demo.py /tmp/office-demo && plugins/sdlc-team/tools/sdlc-office --root /tmp/office-demo --open` (a simulated working day).
 
 No Node.js? `/sdlc-team:dashboard` still builds the static `docs/sdlc/dashboard.html`.
 

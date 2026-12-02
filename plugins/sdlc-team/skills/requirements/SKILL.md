@@ -1,7 +1,7 @@
 ---
 name: requirements
 description: "Story phase 1 — the requirements analyst writes stories, acceptance criteria and NFRs; questions go to the PO (full autonomy) or you (guided)."
-argument-hint: "<story ID, slug or request>"
+argument-hint: "[story ID, slug or request]"
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---

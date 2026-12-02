@@ -1,7 +1,7 @@
 ---
 name: sdlc
 description: "Run the team end to end on one feature or story — requirements, design, build with pairing, code + security review, test, user acceptance, release notes, deploy, wrap-up."
-argument-hint: "<feature request, ticket or story ID> [--autopilot] [--no-pair] [--no-uat]"
+argument-hint: "\"feature request\" or story ID [--autopilot] [--no-pair] [--no-uat]"
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---

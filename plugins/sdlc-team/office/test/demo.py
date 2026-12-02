@@ -1,5 +1,5 @@
 """Fill a folder with a realistic simulated day for the live office, to try it without running a team.
-Usage: python3 office/test/demo.py <folder>  then  bin/sdlc-office --root <folder> --open"""
+Usage: python3 office/test/demo.py <folder>  then  tools/sdlc-office --root <folder> --open"""
 import json, os, sys, random, datetime, subprocess
 
 random.seed(11)

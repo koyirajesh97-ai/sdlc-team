@@ -1,7 +1,7 @@
 ---
 name: staff
 description: "Team roster — list the named teammates with their titles and numbers, hire a person for a stack (e.g. a Java Developer), promote someone, or offboard them, with the reason logged."
-argument-hint: 'list | hire <title> "<why>" | promote <id> <title> "<why>" | offboard <id> "<why>" | rehire <id>'
+argument-hint: 'list | hire TITLE "WHY" | promote ID TITLE "WHY" | offboard ID "WHY" | rehire ID'
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash(sdlc-log:*), Bash(sdlc-dashboard:*), Bash(sdlc-report:*), Bash(sdlc-office:*), Bash(sdlc-hire:*)
 ---

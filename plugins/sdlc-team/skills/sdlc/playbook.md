@@ -39,7 +39,7 @@ Single source of truth for how the **delivery lead** — you, the main Claude Co
 | Metrics, dashboards, SQL analysis | Data Analyst |
 | Test scenario design (base `qa-engineer`) | QA Analyst |
 
-`sdlc-hire <id> --name "<Full Name>" --title "<Title>" --base <agent> --stack "<stack>" --reason "<why>"` (fallback `bash "<plugin-root>/bin/sdlc-hire" …`) writes the profile and a persona agent `.claude/agents/<id>.md` built from the base agent, and logs `hire`. Use varied, realistic full names.
+`sdlc-hire <id> --name "<Full Name>" --title "<Title>" --base <agent> --stack "<stack>" --reason "<why>"` (fallback `bash "<plugin-root>/tools/sdlc-hire" …`) writes the profile and a persona agent `.claude/agents/<id>.md` built from the base agent, and logs `hire`. Use varied, realistic full names.
 
 **Agent names:** core roles are delegated as `sdlc-team:<role>`; personas as `<id>`. Claude Code loads new persona agents at the next session start — until then delegate to the base agent (`sdlc-team:developer`) with "You are <Name>, <Title>; read `.claude/agents/<id>.md` first and follow it", and announce it with `{"type":"status","data":{"agent":"<id>","base":"<base>",…}}` so the office shows the right person.
 
@@ -154,7 +154,7 @@ Deploy-guard hook asks the user before risky commands; the budget hook asks when
 
 ## 4. Activity log, meetings and the office
 
-The dashboard's office, analytics and reports are built from `docs/sdlc/activity.jsonl`. **Hooks log automatically**: every agent run's start (`run`), and its real tokens, time and cost (`usage`) — you don't log those. **You log everything else** with `sdlc-log` (on PATH; fallback `bash "<plugin-root>/bin/sdlc-log"`), using a quoted heredoc:
+The dashboard's office, analytics and reports are built from `docs/sdlc/activity.jsonl`. **Hooks log automatically**: every agent run's start (`run`), and its real tokens, time and cost (`usage`) — you don't log those. **You log everything else** with `sdlc-log` (on PATH via the plugin's SessionStart hook; fallback `bash "<plugin-root>/tools/sdlc-log"`), using a quoted heredoc:
 ```bash
 sdlc-log <<'EOF'
 {"actor":"delivery-lead","type":"status","title":"developer working","data":{"agent":"developer","state":"working","now":"Building S-015 T2","story":"S-015"}}
@@ -184,11 +184,11 @@ After every handoff, append its `Events:` block verbatim plus your own events:
 
 Phase names: `requirements`, `design`, `build`, `review`, `test`, `uat`, `release`. Use person ids (`asha-rao`) or bare core role names (`qa-engineer`, not `sdlc-team:qa-engineer`).
 
-**The live office:** `sdlc-office --background --open` (fallback `bash "<plugin-root>/bin/sdlc-office" --background --open`; needs Node.js 18+) serves `http://localhost:4777/` on this machine only. It streams the activity log, the tool/search log and presence the moment they are written — no rebuilds, no reloads: a 3D office (people walk to meetings, the kitchen, your door; developers type at screens showing code), presence with "confirmed N min ago", a live search & tool log, standup transcripts, sprint and assignment boards, branches/commits/PRs, reports and documents; alerts with sound for anything waiting on the user. Start it at Init and whenever the user asks to watch; `sdlc-office --status` tells you if it runs. Without Node, fall back to the static `sdlc-dashboard --open` (rebuild it after every phase).
+**The live office:** `sdlc-office --background --open` (fallback `bash "<plugin-root>/tools/sdlc-office" --background --open`; needs Node.js 18+) serves `http://localhost:4777/` on this machine only. It streams the activity log, the tool/search log and presence the moment they are written — no rebuilds, no reloads: a 3D office (people walk to meetings, the kitchen, your door; developers type at screens showing code), presence with "confirmed N min ago", a live search & tool log, standup transcripts, sprint and assignment boards, branches/commits/PRs, reports and documents; alerts with sound for anything waiting on the user. Start it at Init and whenever the user asks to watch; `sdlc-office --status` tells you if it runs. Without Node, fall back to the static `sdlc-dashboard --open` (rebuild it after every phase).
 
 **Presence is evidence-based.** Hooks report runs, tool use, notifications and turns; you report everything only you know (`status`, `presence`, meetings). Never mark anyone idle, on break or off duty by silence — the office shows "No current status" with the last known status when nobody has reported. So: a `status` `working` before every delegation, `done`/`blocked`/`waiting` after it, `presence` for lunch/leave, meeting start **and** end.
 
-**Team numbers:** `sdlc-report` (fallback `bash "<plugin-root>/bin/sdlc-report"`) prints per-teammate runs, hours, tokens and estimated cost, plus budget status; `sdlc-report --write` saves `docs/sdlc/reports/<date>-team-report.md`.
+**Team numbers:** `sdlc-report` (fallback `bash "<plugin-root>/tools/sdlc-report"`) prints per-teammate runs, hours, tokens and estimated cost, plus budget status; `sdlc-report --write` saves `docs/sdlc/reports/<date>-team-report.md`.
 
 ---
 
@@ -201,7 +201,7 @@ Phase names: `requirements`, `design`, `build`, `review`, `test`, `uat`, `releas
 6. People: `sdlc-hire --core` (names the core roles; the user may rename any profile). Developers are hired after the architecture (section 1).
 7. Integration branch: `git branch develop main` if neither `develop` nor PROJECT.md's `integration_branch` exists.
 8. `docs/sdlc/schedule.json` from `<plugin-root>/templates/schedule.json` (ask the user's time zone and hours in the kickoff batch; default: their local zone, Mon–Fri 09:00–18:00, lunch 12:30–13:15).
-9. Usage windows: offer (in the same batch, default yes) to install the status line so the office sees the 5-hour and weekly limits: copy `<plugin-root>/bin/sdlc-statusline` to `.claude/sdlc-statusline.sh` and add to `.claude/settings.local.json`: `"statusLine": {"type": "command", "command": "bash .claude/sdlc-statusline.sh", "refreshInterval": 30}`. Only on a yes; it replaces any status line they have in this project.
+9. Usage windows: offer (in the same batch, default yes) to install the status line so the office sees the 5-hour and weekly limits: copy `<plugin-root>/tools/sdlc-statusline` to `.claude/sdlc-statusline.sh` and add to `.claude/settings.local.json`: `"statusLine": {"type": "command", "command": "bash .claude/sdlc-statusline.sh", "refreshInterval": 30}`. Only on a yes; it replaces any status line they have in this project.
 10. `init` event; start the live office (`sdlc-office --background --open`) and give the user the link.
 
 ---

@@ -44,7 +44,7 @@ case "$event" in
     if [ -f "$sdlc/live/office.autostart" ] && [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && command -v node >/dev/null 2>&1; then
       pidf="$sdlc/live/office.pid"
       if ! { [ -f "$pidf" ] && kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null; }; then
-        ( cd "$proj" && nohup bash "$CLAUDE_PLUGIN_ROOT/bin/sdlc-office" --background --port "$(tr -dc 0-9 < "$sdlc/live/office.autostart")" >/dev/null 2>&1 & ) >/dev/null 2>&1
+        ( cd "$proj" && nohup bash "$CLAUDE_PLUGIN_ROOT/tools/sdlc-office" --background --port "$(tr -dc 0-9 < "$sdlc/live/office.autostart")" >/dev/null 2>&1 & ) >/dev/null 2>&1
       fi
     fi
     ;;
