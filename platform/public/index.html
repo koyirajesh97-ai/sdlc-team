@@ -41,7 +41,7 @@
             <input id="reference-url" type="url" maxlength="2048">
             <p class="muted">References are preserved as supplied. The planner does not fetch them.</p>
           </details>
-          <p class="muted">Submitting sends this description to the configured OpenAI model.</p>
+          <p class="muted">The configured OpenAI model receives this description when planning starts.</p>
           <button type="submit">Generate product plan</button>
         </form>
       </section>
@@ -85,6 +85,38 @@
               <button type="submit">Record decision</button>
             </form>
             <ul id="decisions"></ul>
+            <details id="project-work" hidden>
+              <summary>Project work items</summary>
+              <p id="work-item-status" role="status"></p>
+              <form id="work-item-form">
+                <label for="work-title">Work item title</label>
+                <input id="work-title" name="title" maxlength="160" required>
+                <div class="form-row">
+                  <div>
+                    <label for="work-kind">Kind</label>
+                    <select id="work-kind" name="kind">
+                      <option value="task">Task</option><option value="story">Story</option>
+                      <option value="epic">Epic</option><option value="bug">Bug</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="work-priority">Priority</label>
+                    <select id="work-priority" name="priority">
+                      <option value="normal">Normal</option><option value="low">Low</option>
+                      <option value="high">High</option><option value="urgent">Urgent</option>
+                    </select>
+                  </div>
+                </div>
+                <label for="work-parent">Parent work item</label>
+                <select id="work-parent" name="parentId"><option value="">No parent</option></select>
+                <label for="work-description">Work item description</label>
+                <textarea id="work-description" name="description" rows="2" maxlength="4000"></textarea>
+                <label for="work-criteria">Acceptance criteria, one per line</label>
+                <textarea id="work-criteria" name="criteria" rows="2" maxlength="4000"></textarea>
+                <button type="submit">Create work item</button>
+              </form>
+              <ul id="project-work-items"></ul>
+            </details>
           </section>
           <section aria-labelledby="roles-heading">
             <h3 id="roles-heading">Roles and hiring</h3>

@@ -1,3 +1,4 @@
+import { setWorkProject } from './project-work.js';
 const panel = document.querySelector('#organization');
 const status = document.querySelector('#organization-status');
 const projectForm = document.querySelector('#create-project');
@@ -45,6 +46,7 @@ function action(label, handler) {
 
 async function renderDecisions(current) {
   const id = projectSelect.value;
+  setWorkProject(current, id);
   decisionList.replaceChildren();
   if (!id) return;
   const { decisions } = await request(current, `projects/${id}/decisions`);
@@ -239,6 +241,7 @@ export function connectOrganization(current) {
 
 export function disconnectOrganization() {
   connection = undefined;
+  setWorkProject(undefined, '');
   loading = false;
   projects = [];
   roles = [];

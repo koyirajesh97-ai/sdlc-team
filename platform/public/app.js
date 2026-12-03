@@ -8,6 +8,7 @@ const tokenInput = document.querySelector('#token');
 const workspace = document.querySelector('#workspace');
 const ideaForm = document.querySelector('#idea-form');
 const ideaInput = document.querySelector('#idea');
+const ideaSubmit = ideaForm.querySelector('button');
 const providerPaused = document.querySelector('#provider-paused');
 const referenceTitle = document.querySelector('#reference-title');
 const referenceUrl = document.querySelector('#reference-url');
@@ -139,7 +140,8 @@ function renderPlan(task) {
     return;
   }
   const label = task.status.charAt(0).toUpperCase() + task.status.slice(1);
-  plan.append(element('p', task.input.idea), element('p', `${label} · Attempt ${task.attempt} of ${task.maxAttempts}`, 'muted'));
+  const progress = task.attempt ? `${label} · Attempt ${task.attempt}` : label;
+  plan.append(element('p', task.input.idea), element('p', progress, 'muted'));
   if (task.error) plan.append(element('p', task.error));
   const controls = renderControls(task);
   if (controls) plan.append(controls);
@@ -214,6 +216,11 @@ function closeSession() {
   tokenInput.focus();
 }
 
+function setPlanningState(enabled) {
+  providerPaused.hidden = enabled;
+  ideaSubmit.textContent = enabled ? 'Generate product plan' : 'Queue idea';
+}
+
 async function refresh(connection) {
   const requestedRevision = taskRevision;
   try {
@@ -223,7 +230,7 @@ async function refresh(connection) {
       tasks = data.tasks;
       render();
     }
-    providerPaused.hidden = data.planningEnabled !== false;
+    setPlanningState(data.planningEnabled !== false);
     void refreshOperations(connection);
     if (feedback.dataset.offline) {
       delete feedback.dataset.offline;
@@ -258,7 +265,7 @@ accessForm.addEventListener('submit', async (event) => {
     connectBacklog(connection);
     connectOperations(connection);
     connectOrganization(connection);
-    providerPaused.hidden = data.planningEnabled !== false;
+    setPlanningState(data.planningEnabled !== false);
     feedback.textContent = '';
     delete feedback.dataset.offline;
     render();
@@ -303,7 +310,7 @@ ideaForm.addEventListener('submit', async (event) => {
     ideaInput.value = '';
     referenceTitle.value = '';
     referenceUrl.value = '';
-    feedback.textContent = 'Idea queued for planning.';
+    feedback.textContent = providerPaused.hidden ? 'Idea queued for planning.' : 'Idea queued and waiting for a provider.';
   } catch (error) {
     if (session !== connection) return;
     feedback.textContent = error instanceof ApiError ? error.message : 'Submission was interrupted. Resubmit to check whether it was queued.';

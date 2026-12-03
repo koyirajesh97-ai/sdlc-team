@@ -78,3 +78,30 @@ The authenticated **Organization** panel creates project records, appends decisi
 - `GET /api/employees` and `POST /api/employees` list or create records. Hiring requires an active `roleId` and `roleVersion`. Profile edits and offboarding require the employee's current `version`.
 
 Intake submissions can include a `sources` array of up to eight `{title, url}` objects. Public HTTPS references are owner-supplied metadata. The planner does not fetch or independently verify them.
+
+## Back up and recover the local database
+
+Run `node platform/backup-platform.mjs /path/to/new-snapshot.sqlite` with the same `SDLC_DATABASE` setting. The command takes a consistent online snapshot, checks SQLite integrity, and publishes it with owner-only file permissions on POSIX systems. It requires a new filename in an existing directory on a filesystem supporting hard links.
+
+For recovery, keep the live database and backup intact. Copy the verified snapshot to a new working file, then start the service with `SDLC_DATABASE` pointing there. Load the corresponding vault key separately if the snapshot includes encrypted credentials. Start without a provider key to inspect recovered tasks before resuming paid work. A backup includes project and intake content, so restrict access to it.
+
+## Project work items
+
+With a project selected in **Organization**, use **Project work items** to create epics, stories, tasks or bugs. Set priorities, choose an allowed parent, document acceptance criteria, and move items through the supported states. The database records each accepted change.
+
+The owner API is `/api/projects/:id/work-items`. List or create at that path. Read and patch a specific item at `/api/projects/:id/work-items/:itemId`, post `{revision,state}` to its `/state` endpoint, or read its `/history`. Work items do not launch developer processes.
+
+## Prepare a local task worktree
+
+Set `SDLC_TRUSTED_REPOSITORY` to the absolute canonical path of a trusted local Git repository. Set `SDLC_WORKTREE_ROOT` to a separate existing, owner-controlled directory. Then run:
+
+```sh
+node platform/task-worktree.mjs create <task-uuid> <full-commit-sha>
+node platform/task-worktree.mjs remove <task-uuid>
+```
+
+Provisioning uses a unique task branch from the exact commit. Stop all writers before removal. Cleanup refuses tracked, untracked, and ignored changes and retains the branch for evidence. Worktrees separate files and branches. They share the host's process and credential boundaries.
+
+## Check CI evidence for an exact revision
+
+Run `node platform/verify-revision.mjs --policy /path/to/trusted-policy.json --revision <full-commit-sha> --run <run-id>`. The owner-controlled policy pins `owner`, `repository`, `repositoryId`, `workflowId`, `workflowPath`, `workflowBlobSha`, and `requiredJobs`. Use an optional `SDLC_GITHUB_READ_TOKEN` for authorized private reads. The command exits successfully only for a passing push run of the pinned workflow and required jobs at that SHA. Reviewers and release tooling still own their separate approval decisions.

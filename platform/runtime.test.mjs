@@ -14,6 +14,7 @@ import { IntakeBudget } from './budget.mjs';
 import { LOCAL_TENANT, INTAKE_KIND, startIntakeWorker } from './intake.mjs';
 import { createOpenAIPlanner } from './provider.mjs';
 import { TaskStore } from './store.mjs';
+import { createIntakeServer } from './server.mjs';
 
 async function waitForState(store, id, status) {
   for (let retries = 0; retries < 100; retries++) {
@@ -168,4 +169,41 @@ test('the standalone entry point keeps the authenticated console usable without 
   });
   assert.equal(submitted.status, 202);
   assert.equal((await submitted.json()).task.status, 'queued');
+});
+
+test('a provider request deadline creates an authenticated owner-visible incident', async (t) => {
+  const folder = await mkdtemp(join(tmpdir(), 'sdlc-timeout-incident-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const database = join(folder, 'platform.sqlite');
+  const store = new TaskStore(database);
+  const incidents = new IncidentStore(database);
+  const token = 'synthetic-owner-token-for-timeout-incident';
+  const server = createIntakeServer({ store, incidents, ownerToken: token });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+
+  const planner = createOpenAIPlanner({
+    apiKey: 'synthetic-no-network',
+    timeoutMs: 20,
+    fetchImpl: (_url, { signal }) => new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    }),
+  });
+  const entry = store.create(LOCAL_TENANT, { kind: INTAKE_KIND, input: { idea: 'Track library holds' }, maxAttempts: 1 });
+  const stop = startIntakeWorker(store, planner, { pollMs: 5 });
+  try {
+    await waitForState(store, entry.id, 'failed');
+    const endpoint = `http://127.0.0.1:${server.address().port}/api/incidents`;
+    assert.equal((await fetch(endpoint)).status, 401);
+    const data = await (await fetch(endpoint, { headers: { authorization: `Bearer ${token}` } })).json();
+    assert.equal(data.openCount, 1);
+    assert.equal(data.incidents[0].taskId, entry.id);
+    assert.equal(data.incidents[0].message, 'The OpenAI request timed out.');
+    assert.equal(data.incidents[0].status, 'open');
+  } finally {
+    await stop();
+    await new Promise((resolve) => server.close(resolve));
+    incidents.close();
+    store.close();
+  }
 });

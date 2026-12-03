@@ -1,4 +1,5 @@
 import { readImplementationBacklog } from './backlog.mjs';
+import { routeWorkItems } from './work-item-api.mjs';
 import { routeProjects } from './project-api.mjs';
 import { routeOrganization } from './organization-api.mjs';
 import { normalizeDiscoverySources } from './discovery-sources.mjs';
@@ -10,6 +11,7 @@ import { TaskConflictError } from './store.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/project-work.js', ['project-work.js', 'text/javascript; charset=utf-8']],
   ['/organization.js', ['organization.js', 'text/javascript; charset=utf-8']],
   ['/operations.js', ['operations.js', 'text/javascript; charset=utf-8']],
   ['/backlog.js', ['backlog.js', 'text/javascript; charset=utf-8']],
@@ -75,7 +77,7 @@ function publicTask(task) {
   return { id, kind, status, input, output, error, createdAt, updatedAt, attempt, maxAttempts, dependsOn };
 }
 
-export function createIntakeServer({ store, ownerToken, budget, incidents, projects, roles, employees, planningEnabled = true }) {
+export function createIntakeServer({ store, ownerToken, budget, incidents, projects, roles, employees, items, planningEnabled = true }) {
   if (typeof ownerToken !== 'string' || !/^[A-Za-z0-9._~-]{32,256}$/.test(ownerToken)) {
     throw new Error('Set SDLC_OWNER_TOKEN to a random URL-safe token of at least 32 characters.');
   }
@@ -113,11 +115,11 @@ export function createIntakeServer({ store, ownerToken, budget, incidents, proje
         }
         return body;
       } };
-      const projectResponse = await routeProjects({
-        ...route, projects, searchParams: new URLSearchParams(separator < 0 ? '' : request.url.slice(separator + 1)),
-      });
-      const organizationResponse = projectResponse ?? await routeOrganization({ ...route, roles, employees, projects });
-      if (organizationResponse) return json(response, organizationResponse.status, organizationResponse.data);
+      const searchParams = new URLSearchParams(separator < 0 ? '' : request.url.slice(separator + 1));
+      const workspaceResponse = await routeProjects({ ...route, projects, searchParams })
+        ?? await routeWorkItems({ ...route, items, searchParams })
+        ?? await routeOrganization({ ...route, roles, employees, projects });
+      if (workspaceResponse) return json(response, workspaceResponse.status, workspaceResponse.data);
       if (pathname === '/api/implementation-backlog' && request.method === 'GET') {
         return json(response, 200, await readImplementationBacklog());
       }

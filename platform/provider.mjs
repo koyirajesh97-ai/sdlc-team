@@ -69,13 +69,17 @@ function checkStatus(response) {
   throw new ProviderFailure('OpenAI rejected the plan request. Check model configuration.');
 }
 
-export function createOpenAIPlanner({ apiKey, model = 'gpt-4.1-mini', fetchImpl = fetch }) {
+export function createOpenAIPlanner({ apiKey, model = 'gpt-4.1-mini', fetchImpl = fetch, timeoutMs = 40_000 }) {
   if (typeof apiKey !== 'string' || !apiKey.trim()) {
     throw new Error('Set OPENAI_API_KEY before starting the intake server.');
   }
 
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) {
+    throw new RangeError('Invalid provider request timeout.');
+  }
+
   return async (idea, abortSignal, reportUsage, sources = []) => {
-    const signal = AbortSignal.any([abortSignal, AbortSignal.timeout(40_000)]);
+    const signal = AbortSignal.any([abortSignal, AbortSignal.timeout(timeoutMs)]);
     let response;
     let result;
     try {

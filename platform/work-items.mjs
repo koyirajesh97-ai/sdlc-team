@@ -1,0 +1,269 @@
+import { randomUUID } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+
+const parentKinds = {
+  epic: [],
+  story: ['epic'],
+  task: ['epic', 'story'],
+  bug: ['epic', 'story', 'task'],
+};
+const priorities = new Set(['low', 'normal', 'high', 'urgent']);
+export const workItemTransitions = Object.freeze({
+  todo: Object.freeze(['in_progress', 'blocked', 'cancelled']),
+  in_progress: Object.freeze(['todo', 'blocked', 'done', 'cancelled']),
+  blocked: Object.freeze(['todo', 'in_progress', 'cancelled']),
+  done: Object.freeze(['todo']),
+  cancelled: Object.freeze(['todo']),
+});
+const columns = `
+  id, project_id AS projectId, parent_id AS parentId, kind, title, description,
+  acceptance_criteria AS acceptanceCriteria, priority, state, revision,
+  created_at AS createdAt, updated_at AS updatedAt
+`;
+
+function text(value, label, maximum, allowEmpty = false) {
+  if (typeof value !== 'string' || value.length > maximum || (!allowEmpty && !value.trim())) {
+    throw new TypeError(`Invalid ${label}.`);
+  }
+  return value.trim();
+}
+
+function identifier(value, label, maximum = 128) {
+  text(value, label, maximum);
+  return value;
+}
+
+function kindOf(value) {
+  if (typeof value !== 'string' || !Object.hasOwn(parentKinds, value)) throw new TypeError('Invalid work item kind.');
+  return value;
+}
+
+function stateOf(value) {
+  if (typeof value !== 'string' || !Object.hasOwn(workItemTransitions, value)) throw new TypeError('Invalid work item state.');
+  return value;
+}
+
+function priorityOf(value) {
+  if (!priorities.has(value)) throw new TypeError('Invalid work item priority.');
+  return value;
+}
+
+function criteriaOf(value) {
+  if (!Array.isArray(value) || value.length > 20) throw new TypeError('Invalid acceptance criteria.');
+  return JSON.stringify(Array.from(value, (criterion) => text(criterion, 'acceptance criterion', 1000)));
+}
+
+function positiveInteger(value, label, max = Number.MAX_SAFE_INTEGER) {
+  if (!Number.isSafeInteger(value) || value < 1 || value > max) throw new TypeError(`Invalid ${label}.`);
+  return value;
+}
+
+function itemRow(row) {
+  return row ? { ...row, acceptanceCriteria: JSON.parse(row.acceptanceCriteria) } : null;
+}
+
+export class WorkItemConflictError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'WorkItemConflictError';
+  }
+}
+
+export class WorkItemRegistry {
+  #db;
+  #clock;
+
+  constructor(databasePath, { clock = Date.now } = {}) {
+    this.#clock = clock;
+    this.#db = new DatabaseSync(databasePath, { enableForeignKeyConstraints: true });
+    try {
+      this.#db.exec('PRAGMA busy_timeout = 5000');
+      this.#write(() => this.#db.exec(`
+        CREATE TABLE IF NOT EXISTS project_work_items (
+          tenant TEXT NOT NULL,
+          project_id TEXT NOT NULL,
+          id TEXT NOT NULL,
+          parent_id TEXT,
+          kind TEXT NOT NULL CHECK (kind IN ('epic', 'story', 'task', 'bug')),
+          title TEXT NOT NULL,
+          description TEXT NOT NULL,
+          acceptance_criteria TEXT NOT NULL,
+          priority TEXT NOT NULL CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
+          state TEXT NOT NULL CHECK (state IN ('todo', 'in_progress', 'blocked', 'done', 'cancelled')),
+          revision INTEGER NOT NULL CHECK (revision > 0),
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY (tenant, project_id, id),
+          FOREIGN KEY (tenant, project_id) REFERENCES projects(tenant, id),
+          FOREIGN KEY (tenant, project_id, parent_id) REFERENCES project_work_items(tenant, project_id, id)
+        ) STRICT;
+        CREATE INDEX IF NOT EXISTS work_items_recent
+          ON project_work_items(tenant, project_id, updated_at DESC, id DESC);
+        CREATE INDEX IF NOT EXISTS work_items_children
+          ON project_work_items(tenant, project_id, parent_id, updated_at DESC, id DESC);
+        CREATE TABLE IF NOT EXISTS project_work_item_events (
+          tenant TEXT NOT NULL,
+          project_id TEXT NOT NULL,
+          item_id TEXT NOT NULL,
+          revision INTEGER NOT NULL,
+          type TEXT NOT NULL CHECK (type IN ('created', 'updated', 'transitioned')),
+          timestamp INTEGER NOT NULL,
+          snapshot TEXT NOT NULL,
+          PRIMARY KEY (tenant, project_id, item_id, revision),
+          FOREIGN KEY (tenant, project_id, item_id) REFERENCES project_work_items(tenant, project_id, id)
+        ) STRICT;
+      `));
+    } catch (error) {
+      this.#db.close();
+      throw error;
+    }
+  }
+
+  #write(callback) {
+    this.#db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = callback();
+      this.#db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      this.#db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  #project(tenant, projectId) {
+    return this.#db.prepare('SELECT archived_at FROM projects WHERE tenant = ? AND id = ?').get(
+      identifier(tenant, 'tenant', 200), identifier(projectId, 'project ID'),
+    );
+  }
+
+  #record(tenant, item, type) {
+    this.#db.prepare(`
+      INSERT INTO project_work_item_events (tenant, project_id, item_id, revision, type, timestamp, snapshot)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(tenant, item.projectId, item.id, item.revision, type, item.updatedAt, JSON.stringify(item));
+    return item;
+  }
+
+  create(tenant, projectId, { kind, title, description = '', parentId = null, priority = 'normal', acceptanceCriteria = [] }) {
+    const itemKind = kindOf(kind);
+    const itemTitle = text(title, 'work item title', 160);
+    const itemDescription = text(description, 'work item description', 8000, true);
+    const itemPriority = priorityOf(priority);
+    const itemCriteria = criteriaOf(acceptanceCriteria);
+    return this.#write(() => {
+      const project = this.#project(tenant, projectId);
+      if (!project) return null;
+      if (project.archived_at !== null) throw new WorkItemConflictError('The project is archived.');
+      if (parentId !== null) {
+        const parent = this.get(tenant, projectId, parentId);
+        if (!parent || !parentKinds[itemKind].includes(parent.kind)) {
+          throw new WorkItemConflictError('The parent is unavailable or incompatible.');
+        }
+      }
+      const now = this.#clock();
+      const row = this.#db.prepare(`
+        INSERT INTO project_work_items (
+          tenant, project_id, id, parent_id, kind, title, description,
+          acceptance_criteria, priority, state, revision, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'todo', 1, ?, ?)
+        RETURNING ${columns}
+      `).get(tenant, projectId, randomUUID(), parentId, itemKind, itemTitle, itemDescription, itemCriteria, itemPriority, now, now);
+      return this.#record(tenant, itemRow(row), 'created');
+    });
+  }
+
+  get(tenant, projectId, id) {
+    return itemRow(this.#db.prepare(`
+      SELECT ${columns} FROM project_work_items WHERE tenant = ? AND project_id = ? AND id = ?
+    `).get(identifier(tenant, 'tenant', 200), identifier(projectId, 'project ID'), identifier(id, 'work item ID')));
+  }
+
+  list(tenant, projectId, { kind, state, parentId, limit = 100 } = {}) {
+    const predicates = ['tenant = ?', 'project_id = ?'];
+    const parameters = [tenant, projectId];
+    if (kind !== undefined) {
+      predicates.push('kind = ?');
+      parameters.push(kindOf(kind));
+    }
+    if (state !== undefined) {
+      predicates.push('state = ?');
+      parameters.push(stateOf(state));
+    }
+    if (parentId === null) predicates.push('parent_id IS NULL');
+    if (parentId !== null && parentId !== undefined) {
+      predicates.push('parent_id = ?');
+      parameters.push(identifier(parentId, 'parent work item ID'));
+    }
+    parameters.push(positiveInteger(limit, 'work item limit', 250));
+    if (!this.#project(tenant, projectId)) return null;
+    return this.#db.prepare(`
+      SELECT ${columns} FROM project_work_items WHERE ${predicates.join(' AND ')}
+      ORDER BY updated_at DESC, id DESC LIMIT ?
+    `).all(...parameters).map(itemRow);
+  }
+
+  #mutate(tenant, projectId, id, revision, apply) {
+    positiveInteger(revision, 'work item revision');
+    return this.#write(() => {
+      const project = this.#project(tenant, projectId);
+      const item = project && this.get(tenant, projectId, id);
+      if (!item) return null;
+      if (project.archived_at !== null) throw new WorkItemConflictError('The project is archived.');
+      if (item.revision !== revision) throw new WorkItemConflictError('The work item revision changed.');
+      return apply(item, this.#clock());
+    });
+  }
+
+  update(tenant, projectId, id, expectedRevision, { title, description, priority, acceptanceCriteria }) {
+    if ([title, description, priority, acceptanceCriteria].every((value) => value === undefined)) {
+      throw new TypeError('Provide work item changes.');
+    }
+    const newTitle = title === undefined ? null : text(title, 'work item title', 160);
+    const newDescription = description === undefined ? null : text(description, 'work item description', 8000, true);
+    const newPriority = priority === undefined ? null : priorityOf(priority);
+    const newCriteria = acceptanceCriteria === undefined ? null : criteriaOf(acceptanceCriteria);
+    return this.#mutate(tenant, projectId, id, expectedRevision, (_item, now) => {
+      const row = this.#db.prepare(`
+        UPDATE project_work_items
+        SET title = COALESCE(?, title), description = COALESCE(?, description),
+          priority = COALESCE(?, priority), acceptance_criteria = COALESCE(?, acceptance_criteria),
+          revision = revision + 1, updated_at = ?
+        WHERE tenant = ? AND project_id = ? AND id = ?
+        RETURNING ${columns}
+      `).get(newTitle, newDescription, newPriority, newCriteria, now, tenant, projectId, id);
+      return this.#record(tenant, itemRow(row), 'updated');
+    });
+  }
+
+  transition(tenant, projectId, id, expectedRevision, state) {
+    const target = stateOf(state);
+    return this.#mutate(tenant, projectId, id, expectedRevision, (item, now) => {
+      if (!workItemTransitions[item.state].includes(target)) {
+        throw new WorkItemConflictError('This work item state transition is unavailable.');
+      }
+      const row = this.#db.prepare(`
+        UPDATE project_work_items SET state = ?, revision = revision + 1, updated_at = ?
+        WHERE tenant = ? AND project_id = ? AND id = ? RETURNING ${columns}
+      `).get(target, now, tenant, projectId, id);
+      return this.#record(tenant, itemRow(row), 'transitioned');
+    });
+  }
+
+  listEvents(tenant, projectId, id, { limit = 100, beforeRevision = Number.MAX_SAFE_INTEGER } = {}) {
+    const bound = positiveInteger(limit, 'work item event limit', 250);
+    const cursor = positiveInteger(beforeRevision, 'work item event cursor');
+    if (!this.get(tenant, projectId, id)) return null;
+    return this.#db.prepare(`
+      SELECT revision, type, timestamp, snapshot FROM project_work_item_events
+      WHERE tenant = ? AND project_id = ? AND item_id = ? AND revision < ?
+      ORDER BY revision DESC LIMIT ?
+    `).all(tenant, projectId, id, cursor, bound).map((event) => ({
+      ...event, snapshot: JSON.parse(event.snapshot),
+    }));
+  }
+
+  close() {
+    this.#db.close();
+  }
+}

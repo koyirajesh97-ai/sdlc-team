@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { IntakeBudget } from '../budget.mjs';
 import { IncidentStore } from '../incidents.mjs';
 import { EmployeeStore } from '../employees.mjs';
+import { WorkItemRegistry } from '../work-items.mjs';
 import { ProjectRegistry } from '../projects.mjs';
 import { RoleRegistry } from '../roles.mjs';
 import { readImplementationBacklog } from '../backlog.mjs';
@@ -26,9 +27,10 @@ const budget = new IntakeBudget(database);
 budget.configure(LOCAL_TENANT, 1000, 1000);
 const incidents = new IncidentStore(database);
 const projects = new ProjectRegistry(database);
+const items = new WorkItemRegistry(database);
 const roles = new RoleRegistry(database);
 const employees = new EmployeeStore(database, { validateRole: roles.isAssignable.bind(roles) });
-const server = createIntakeServer({ store, budget, incidents, projects, roles, employees, ownerToken: token });
+const server = createIntakeServer({ store, budget, incidents, projects, roles, employees, items, ownerToken: token });
 const plan = {
   vision: 'Improve library search',
   requirements: ['Search books by title'],
@@ -109,6 +111,18 @@ try {
   await page.getByRole('button', { name: 'Record decision' }).click();
   await page.getByText('Decision recorded.', { exact: true }).waitFor();
   await page.getByText('Prefer a local database', { exact: true }).waitFor();
+  await page.getByText('Project work items', { exact: true }).click();
+  await page.getByText('No work items.', { exact: true }).waitFor();
+  await page.getByLabel('Work item title').fill('Plan the library import');
+  await page.getByLabel('Kind', { exact: true }).selectOption('story');
+  await page.getByLabel('Acceptance criteria, one per line').fill('A sample row can be previewed');
+  await page.getByRole('button', { name: 'Create work item' }).click();
+  await page.getByText('Work item created.', { exact: true }).waitFor();
+  await page.getByText('A sample row can be previewed', { exact: true }).waitFor();
+  await page.getByLabel('State for Plan the library import').selectOption('in_progress');
+  await page.getByRole('button', { name: 'Save state' }).click();
+  await page.getByText('Work item state updated.', { exact: true }).waitFor();
+
 
   await page.getByLabel('Role ID').fill('catalog-reviewer');
   await page.getByLabel('Role name').fill('Catalog Reviewer');
@@ -139,13 +153,14 @@ try {
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await page.getByLabel('Owner token').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, roles and employee records');
+  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, work items, roles and employee records');
 } finally {
   await browser?.close();
   await stop?.();
   await new Promise((done) => server.close(done));
   employees.close();
   roles.close();
+  items.close();
   projects.close();
   incidents.close();
   budget.close();
