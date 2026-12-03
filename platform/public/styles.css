@@ -87,3 +87,12 @@ button.task[aria-pressed="true"] { background: var(--selected); border-color: va
 @media (max-width: 680px) {
   .organization-columns { grid-template-columns: minmax(0, 1fr); }
 }
+
+#project-planning input[type="checkbox"] { min-width: 0; }
+.planning-columns { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
+.planning-column { min-width: 0; overflow-wrap: anywhere; }
+#chat-messages > li > p:first-of-type { white-space: pre-wrap; }
+#project-chat, #project-activity, #project-planning { margin-block-start: .8rem; }
+
+#skill-preview { white-space: pre-wrap; overflow-wrap: anywhere; }
+#skill-versions > li { margin-block: .8rem; }

@@ -123,3 +123,23 @@ The owner API accepts `POST /api/projects/:id/work-items/import-intake` with `{i
 Use a work item's **Prerequisites** controls to add or remove other items in the same project. Cycles and cross-project dependencies are rejected. Moving an item to **In progress** or **Done** requires completed prerequisites. These checks apply to manual project status changes.
 
 To replace the prerequisite list over the API, send `{revision, dependsOn}` to the work item's `PATCH` endpoint. Send an empty array to clear it.
+
+## Project planning, conversations, and activity
+
+Select a project in **Organization**. **Sprints and roadmap** supports dated sprints, sprint work membership, a board grouped by work-item state, and milestone progress. Creation, membership changes, and status changes are owner actions saved with revision checks. Work can carry over into more than one sprint.
+
+**Project conversations** stores owner messages. Convert a message into a work item by confirming its title and an eligible project member. The creation and source link commit together. Repeat conversion is refused. The conversation preserves the original assignee even after later reassignment. This local conversation flow provides owner-authored messages and task creation. Employee replies and external messaging remain separate work.
+
+**Project activity** shows revisioned work changes, assignment changes, and decision records. It excludes free-form content from the feed. Use **Older events** for additional pages.
+
+- `/api/projects/:id/sprints` and `/milestones` support list and create. Patch a specific record with its current revision.
+- `/api/projects/:id/chat/threads` and `/threads/:threadId/messages` support list and create. Post to `/threads/:threadId/messages/:messageId/work-item` to create and assign work.
+- `GET /api/projects/:id/activity` accepts bounded `limit` and project-scoped `cursor`.
+
+## Version Markdown skills
+
+Use **Skill drafts** to save a Markdown version, read its source preview, validate it, and publish it. Publication requires a passing static result for the exact draft. Restoring a prior published version creates a new history event. The Markdown and static validator do not grant tool permissions. The registry provides source storage and publication history for the local owner.
+
+- List with `GET /api/skills` and retrieve the exact source with `GET /api/skills/:id/versions/:version`.
+- Import Markdown with `POST /api/skills/:id/draft` using `{revision,content}`. New IDs start at revision 0.
+- Post `{revision,version}` to `/evaluate`, `/publish`, and `/rollback` for that skill. `GET /history` returns the recorded actions and validation outcomes.

@@ -8,7 +8,11 @@ import { LOCAL_TENANT, startIntakeWorker } from './intake.mjs';
 import { IncidentStore } from './incidents.mjs';
 import { EmployeeStore } from './employees.mjs';
 import { WorkItemRegistry } from './work-items.mjs';
+import { PlanningRegistry } from './planning.mjs';
+import { ProjectChat } from './project-chat.mjs';
+import { ProjectActivity } from './project-activity.mjs';
 import { ProjectRegistry } from './projects.mjs';
+import { SkillRegistry } from './skills-registry.mjs';
 import { RoleRegistry } from './roles.mjs';
 import { IntakeBudget } from './budget.mjs';
 import { CredentialVault, parseCredentialKey } from './credentials.mjs';
@@ -35,15 +39,23 @@ async function main() {
   let budget;
   let incidents;
   let projects;
+  let planning;
+  let chat;
+  let activity;
   let items;
   let roles;
+  let skills;
   let employees;
   try {
     budget = new IntakeBudget(databasePath);
     incidents = new IncidentStore(databasePath);
     projects = new ProjectRegistry(databasePath);
     items = new WorkItemRegistry(databasePath);
+    planning = new PlanningRegistry(databasePath);
+    chat = new ProjectChat(databasePath, { workItems: items });
+    activity = new ProjectActivity(databasePath);
     roles = new RoleRegistry(databasePath);
+    skills = new SkillRegistry(databasePath);
     employees = new EmployeeStore(databasePath, {
       validateRole: (tenant, id, version) => roles.isAssignable(tenant, id, version),
     });
@@ -51,7 +63,7 @@ async function main() {
     const perRequest = process.env.SDLC_INTAKE_REQUEST_MICROS;
     if (cap !== undefined || perRequest !== undefined) budget.configure(LOCAL_TENANT, cap, perRequest);
     server = createIntakeServer({
-      store, budget, incidents, projects, roles, employees, items, planningEnabled: Boolean(plan), ownerToken: process.env.SDLC_OWNER_TOKEN,
+      store, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, planningEnabled: Boolean(plan), ownerToken: process.env.SDLC_OWNER_TOKEN,
     });
     await new Promise((done, reject) => {
       server.once('error', reject);
@@ -59,7 +71,11 @@ async function main() {
     });
   } catch (error) {
     employees?.close();
+    skills?.close();
     roles?.close();
+    activity?.close();
+    chat?.close();
+    planning?.close();
     items?.close();
     projects?.close();
     incidents?.close();
@@ -80,7 +96,11 @@ async function main() {
     if (stopWorker) await stopWorker();
     await closed;
     employees?.close();
+    skills?.close();
     roles?.close();
+    activity?.close();
+    chat?.close();
+    planning?.close();
     items?.close();
     projects?.close();
     incidents?.close();

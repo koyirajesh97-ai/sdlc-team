@@ -1,3 +1,4 @@
+import { connectSkills, disconnectSkills } from './skill-studio.js';
 import { planProjectControl } from './plan-project.js';
 import { connectOrganization, disconnectOrganization } from './organization.js';
 import { attemptHistory, connectOperations, disconnectOperations, refreshOperations } from './operations.js';
@@ -199,6 +200,7 @@ function closeSession() {
   disconnectBacklog();
   disconnectOperations();
   disconnectOrganization();
+  disconnectSkills();
   session = undefined;
   clearTimeout(refreshTimer);
   selectedId = undefined;
@@ -267,6 +269,7 @@ accessForm.addEventListener('submit', async (event) => {
     connectBacklog(connection);
     connectOperations(connection);
     connectOrganization(connection);
+    connectSkills(connection);
     setPlanningState(data.planningEnabled !== false);
     feedback.textContent = '';
     delete feedback.dataset.offline;

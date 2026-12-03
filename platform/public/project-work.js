@@ -51,7 +51,10 @@ async function mutate(button, callback) {
     const message = await callback(session, projectId);
     if (connection === session && project === projectId) {
       await load();
-      if (connection === session && project === projectId) status.textContent = message;
+      if (connection === session && project === projectId) {
+        status.textContent = message;
+        document.dispatchEvent(new CustomEvent('sdlc-project-work-changed', { detail: { source: 'work-items' } }));
+      }
     }
   } catch (error) {
     if (connection === session && project === projectId) status.textContent = error.message;
@@ -194,7 +197,9 @@ function refresh() {
 }
 
 panel.addEventListener('toggle', refresh);
-document.addEventListener('sdlc-project-work-changed', refresh);
+document.addEventListener('sdlc-project-work-changed', (event) => {
+  if (event.detail?.source !== 'work-items') refresh();
+});
 form.elements.kind.addEventListener('change', renderParents);
 form.addEventListener('submit', (event) => {
   event.preventDefault();

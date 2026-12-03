@@ -117,6 +117,33 @@
               </form>
               <ul id="project-work-items"></ul>
             </details>
+            <details id="project-planning" hidden>
+              <summary>Sprints and roadmap</summary>
+            </details>
+            <details id="project-chat" hidden>
+              <summary>Project conversations</summary>
+              <p id="chat-status" role="status"></p>
+              <form id="chat-thread-form">
+                <label for="chat-title">Conversation title</label>
+                <input id="chat-title" name="title" maxlength="160" required>
+                <button type="submit">Start conversation</button>
+              </form>
+              <label for="chat-thread-picker">Conversation</label>
+              <select id="chat-thread-picker"></select>
+              <form id="chat-message-form" hidden>
+                <label for="chat-body">Owner message</label>
+                <textarea id="chat-body" name="body" maxlength="8000" rows="3" required></textarea>
+                <button type="submit">Post message</button>
+              </form>
+              <ul id="chat-messages"></ul>
+            </details>
+            <details id="project-activity" hidden>
+              <summary>Project activity</summary>
+              <p id="project-activity-status" role="status"></p>
+              <button id="project-activity-refresh" type="button" class="secondary">Refresh activity</button>
+              <ul id="project-activity-events"></ul>
+              <button id="project-activity-more" type="button" class="secondary" hidden>Older events</button>
+            </details>
           </section>
           <section aria-labelledby="roles-heading">
             <h3 id="roles-heading">Roles and hiring</h3>
@@ -144,6 +171,26 @@
             <ul id="employees"></ul>
           </section>
         </div>
+      </details>
+      <details id="skill-studio" class="backlog operations">
+        <summary>Skill drafts</summary>
+        <p id="skill-status" role="status"></p>
+        <form id="skill-form">
+          <label for="skill-id">Skill ID</label>
+          <input id="skill-id" maxlength="128" required>
+          <div class="columns organization-columns">
+            <div>
+              <label for="skill-content">Skill Markdown</label>
+              <textarea id="skill-content" rows="9" maxlength="65536" required></textarea>
+            </div>
+            <div>
+              <p>Source preview</p>
+              <pre id="skill-preview"></pre>
+            </div>
+          </div>
+          <button type="submit">Save skill draft</button>
+        </form>
+        <ul id="skill-versions"></ul>
       </details>
       <details id="implementation-backlog" class="backlog">
         <summary>Implementation backlog</summary>

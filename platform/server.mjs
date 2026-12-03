@@ -1,3 +1,7 @@
+import { routeSkills } from './skills-registry-api.mjs';
+import { routePlanning } from './planning-api.mjs';
+import { routeProjectChat } from './project-chat-api.mjs';
+import { routeProjectActivity } from './project-activity-api.mjs';
 import { readImplementationBacklog } from './backlog.mjs';
 import { routeWorkItems } from './work-item-api.mjs';
 import { routeProjects } from './project-api.mjs';
@@ -11,6 +15,10 @@ import { TaskConflictError } from './store.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/skill-studio.js', ['skill-studio.js', 'text/javascript; charset=utf-8']],
+  ['/project-planning.js', ['project-planning.js', 'text/javascript; charset=utf-8']],
+  ['/project-chat.js', ['project-chat.js', 'text/javascript; charset=utf-8']],
+  ['/project-events.js', ['project-events.js', 'text/javascript; charset=utf-8']],
   ['/plan-project.js', ['plan-project.js', 'text/javascript; charset=utf-8']],
   ['/project-work.js', ['project-work.js', 'text/javascript; charset=utf-8']],
   ['/organization.js', ['organization.js', 'text/javascript; charset=utf-8']],
@@ -37,7 +45,7 @@ class RequestFailure extends Error {
   }
 }
 
-async function readJson(request) {
+async function readJson(request, maxBytes = MAX_REQUEST_BYTES) {
   if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw new RequestFailure(415, 'Submit the request as application/json.');
   }
@@ -45,7 +53,7 @@ async function readJson(request) {
   let length = 0;
   for await (const buffer of request.iterator({ destroyOnReturn: false })) {
     length += buffer.length;
-    if (length > MAX_REQUEST_BYTES) throw new RequestFailure(413, 'Request is too large.');
+    if (length > maxBytes) throw new RequestFailure(413, 'Request is too large.');
     chunks.push(buffer);
   }
 
@@ -78,7 +86,7 @@ function publicTask(task) {
   return { id, kind, status, input, output, error, createdAt, updatedAt, attempt, maxAttempts, dependsOn };
 }
 
-export function createIntakeServer({ store, ownerToken, budget, incidents, projects, roles, employees, items, planningEnabled = true }) {
+export function createIntakeServer({ store, ownerToken, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, planningEnabled = true }) {
   if (typeof ownerToken !== 'string' || !/^[A-Za-z0-9._~-]{32,256}$/.test(ownerToken)) {
     throw new Error('Set SDLC_OWNER_TOKEN to a random URL-safe token of at least 32 characters.');
   }
@@ -110,7 +118,8 @@ export function createIntakeServer({ store, ownerToken, budget, incidents, proje
         throw new RequestFailure(401, 'Enter the local owner token to access product intake.');
       }
       const route = { tenant: LOCAL_TENANT, pathname, method: request.method, readJson: async () => {
-        const body = await readJson(request);
+        const skillDraft = /^\/api\/skills\/[^/]+\/draft$/.test(pathname);
+        const body = await readJson(request, skillDraft ? 400_000 : MAX_REQUEST_BYTES);
         if (!body || typeof body !== 'object' || Array.isArray(body)) {
           throw new RequestFailure(400, 'Submit a JSON object.');
         }
@@ -119,6 +128,10 @@ export function createIntakeServer({ store, ownerToken, budget, incidents, proje
       const searchParams = new URLSearchParams(separator < 0 ? '' : request.url.slice(separator + 1));
       const workspaceResponse = await routeProjects({ ...route, projects, searchParams })
         ?? await routeWorkItems({ ...route, items, employees, searchParams })
+        ?? await routePlanning({ ...route, planning })
+        ?? await routeProjectChat({ ...route, chat, searchParams })
+        ?? await routeProjectActivity({ ...route, activity, searchParams })
+        ?? await routeSkills({ ...route, skills })
         ?? await routeOrganization({ ...route, roles, employees, projects });
       if (workspaceResponse) return json(response, workspaceResponse.status, workspaceResponse.data);
       if (pathname === '/api/implementation-backlog' && request.method === 'GET') {

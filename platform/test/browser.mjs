@@ -8,6 +8,10 @@ import { IntakeBudget } from '../budget.mjs';
 import { IncidentStore } from '../incidents.mjs';
 import { EmployeeStore } from '../employees.mjs';
 import { WorkItemRegistry } from '../work-items.mjs';
+import { ProjectChat } from '../project-chat.mjs';
+import { ProjectActivity } from '../project-activity.mjs';
+import { PlanningRegistry } from '../planning.mjs';
+import { SkillRegistry } from '../skills-registry.mjs';
 import { ProjectRegistry } from '../projects.mjs';
 import { RoleRegistry } from '../roles.mjs';
 import { readImplementationBacklog } from '../backlog.mjs';
@@ -28,9 +32,13 @@ budget.configure(LOCAL_TENANT, 1000, 1000);
 const incidents = new IncidentStore(database);
 const projects = new ProjectRegistry(database);
 const items = new WorkItemRegistry(database);
+const planning = new PlanningRegistry(database);
+const chat = new ProjectChat(database, { workItems: items });
+const activity = new ProjectActivity(database);
+const skills = new SkillRegistry(database);
 const roles = new RoleRegistry(database);
 const employees = new EmployeeStore(database, { validateRole: roles.isAssignable.bind(roles) });
-const server = createIntakeServer({ store, budget, incidents, projects, roles, employees, items, ownerToken: token });
+const server = createIntakeServer({ store, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, ownerToken: token });
 const plan = {
   vision: 'Improve library search',
   requirements: ['Search books by title'],
@@ -149,6 +157,27 @@ try {
   await item.getByText(/normal priority · in progress/).waitFor();
 
 
+  const planningPanel = page.locator('#project-planning');
+  await planningPanel.locator(':scope > summary').click();
+  await planningPanel.getByLabel('Sprint name').fill('Search sprint');
+  await planningPanel.getByLabel('Start date').fill('2026-12-03');
+  await planningPanel.getByLabel('End date').fill('2026-12-17');
+  await planningPanel.getByRole('button', { name: 'Create sprint' }).click();
+  await planningPanel.getByText('Edit sprint work', { exact: true }).click();
+  await planningPanel.getByRole('checkbox', { name: 'Plan the library import' }).check();
+  await planningPanel.getByRole('button', { name: 'Save sprint work' }).click();
+  await planningPanel.getByText('Sprint work updated.', { exact: true }).waitFor();
+  await planningPanel.getByLabel('Status for Search sprint').selectOption('active');
+  await planningPanel.getByRole('button', { name: 'Save status', exact: true }).click();
+  await planningPanel.getByText('Active · 2026-12-03 to 2026-12-17 · 1 work item', { exact: true }).waitFor();
+  await planningPanel.getByLabel('Milestone title').fill('Search release');
+  await planningPanel.getByLabel('Target date').fill('2026-12-20');
+  await planningPanel.getByRole('button', { name: 'Create milestone' }).click();
+  const milestoneStatus = planningPanel.getByLabel('Status for Search release');
+  await milestoneStatus.selectOption('reached');
+  await milestoneStatus.locator('../..').getByRole('button', { name: 'Save status', exact: true }).click();
+  await planningPanel.getByText('Reached · 2026-12-20', { exact: true }).waitFor();
+
   await page.getByLabel('Role ID').fill('catalog-reviewer');
   await page.getByLabel('Role name').fill('Catalog Reviewer');
   await page.getByLabel('Department').fill('Library');
@@ -163,6 +192,20 @@ try {
   await page.getByRole('button', { name: 'Hire employee' }).click();
   await page.getByText('Employee hired.', { exact: true }).waitFor();
   await page.locator('#employees').getByText('Morgan Ellis', { exact: true }).waitFor();
+  const conversations = page.locator('#project-chat');
+  await conversations.locator(':scope > summary').click();
+  await conversations.getByLabel('Conversation title').fill('Catalog follow-ups');
+  await conversations.getByRole('button', { name: 'Start conversation' }).click();
+  await conversations.getByLabel('Owner message').fill('Review duplicate catalog entries');
+  await conversations.getByRole('button', { name: 'Post message' }).click();
+  await conversations.getByLabel('Assignee for message 1').selectOption({ label: 'Morgan Ellis' });
+  await conversations.getByRole('button', { name: 'Create and assign task' }).click();
+  await conversations.getByText(/Assigned to Morgan Ellis · Work item/).waitFor();
+  const activityPanel = page.locator('#project-activity');
+  await activityPanel.locator(':scope > summary').click();
+  await activityPanel.getByText(/^decision recorded · Revision/).waitFor();
+  assert.equal(await activityPanel.getByText(/Review duplicate catalog entries/).count(), 0);
+
   const assignee = page.getByRole('combobox', { name: 'Assignee for Plan the library import' });
   await assignee.selectOption({ label: 'Morgan Ellis' });
   await item.getByRole('button', { name: 'Save assignee' }).click();
@@ -192,16 +235,40 @@ try {
   await page.getByRole('button', { name: 'Restore version 1' }).click();
   await page.getByText('Restored role version 1.', { exact: true }).waitFor();
 
+  await page.getByText('Skill drafts', { exact: true }).click();
+  await page.getByLabel('Skill ID').fill('catalog-check');
+  await page.getByLabel('Skill Markdown').fill('# Catalog check\n\nCheck for duplicate titles.');
+  await page.getByRole('button', { name: 'Save skill draft' }).click();
+  await page.getByText('Skill draft saved.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Validate skill draft' }).click();
+  await page.getByText('Skill draft passed static validation.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Publish skill draft' }).click();
+  await page.getByText('Skill version published.', { exact: true }).waitFor();
+  await page.getByLabel('Skill Markdown').fill('# Catalog check v2\n\nCheck titles and dates.');
+  await page.getByRole('button', { name: 'Save skill draft' }).click();
+  await page.getByText('Skill draft saved.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Validate skill draft' }).click();
+  await page.getByText('Skill draft passed static validation.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Publish skill draft' }).click();
+  await page.getByText('Skill version published.', { exact: true }).waitFor();
+  await page.getByText('Skill publication history', { exact: true }).click();
+  await page.getByRole('button', { name: 'Restore skill version 1', exact: true }).click();
+  await page.getByText('Restored skill version 1.', { exact: true }).waitFor();
+
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await page.getByLabel('Owner token').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, prerequisites, assignment, roles and employee records');
+  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, prerequisites, assignment, roles, employees, sprints, roadmap, conversations, activity, and skill versions');
 } finally {
   await browser?.close();
   await stop?.();
   await new Promise((done) => server.close(done));
   employees.close();
   roles.close();
+  skills.close();
+  activity.close();
+  chat.close();
+  planning.close();
   items.close();
   projects.close();
   incidents.close();

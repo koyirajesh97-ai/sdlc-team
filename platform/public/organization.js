@@ -1,3 +1,6 @@
+import { setPlanningProject } from './project-planning.js';
+import { setChatProject } from './project-chat.js';
+import { setActivityProject } from './project-events.js';
 import { setWorkProject } from './project-work.js';
 const panel = document.querySelector('#organization');
 const status = document.querySelector('#organization-status');
@@ -72,6 +75,9 @@ function membershipControls(employee) {
 async function renderDecisions(current) {
   const id = projectSelect.value;
   setWorkProject(current, id);
+  setPlanningProject(current, id);
+  setChatProject(current, id);
+  setActivityProject(current, id);
   decisionList.replaceChildren();
   if (!id) return;
   const { decisions } = await request(current, `projects/${id}/decisions`);
@@ -276,6 +282,9 @@ export function connectOrganization(current) {
 export function disconnectOrganization() {
   connection = undefined;
   setWorkProject(undefined, '');
+  setPlanningProject(undefined, '');
+  setChatProject(undefined, '');
+  setActivityProject(undefined, '');
   loading = false;
   projects = [];
   roles = [];

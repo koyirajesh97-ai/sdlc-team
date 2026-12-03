@@ -220,7 +220,8 @@ export class WorkItemRegistry {
 
   create(tenant, projectId, {
     kind, title, description = '', parentId = null, priority = 'normal', acceptanceCriteria = [], dependsOn = [],
-  }) {
+    assignedEmployeeId = null,
+  }, { onCreate } = {}) {
     const itemKind = kindOf(kind);
     const itemTitle = text(title, 'work item title', 160);
     const itemDescription = text(description, 'work item description', 8000, true);
@@ -237,21 +238,25 @@ export class WorkItemRegistry {
           throw new WorkItemConflictError('The parent is unavailable or incompatible.');
         }
       }
-      return this.#insert(tenant, projectId, {
+      const assignee = this.#assignee(tenant, projectId, assignedEmployeeId);
+      const item = this.#insert(tenant, projectId, {
         kind: itemKind, title: itemTitle, description: itemDescription,
-        priority: itemPriority, criteria: itemCriteria, parentId, dependencies,
+        priority: itemPriority, criteria: itemCriteria, parentId, dependencies, assignee,
       }, this.#clock());
+      onCreate?.(this.#db, item);
+      return item;
     });
   }
 
-  #insert(tenant, projectId, { kind, title, description, priority, criteria, parentId, dependencies = [] }, now) {
+  #insert(tenant, projectId, { kind, title, description, priority, criteria, parentId, dependencies = [], assignee = null }, now) {
     const row = this.#db.prepare(`
       INSERT INTO project_work_items (
         tenant, project_id, id, parent_id, kind, title, description,
-        acceptance_criteria, priority, state, revision, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'todo', 1, ?, ?)
+        acceptance_criteria, priority, state, revision, created_at, updated_at, assigned_employee_id, assigned_employee_name
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'todo', 1, ?, ?, ?, ?)
       RETURNING ${columns}
-    `).get(tenant, projectId, randomUUID(), parentId, kind, title, description, criteria, priority, now, now);
+    `).get(tenant, projectId, randomUUID(), parentId, kind, title, description, criteria, priority, now, now,
+      assignee?.id ?? null, assignee?.name ?? null);
     if (dependencies.length) this.#replaceDependencies(tenant, projectId, row.id, dependencies, row.state);
     return this.#record(tenant, itemRow(row, dependencies), 'created');
   }
@@ -363,6 +368,14 @@ export class WorkItemRegistry {
     });
   }
 
+  #assignee(tenant, projectId, id) {
+    if (id === null) return null;
+    identifier(id, 'employee ID');
+    const [employee] = eligibleEmployees(this.#db, tenant, projectId, id);
+    if (!employee) throw new WorkItemConflictError('Choose an available employee in this project.');
+    return employee;
+  }
+
   update(tenant, projectId, id, expectedRevision, {
     title, description, priority, acceptanceCriteria, assignedEmployeeId, dependsOn,
   }) {
@@ -375,18 +388,9 @@ export class WorkItemRegistry {
     const newCriteria = acceptanceCriteria === undefined ? null : criteriaOf(acceptanceCriteria);
     const dependencies = dependsOn === undefined ? null : dependenciesOf(dependsOn);
     return this.#mutate(tenant, projectId, id, expectedRevision, (item, now) => {
-      let assignee = item.assignedEmployeeId;
-      let assigneeName = item.assignedEmployeeName;
-      if (assignedEmployeeId !== undefined) {
-        assignee = assignedEmployeeId;
-        assigneeName = null;
-        if (assignee !== null) {
-          identifier(assignee, 'employee ID');
-          const [employee] = eligibleEmployees(this.#db, tenant, projectId, assignee);
-          if (!employee) throw new WorkItemConflictError('Choose an available employee in this project.');
-          assigneeName = employee.name;
-        }
-      }
+      const assignee = assignedEmployeeId === undefined
+        ? { id: item.assignedEmployeeId, name: item.assignedEmployeeName }
+        : this.#assignee(tenant, projectId, assignedEmployeeId);
       if (dependencies) this.#replaceDependencies(tenant, projectId, id, dependencies, item.state);
       const row = this.#db.prepare(`
         UPDATE project_work_items
@@ -395,7 +399,7 @@ export class WorkItemRegistry {
           assigned_employee_id = ?, assigned_employee_name = ?, revision = revision + 1, updated_at = ?
         WHERE tenant = ? AND project_id = ? AND id = ?
         RETURNING ${columns}
-      `).get(newTitle, newDescription, newPriority, newCriteria, assignee, assigneeName, now, tenant, projectId, id);
+      `).get(newTitle, newDescription, newPriority, newCriteria, assignee?.id ?? null, assignee?.name ?? null, now, tenant, projectId, id);
       return this.#record(tenant, itemRow(row, dependencies ?? item.dependsOn), 'updated');
     });
   }
