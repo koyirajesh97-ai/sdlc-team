@@ -8,4 +8,11 @@
 - Hardened legacy office file handling, event polling and telemetry. Rebuilt the office Markdown renderer.
 - Established GitHub verification and canonical tracking for the 32 epics and 160 baseline tasks.
 
+### Operations and organization increment
+
+- Added fenced attempt history, product-plan checkpoints, and owner-visible intake incidents with acknowledgement and resolution.
+- Added encrypted local OpenAI storage, a persistent estimated allowance with atomic reservations, provider-reported tokens, and console access while planning is paused.
+- Added local projects, append-only decision records, typed project work items, role publication and rollback, and versioned employee records.
+- Added task-specific Git worktree commands, exact-revision CI verification, and verified SQLite snapshots.
+
 Release acceptance remains open. See the [test report](TEST_REPORT.md) and [remaining work](BLOCKERS.md).

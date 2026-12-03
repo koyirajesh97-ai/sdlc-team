@@ -42,28 +42,28 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-016 | Implement durable workflow engine | IN_PROGRESS | P1 | Platform Engineer | SDLC-008, SDLC-081 |
 | SDLC-017 | Implement queues, leases and idempotency | DONE | P1 | Platform Engineer | SDLC-016 |
 | SDLC-018 | Implement automatic task dependencies and handoffs | IN_PROGRESS | P1 | Platform Engineer | SDLC-017, SDLC-029 |
-| SDLC-019 | Implement recovery, retries and checkpoints | IN_PROGRESS | P1 | Platform Engineer | SDLC-017 |
+| SDLC-019 | Implement recovery, retries and checkpoints | DONE | P1 | Platform Engineer | SDLC-017 |
 | SDLC-020 | Implement pause, resume, cancel and scheduling | IN_PROGRESS | P1 | Platform Engineer | SDLC-017, SDLC-019 |
 
 ## E05 — Organization and employees
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-021 | Implement persistent employee profiles | TODO | P2 | HR Manager | SDLC-081 |
-| SDLC-022 | Implement hiring and staffing workflows | TODO | P2 | HR Manager | SDLC-021, SDLC-121 |
+| SDLC-021 | Implement persistent employee profiles | IN_PROGRESS | P2 | HR Manager | SDLC-081 |
+| SDLC-022 | Implement hiring and staffing workflows | IN_PROGRESS | P2 | HR Manager | SDLC-021, SDLC-121 |
 | SDLC-023 | Implement skills and permission management | TODO | P2 | HR Manager | SDLC-021, SDLC-082 |
 | SDLC-024 | Implement availability and workload balancing | TODO | P2 | HR Manager | SDLC-021, SDLC-136 |
-| SDLC-025 | Implement employee history and performance records | TODO | P2 | HR Manager | SDLC-021, SDLC-106 |
+| SDLC-025 | Implement employee history and performance records | IN_PROGRESS | P2 | HR Manager | SDLC-021, SDLC-106 |
 
 ## E06 — Project management
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-026 | Implement multi-project workspaces | TODO | P2 | Delivery Manager | SDLC-081 |
-| SDLC-027 | Implement epics, stories, tasks and defects | TODO | P2 | Delivery Manager | SDLC-026 |
+| SDLC-026 | Implement multi-project workspaces | IN_PROGRESS | P2 | Delivery Manager | SDLC-081 |
+| SDLC-027 | Implement epics, stories, tasks and defects | DONE | P2 | Delivery Manager | SDLC-026 |
 | SDLC-028 | Implement Kanban boards, sprints and roadmaps | TODO | P2 | Delivery Manager | SDLC-027 |
-| SDLC-029 | Implement dependencies and priorities | TODO | P2 | Delivery Manager | SDLC-027 |
-| SDLC-030 | Implement project memory and decisions | TODO | P2 | Delivery Manager | SDLC-026 |
+| SDLC-029 | Implement dependencies and priorities | IN_PROGRESS | P2 | Delivery Manager | SDLC-027 |
+| SDLC-030 | Implement project memory and decisions | VERIFIED | P2 | Delivery Manager | SDLC-026 |
 
 ## E07 — Product discovery
 
@@ -89,7 +89,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-041 | Implement isolated Git worktrees | TODO | P2 | DevOps Engineer | SDLC-026, SDLC-077 |
+| SDLC-041 | Implement isolated Git worktrees | DONE | P2 | DevOps Engineer | SDLC-026, SDLC-077 |
 | SDLC-042 | Implement sandbox lifecycle management | TODO | P2 | DevOps Engineer | SDLC-041, SDLC-082 |
 | SDLC-043 | Implement branch-specific previews | TODO | P2 | DevOps Engineer | SDLC-042 |
 | SDLC-044 | Implement restricted code and terminal access | TODO | P2 | DevOps Engineer | SDLC-042, SDLC-082 |
@@ -102,7 +102,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-046 | Implement build, lint and static checks | TODO | P1 | Developer | SDLC-042 |
 | SDLC-047 | Implement unit and component tests | TODO | P1 | Developer | SDLC-046 |
 | SDLC-048 | Implement integration and API tests | TODO | P1 | Developer | SDLC-046 |
-| SDLC-049 | Require trusted exact-commit evidence | TODO | P1 | Developer | SDLC-046, SDLC-047, SDLC-048 |
+| SDLC-049 | Require trusted exact-commit evidence | IN_PROGRESS | P1 | Developer | SDLC-046, SDLC-047, SDLC-048 |
 | SDLC-050 | Enforce developer self-test gates | TODO | P1 | Developer | SDLC-049 |
 
 ## E11 — Independent QA and UAT
@@ -179,11 +179,11 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-086 | Implement atomic budget reservations | TODO | P1 | Platform Engineer | SDLC-011, SDLC-017 |
-| SDLC-087 | Implement usage analytics | TODO | P1 | Platform Engineer | SDLC-015, SDLC-086 |
+| SDLC-086 | Implement atomic budget reservations | DONE | P1 | Platform Engineer | SDLC-011, SDLC-017 |
+| SDLC-087 | Implement usage analytics | IN_PROGRESS | P1 | Platform Engineer | SDLC-015, SDLC-086 |
 | SDLC-088 | Implement structured events and OpenTelemetry | TODO | P1 | Platform Engineer | SDLC-082, SDLC-083 |
 | SDLC-089 | Implement provider and resource limits | TODO | P1 | Platform Engineer | SDLC-042, SDLC-087 |
-| SDLC-090 | Implement health dashboards and alerts | TODO | P1 | Platform Engineer | SDLC-088, SDLC-089 |
+| SDLC-090 | Implement health dashboards and alerts | IN_PROGRESS | P1 | Platform Engineer | SDLC-088, SDLC-089 |
 
 ## E19 — Infrastructure
 
@@ -191,7 +191,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | --- | --- | --- | --- | --- | --- |
 | SDLC-091 | Implement local Docker Compose | TODO | P2 | DevOps Engineer | SDLC-004, SDLC-092 |
 | SDLC-092 | Implement migrations and artifact storage | TODO | P2 | DevOps Engineer | SDLC-004, SDLC-081 |
-| SDLC-093 | Implement backup and recovery | TODO | P2 | DevOps Engineer | SDLC-092 |
+| SDLC-093 | Implement backup and recovery | DONE | P2 | DevOps Engineer | SDLC-092 |
 | SDLC-094 | Implement secure self-hosted deployment | TODO | P2 | DevOps Engineer | SDLC-091, SDLC-093 |
 | SDLC-095 | Implement optional hosted architecture | TODO | P2 | DevOps Engineer | SDLC-094 |
 
@@ -209,11 +209,11 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-101 | Implement incident detection | TODO | P1 | Operations Engineer | SDLC-019, SDLC-088 |
+| SDLC-101 | Implement incident detection | IN_PROGRESS | P1 | Operations Engineer | SDLC-019, SDLC-088 |
 | SDLC-102 | Implement timeout and crash recovery | TODO | P1 | Operations Engineer | SDLC-019, SDLC-101 |
-| SDLC-103 | Implement owner alerts and escalation | TODO | P1 | Operations Engineer | SDLC-101 |
+| SDLC-103 | Implement owner alerts and escalation | IN_PROGRESS | P1 | Operations Engineer | SDLC-101 |
 | SDLC-104 | Implement incident timelines and root-cause reports | TODO | P1 | Operations Engineer | SDLC-101, SDLC-106 |
-| SDLC-105 | Implement acknowledgement and resolution | TODO | P1 | Operations Engineer | SDLC-103, SDLC-104 |
+| SDLC-105 | Implement acknowledgement and resolution | DONE | P1 | Operations Engineer | SDLC-103, SDLC-104 |
 
 ## E22 — Live observability
 
@@ -229,11 +229,11 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-111 | Build administration workspace | TODO | P2 | Administrator | SDLC-071, SDLC-112 |
+| SDLC-111 | Build administration workspace | IN_PROGRESS | P2 | Administrator | SDLC-071, SDLC-112 |
 | SDLC-112 | Implement administrative RBAC | TODO | P2 | Administrator | SDLC-081, SDLC-082 |
 | SDLC-113 | Implement organization configuration registry | TODO | P2 | Administrator | SDLC-112 |
 | SDLC-114 | Implement configuration validation and audits | TODO | P2 | Administrator | SDLC-112 |
-| SDLC-115 | Implement configuration rollback | TODO | P2 | Administrator | SDLC-114, SDLC-117 |
+| SDLC-115 | Implement configuration rollback | IN_PROGRESS | P2 | Administrator | SDLC-114, SDLC-117 |
 
 ## E24 — Skills and prompt studio
 
@@ -249,11 +249,11 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-121 | Implement dynamic role registry | TODO | P2 | HR Manager | SDLC-023, SDLC-113 |
-| SDLC-122 | Implement custom role creation and editing | TODO | P2 | HR Manager | SDLC-121 |
+| SDLC-121 | Implement dynamic role registry | DONE | P2 | HR Manager | SDLC-023, SDLC-113 |
+| SDLC-122 | Implement custom role creation and editing | DONE | P2 | HR Manager | SDLC-121 |
 | SDLC-123 | Implement HR skill-gap analysis | TODO | P2 | HR Manager | SDLC-032, SDLC-121, SDLC-137, SDLC-086 |
-| SDLC-124 | Implement hiring and onboarding | TODO | P2 | HR Manager | SDLC-122, SDLC-123 |
-| SDLC-125 | Implement probation, replacement and offboarding | TODO | P2 | HR Manager | SDLC-124 |
+| SDLC-124 | Implement hiring and onboarding | IN_PROGRESS | P2 | HR Manager | SDLC-122, SDLC-123 |
+| SDLC-125 | Implement probation, replacement and offboarding | IN_PROGRESS | P2 | HR Manager | SDLC-124 |
 
 ## E26 — Continuous learning
 

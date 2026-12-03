@@ -503,7 +503,7 @@
         "SDLC-082"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": "web",
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement secure credential management.",
         "Exercise provider success and failure, and verify that credentials are absent from client and log output."
@@ -511,21 +511,21 @@
       "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
       "changedFiles": [
-        "platform/main.mjs",
-        "platform/provider.mjs"
+        "platform/credentials.mjs",
+        "platform/configure-provider.mjs"
       ],
       "testRequirements": [
         "Exercise provider success and failure, and verify that credentials are absent from client and log output."
       ],
       "actualTestResults": [
-        "PASS: Local server-only key transport, rejected owner access, and sanitized provider errors tested with synthetic keys."
+        "PASS: AES-GCM persistence, tamper rejection, tenant binding and no credential output. CLI set and delete passed."
       ],
       "evidenceReferences": [
-        "TEST_REPORT.md#local-intake-milestone"
+        "TEST_REPORT.md#operations-and-organization-milestone"
       ],
-      "commitSha": "f2a5fd22cf31b3e091b16b3621fd00a333b54796",
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
       "blockers": [
-        "Multi-provider encrypted storage and live credential verification remain open."
+        "Live credential validation and multi-provider policies still need approved credentials and adapters."
       ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -682,14 +682,14 @@
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
       "actualTestResults": [
-        "PASS: SQL-backed intake transitions, fenced claims and restart tests."
+        "PASS: Fenced durable attempts and a persisted product plan checkpoint recover intake after worker loss."
       ],
       "evidenceReferences": [
-        "TEST_REPORT.md#local-intake-milestone"
+        "TEST_REPORT.md#operations-and-organization-milestone"
       ],
-      "commitSha": "04c4b3a04198617fbc5a854b9bc7624bd9c5b6b5",
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
       "blockers": [
-        "Multi-step checkpoints and durable attempt history remain open."
+        "General multi-step workflows, deadlines and handoffs remain open."
       ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -781,25 +781,23 @@
         "Demonstrate the requested outcome: Implement recovery, retries and checkpoints.",
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "branch": "sdlc-codex",
       "changedFiles": [
         "platform/store.mjs",
-        "platform/store.test.mjs"
+        "platform/runtime.test.mjs"
       ],
       "testRequirements": [
         "Exercise the transition from persistent inputs and verify behavior after restart."
       ],
       "actualTestResults": [
-        "PASS: Abandoned tasks recover, stale lease tokens cannot commit and retry bounds hold."
+        "PASS: An abandoned claim recovered and completed from a persisted plan without another provider call. Migration and bounded retry tests passed."
       ],
       "evidenceReferences": [
-        "TEST_REPORT.md#local-intake-milestone"
+        "TEST_REPORT.md#operations-and-organization-milestone"
       ],
-      "commitSha": "0c09a8582f55467079fce26c6435675c7f483a31",
-      "blockers": [
-        "Checkpoint persistence and side-effect reconciliation remain open."
-      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -852,21 +850,30 @@
         "SDLC-081"
       ],
       "assignedRole": "HR Manager",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement persistent employee profiles.",
         "Verify persisted organization state and access for authorized and unauthorized actors."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/employees.mjs",
+        "platform/organization-api.mjs"
+      ],
       "testRequirements": [
         "Verify persisted organization state and access for authorized and unauthorized actors."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Profiles, assigned role versions, manager validation, tenant scoping and employment history. Owner browser confirms persisted records."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Worker-linked task, learning and cost records remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -881,21 +888,30 @@
         "SDLC-121"
       ],
       "assignedRole": "HR Manager",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement hiring and staffing workflows.",
         "Verify persisted organization state and access for authorized and unauthorized actors."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/employees.mjs",
+        "platform/public/organization.js"
+      ],
       "testRequirements": [
         "Verify persisted organization state and access for authorized and unauthorized actors."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Owner hires from an active published role and cannot reassign to an unpublished version."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Budgeted HR proposals, gap analysis and onboarding workflows remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -968,21 +984,29 @@
         "SDLC-106"
       ],
       "assignedRole": "HR Manager",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement employee history and performance records.",
         "Verify persisted organization state and access for authorized and unauthorized actors."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/employees.mjs"
+      ],
       "testRequirements": [
         "Verify persisted organization state and access for authorized and unauthorized actors."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Employee history stores versioned hire, profile and offboarding snapshots."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Performance evidence needs verified worker outcomes and usage."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -996,21 +1020,30 @@
         "SDLC-081"
       ],
       "assignedRole": "Delivery Manager",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement multi-project workspaces.",
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/projects.mjs",
+        "platform/project-api.mjs"
+      ],
       "testRequirements": [
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Persistent projects require tenant-scoped lookup and revision-checked changes. HTTP tests verify archives and isolation."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Project-specific execution workspaces and hosted memberships remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -1024,20 +1057,28 @@
         "SDLC-026"
       ],
       "assignedRole": "Delivery Manager",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement epics, stories, tasks and defects.",
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/work-items.mjs",
+        "platform/work-item-api.mjs",
+        "platform/public/project-work.js"
+      ],
       "testRequirements": [
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Project-scoped epics, stories, tasks and bugs with parents, priorities, acceptance criteria and state history. Browser creates and transitions a story."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "b793ed10cdb0042aabf4b5f679e896175e46586a",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -1080,21 +1121,29 @@
         "SDLC-027"
       ],
       "assignedRole": "Delivery Manager",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement dependencies and priorities.",
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/work-items.mjs"
+      ],
       "testRequirements": [
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Work items validate priority, parent kind and scope."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "b793ed10cdb0042aabf4b5f679e896175e46586a",
+      "blockers": [
+        "Arbitrary inter-item dependency scheduling and automatic handoffs remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -1108,20 +1157,27 @@
         "SDLC-026"
       ],
       "assignedRole": "Delivery Manager",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement project memory and decisions.",
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "status": "TODO",
+      "status": "VERIFIED",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/projects.mjs",
+        "platform/project-api.mjs"
+      ],
       "testRequirements": [
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Append-only project decisions and revision history persist across reopen. Browser records and displays a decision."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -1137,7 +1193,7 @@
         "SDLC-027"
       ],
       "assignedRole": "Product Owner",
-      "assignedAgent": "web",
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement plain-English idea intake.",
         "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
@@ -1145,7 +1201,7 @@
       "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
       "changedFiles": [
-        "platform/intake.mjs",
+        "platform/discovery-sources.mjs",
         "platform/provider.mjs",
         "platform/public/app.js"
       ],
@@ -1153,14 +1209,14 @@
         "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
       ],
       "actualTestResults": [
-        "PASS: Plain-English idea persisted and resulting structured plan rendered in Chromium using deterministic provider response."
+        "PASS: Browser submits an idea with an owner reference, shows the draft plan and retains reference provenance."
       ],
       "evidenceReferences": [
-        "TEST_REPORT.md#local-intake-milestone"
+        "TEST_REPORT.md#operations-and-organization-milestone"
       ],
-      "commitSha": "04c4b3a04198617fbc5a854b9bc7624bd9c5b6b5",
+      "commitSha": "b793ed10cdb0042aabf4b5f679e896175e46586a",
       "blockers": [
-        "Live OpenAI and sourced research remain open."
+        "Provider output was synthetic and external reference contents were unverified."
       ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -1436,20 +1492,28 @@
         "SDLC-077"
       ],
       "assignedRole": "DevOps Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "engine",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement isolated Git worktrees.",
         "Run a task against a local repository and verify workspace isolation and resource cleanup."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/worktree.mjs",
+        "platform/task-worktree.mjs",
+        "platform/worktree.test.mjs"
+      ],
       "testRequirements": [
         "Run a task against a local repository and verify workspace isolation and resource cleanup."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Synthetic repo tests verify parallel task branches, exact base revisions and clean-only removal."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "b793ed10cdb0042aabf4b5f679e896175e46586a",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -1664,21 +1728,30 @@
         "SDLC-048"
       ],
       "assignedRole": "Developer",
-      "assignedAgent": null,
+      "assignedAgent": "audit",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Require trusted exact-commit evidence.",
         "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/quality.mjs",
+        "platform/verify-revision.mjs"
+      ],
       "testRequirements": [
         "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Live GitHub verification accepted only the exact revision and pinned workflow and job evidence. Unit checks fail closed on inconsistent runs."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "178a548e86e6da9bd002b89ab5a949b5c6788124",
+      "blockers": [
+        "Store this evidence on task handoff and enforce independent progression gates."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -2754,20 +2827,28 @@
         "SDLC-017"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement atomic budget reservations.",
         "Verify the recorded event or usage data against actual execution and enforcement."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/budget.mjs",
+        "platform/budget.test.mjs",
+        "platform/runtime.test.mjs"
+      ],
       "testRequirements": [
         "Verify the recorded event or usage data against actual execution and enforcement."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Two processes contested a persistent estimated allowance and only one reserved. Exhaustion suspended intake before another provider call."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -2783,21 +2864,31 @@
         "SDLC-086"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement usage analytics.",
         "Verify the recorded event or usage data against actual execution and enforcement."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/budget.mjs",
+        "platform/provider.mjs",
+        "platform/public/operations.js"
+      ],
       "testRequirements": [
         "Verify the recorded event or usage data against actual execution and enforcement."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Provider-reported token receipts are idempotently recorded and shown in Chromium."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Live provider usage reconciliation and cross-provider cost analytics remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -2870,21 +2961,30 @@
         "SDLC-089"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement health dashboards and alerts.",
         "Verify the recorded event or usage data against actual execution and enforcement."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/incidents.mjs",
+        "platform/public/operations.js"
+      ],
       "testRequirements": [
         "Verify the recorded event or usage data against actual execution and enforcement."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: The operations view reports actual retained intake incidents and a provider-paused state."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Infrastructure monitoring and external notification channels remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -2956,20 +3056,28 @@
         "SDLC-092"
       ],
       "assignedRole": "DevOps Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement backup and recovery.",
         "Run the documented procedures from a clean local environment and record resulting state."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/backup.mjs",
+        "platform/backup-platform.mjs",
+        "platform/backup.test.mjs"
+      ],
       "testRequirements": [
         "Run the documented procedures from a clean local environment and record resulting state."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Created an integrity-checked snapshot while WAL writes were active and reopened it to recover data. Existing backup remained intact."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "b793ed10cdb0042aabf4b5f679e896175e46586a",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -3210,21 +3318,30 @@
         "SDLC-088"
       ],
       "assignedRole": "Operations Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement incident detection.",
         "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/incidents.mjs",
+        "platform/runtime.test.mjs"
+      ],
       "testRequirements": [
         "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Real request deadline with a synthetic hung transport creates an owner-visible incident. Budget exhaustion and lease-loss outcomes are durable."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "b793ed10cdb0042aabf4b5f679e896175e46586a",
+      "blockers": [
+        "Incidents from Git, QA, release runners, database health and deployments remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -3267,21 +3384,30 @@
         "SDLC-101"
       ],
       "assignedRole": "Operations Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement owner alerts and escalation.",
         "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/public/operations.js",
+        "platform/runtime.test.mjs"
+      ],
       "testRequirements": [
         "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: The owner sees pending incidents and a count from the activity endpoint."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "b793ed10cdb0042aabf4b5f679e896175e46586a",
+      "blockers": [
+        "Escalation, desktop sounds, email and third-party integrations remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -3325,20 +3451,27 @@
         "SDLC-104"
       ],
       "assignedRole": "Operations Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement acknowledgement and resolution.",
         "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/incidents.mjs",
+        "platform/public/operations.js"
+      ],
       "testRequirements": [
         "Inject an ordinary operational fault in a test environment and verify persistent status and owner visibility."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Owner acknowledges and resolves a durable budget incident. Another tenant cannot update it. Browser verifies both state changes."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -3499,21 +3632,30 @@
         "SDLC-112"
       ],
       "assignedRole": "Administrator",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Build administration workspace.",
         "Exercise the authorized administration flow and verify persisted audit or version records."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/public/organization.js",
+        "platform/public/index.html"
+      ],
       "testRequirements": [
         "Exercise the authorized administration flow and verify persisted audit or version records."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: The owner can manage local project decisions, role versions and employee records in Chromium."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Dedicated policy, integration, evaluations and skill administration remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -3613,21 +3755,30 @@
         "SDLC-117"
       ],
       "assignedRole": "Administrator",
-      "assignedAgent": null,
+      "assignedAgent": "audit",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement configuration rollback.",
         "Exercise the authorized administration flow and verify persisted audit or version records."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/roles.mjs",
+        "platform/public/organization.js"
+      ],
       "testRequirements": [
         "Exercise the authorized administration flow and verify persisted audit or version records."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Owner restores a prior published role version in Chromium and role events remain persisted."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Skill, company policy and playbook rollback remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -3785,20 +3936,27 @@
         "SDLC-113"
       ],
       "assignedRole": "HR Manager",
-      "assignedAgent": null,
+      "assignedAgent": "audit",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement dynamic role registry.",
         "Exercise a custom role and verify persisted workforce records and permission boundaries."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/roles.mjs",
+        "platform/roles.test.mjs"
+      ],
       "testRequirements": [
         "Exercise a custom role and verify persisted workforce records and permission boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Owner-created roles need no code changes. Publication, history and tenant isolation persist and role records cannot grant tool permissions."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -3813,20 +3971,27 @@
         "SDLC-121"
       ],
       "assignedRole": "HR Manager",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement custom role creation and editing.",
         "Exercise a custom role and verify persisted workforce records and permission boundaries."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/organization-api.mjs",
+        "platform/public/organization.js"
+      ],
       "testRequirements": [
         "Exercise a custom role and verify persisted workforce records and permission boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Chromium creates, edits, publishes and restores a role version. Store rejects stale writes and permission fields."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
       "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
@@ -3873,21 +4038,30 @@
         "SDLC-123"
       ],
       "assignedRole": "HR Manager",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement hiring and onboarding.",
         "Exercise a custom role and verify persisted workforce records and permission boundaries."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/employees.mjs",
+        "platform/public/organization.js"
+      ],
       "testRequirements": [
         "Exercise a custom role and verify persisted workforce records and permission boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Browser hires a named employee against a published role and shows its stored employment state."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Automated enrollment, task access scopes and onboarding schedules remain open."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
@@ -3901,21 +4075,30 @@
         "SDLC-124"
       ],
       "assignedRole": "HR Manager",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement probation, replacement and offboarding.",
         "Exercise a custom role and verify persisted workforce records and permission boundaries."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/employees.mjs",
+        "platform/public/organization.js"
+      ],
       "testRequirements": [
         "Exercise a custom role and verify persisted workforce records and permission boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Offboarding preserves history, clears profile assignments and prevents reactivation. Browser verifies offboarding."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#operations-and-organization-milestone"
+      ],
+      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "blockers": [
+        "Real task leases, credentials and runtime permissions must be tied to employees before revocation can be enforced."
+      ],
       "retryCount": 0,
       "lastUpdate": "2026-12-02"
     },
