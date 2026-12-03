@@ -1,3 +1,4 @@
+import { developerHandoff } from './developer-handoff.js';
 const panel = document.querySelector('#project-work');
 const form = document.querySelector('#work-item-form');
 const status = document.querySelector('#work-item-status');
@@ -29,11 +30,11 @@ function humanize(value) {
   return value.replaceAll('_', ' ');
 }
 
-async function request(session, projectId, suffix = '', method = 'GET', body) {
+async function request(session, projectId, suffix = '', method = 'GET', body, timeout = 10_000) {
   const response = await fetch(`/api/projects/${projectId}/work-items${suffix}`, {
     method,
     headers: { authorization: `Bearer ${session.token}`, 'content-type': 'application/json' },
-    signal: AbortSignal.any([session.abort.signal, AbortSignal.timeout(10_000)]),
+    signal: AbortSignal.any([session.abort.signal, AbortSignal.timeout(timeout)]),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await response.json();
@@ -174,6 +175,12 @@ function render(items, transitions, assignees) {
     if (assignees.length || assignedId) row.append(assignmentControls(item, assignees, assignedId));
     const prerequisites = prerequisiteControls(item, items, names);
     if (prerequisites) row.append(prerequisites);
+    const session = connection;
+    const currentProject = project;
+    if (item.kind !== 'epic') {
+      row.append(developerHandoff(item, (suffix, method, body) =>
+        request(session, currentProject, `/${item.id}${suffix}`, method, body, 75_000)));
+    }
     return row;
   }));
   if (!items.length) list.append(node('li', 'No work items.'));

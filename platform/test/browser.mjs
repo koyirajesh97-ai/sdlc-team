@@ -10,6 +10,8 @@ import { EmployeeStore } from '../employees.mjs';
 import { WorkItemRegistry } from '../work-items.mjs';
 import { ProjectChat } from '../project-chat.mjs';
 import { ProjectActivity } from '../project-activity.mjs';
+import { AcceptanceRegistry } from '../acceptance.mjs';
+import { DeveloperHandoffs } from '../handoffs.mjs';
 import { PlanningRegistry } from '../planning.mjs';
 import { SkillRegistry } from '../skills-registry.mjs';
 import { ProjectRegistry } from '../projects.mjs';
@@ -36,9 +38,26 @@ const planning = new PlanningRegistry(database);
 const chat = new ProjectChat(database, { workItems: items });
 const activity = new ProjectActivity(database);
 const skills = new SkillRegistry(database);
+const qualityProject = projects.create(LOCAL_TENANT, { name: 'Verified delivery' });
+items.create(LOCAL_TENANT, qualityProject.id, {
+  kind: 'story', title: 'Prove the delivery candidate', acceptanceCriteria: ['Help text is visible'],
+});
+const policy = { owner: 'example-owner', repository: 'example-repo', repositoryId: 10,
+  workflowId: 20, workflowBlobSha: 'b'.repeat(40), requiredJobs: ['test'] };
+const proofSha = 'a'.repeat(40);
+const handoffs = new DeveloperHandoffs(database, {
+  policyForProject: () => ({ policy }),
+  verify: async ({ revision, runId }) => ({
+    passed: revision === proofSha, revision, runId, repositoryId: 10, workflowId: 20,
+    workflowBlobSha: policy.workflowBlobSha, attempt: 1, verifiedAt: '2026-12-03T15:00:02Z',
+    jobs: [{ id: 100, name: 'test', startedAt: '2026-12-03T15:00:00Z', completedAt: '2026-12-03T15:00:01Z' }],
+  }),
+});
+const acceptance = new AcceptanceRegistry(database);
 const roles = new RoleRegistry(database);
 const employees = new EmployeeStore(database, { validateRole: roles.isAssignable.bind(roles) });
-const server = createIntakeServer({ store, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, ownerToken: token });
+const server = createIntakeServer({ store, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, handoffs, acceptance,
+  handoffProjectId: qualityProject.id, ownerToken: token });
 const plan = {
   vision: 'Improve library search',
   requirements: ['Search books by title'],
@@ -255,16 +274,37 @@ try {
   await page.getByRole('button', { name: 'Restore skill version 1', exact: true }).click();
   await page.getByText('Restored skill version 1.', { exact: true }).waitFor();
 
+  await page.locator('#decision-project').selectOption(qualityProject.id);
+  const qualityItem = page.locator('#project-work-items > li').filter({
+    has: page.locator('strong').filter({ hasText: /^Prove the delivery candidate$/ }),
+  });
+  await qualityItem.getByText('Developer CI handoff', { exact: true }).click();
+  await qualityItem.getByLabel('Commit SHA for Prove the delivery candidate').fill(proofSha);
+  await qualityItem.getByLabel('GitHub run ID for Prove the delivery candidate').fill('123');
+  await qualityItem.getByRole('button', { name: 'Verify CI handoff' }).click();
+  await qualityItem.getByText('Verified and ready for QA', { exact: true }).waitFor();
+  await qualityItem.getByText('Manual QA and UAT evidence', { exact: true }).click();
+  await qualityItem.getByText('UAT requires a passing manual QA record for this revision.', { exact: true }).waitFor();
+  await qualityItem.getByLabel('Outcome for criterion 1').selectOption('passed');
+  await qualityItem.getByRole('button', { name: 'Record manual QA', exact: true }).click();
+  await qualityItem.getByText('Manual QA: passed · current', { exact: true }).waitFor();
+  await qualityItem.getByLabel('UAT outcome').selectOption('passed');
+  await qualityItem.getByLabel('UAT manual notes').fill('Owner manually confirmed the expected help text.');
+  await qualityItem.getByRole('button', { name: 'Record manual UAT', exact: true }).click();
+  await qualityItem.getByText('Manual UAT: passed · current', { exact: true }).waitFor();
+
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await page.getByLabel('Owner token').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, prerequisites, assignment, roles, employees, sprints, roadmap, conversations, activity, and skill versions');
+  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, prerequisites, assignment, roles, employees, sprints, roadmap, conversations, activity, skill versions, CI handoff, and manual acceptance evidence');
 } finally {
   await browser?.close();
   await stop?.();
   await new Promise((done) => server.close(done));
   employees.close();
   roles.close();
+  acceptance.close();
+  handoffs.close();
   skills.close();
   activity.close();
   chat.close();

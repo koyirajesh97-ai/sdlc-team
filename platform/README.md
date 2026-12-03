@@ -143,3 +143,14 @@ Use **Skill drafts** to save a Markdown version, read its source preview, valida
 - List with `GET /api/skills` and retrieve the exact source with `GET /api/skills/:id/versions/:version`.
 - Import Markdown with `POST /api/skills/:id/draft` using `{revision,content}`. New IDs start at revision 0.
 - Post `{revision,version}` to `/evaluate`, `/publish`, and `/rollback` for that skill. `GET /history` returns the recorded actions and validation outcomes.
+
+## Record a developer handoff and manual acceptance
+
+Set `SDLC_QUALITY_PROJECT_ID` to the project's ID and `SDLC_QUALITY_POLICY_FILE` to the owner-controlled JSON policy described in **Check CI evidence for an exact revision**. Configure the optional read token server-side for private GitHub repositories. Start or restart the service with both settings.
+
+In a work item, open **Developer CI handoff**, enter the exact commit SHA and GitHub Actions push run ID, and verify the evidence. The handoff stores the required jobs, workflow definition identity, run attempt and commit against the current work-item revision. Later edits and project archival make the stored handoff stale.
+
+Open **Manual QA and UAT evidence** inside a verified handoff to submit the outcome of each acceptance criterion. UAT requires a passing manual QA record for the same revision and commit, plus an explicit outcome and notes. The journal identifies these as owner attestations. They do not represent a browser, autonomous test, or deployment executed by the platform.
+
+- `GET /api/projects/:id/work-items/:itemId/handoff` returns the latest receipt. POST accepts `{expectedRevision,commitSha,runId}` and independently checks the configured workflow and required jobs.
+- `GET` or `POST /api/projects/:id/work-items/:itemId/acceptance/qa` and `/acceptance/uat` read or write the manual record. QA uses `criteriaResults` with zero-based criterion indices and `passed` or `failed` outcomes. Records are immutable for one revision. A revised work item needs renewed CI verification and acceptance.

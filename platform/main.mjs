@@ -12,6 +12,9 @@ import { PlanningRegistry } from './planning.mjs';
 import { ProjectChat } from './project-chat.mjs';
 import { ProjectActivity } from './project-activity.mjs';
 import { ProjectRegistry } from './projects.mjs';
+import { AcceptanceRegistry } from './acceptance.mjs';
+import { DeveloperHandoffs } from './handoffs.mjs';
+import { loadPolicy } from './quality-policy.mjs';
 import { SkillRegistry } from './skills-registry.mjs';
 import { RoleRegistry } from './roles.mjs';
 import { IntakeBudget } from './budget.mjs';
@@ -22,6 +25,22 @@ async function main() {
   const port = Number(process.env.SDLC_PORT ?? 4317);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('SDLC_PORT must be an integer between 1 and 65535.');
+  }
+  const qualityProjectId = process.env.SDLC_QUALITY_PROJECT_ID;
+  const qualityPolicyPath = process.env.SDLC_QUALITY_POLICY_FILE;
+  if (Boolean(qualityProjectId) !== Boolean(qualityPolicyPath)) {
+    throw new Error('Set both SDLC_QUALITY_PROJECT_ID and SDLC_QUALITY_POLICY_FILE to enable CI verification.');
+  }
+  let qualityPolicy = null;
+  if (qualityPolicyPath) {
+    try {
+      qualityPolicy = await loadPolicy(qualityPolicyPath);
+    } catch {
+      throw new Error('Could not load the trusted GitHub CI policy.');
+    }
+    if (!qualityPolicy || typeof qualityPolicy !== 'object' || Array.isArray(qualityPolicy)) {
+      throw new Error('The trusted GitHub CI policy must be a JSON object.');
+    }
   }
   await mkdir(dirname(databasePath), { recursive: true });
   let apiKey = process.env.OPENAI_API_KEY?.trim();
@@ -45,12 +64,19 @@ async function main() {
   let items;
   let roles;
   let skills;
+  let handoffs;
+  let acceptance;
   let employees;
   try {
     budget = new IntakeBudget(databasePath);
     incidents = new IncidentStore(databasePath);
     projects = new ProjectRegistry(databasePath);
     items = new WorkItemRegistry(databasePath);
+    handoffs = new DeveloperHandoffs(databasePath, {
+      policyForProject: (tenant, projectId) => tenant === LOCAL_TENANT && projectId === qualityProjectId && qualityPolicy
+        ? { policy: qualityPolicy, token: process.env.SDLC_GITHUB_READ_TOKEN } : null,
+    });
+    acceptance = new AcceptanceRegistry(databasePath);
     planning = new PlanningRegistry(databasePath);
     chat = new ProjectChat(databasePath, { workItems: items });
     activity = new ProjectActivity(databasePath);
@@ -63,7 +89,8 @@ async function main() {
     const perRequest = process.env.SDLC_INTAKE_REQUEST_MICROS;
     if (cap !== undefined || perRequest !== undefined) budget.configure(LOCAL_TENANT, cap, perRequest);
     server = createIntakeServer({
-      store, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, planningEnabled: Boolean(plan), ownerToken: process.env.SDLC_OWNER_TOKEN,
+      store, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, handoffs, acceptance, handoffProjectId: qualityProjectId,
+      planningEnabled: Boolean(plan), ownerToken: process.env.SDLC_OWNER_TOKEN,
     });
     await new Promise((done, reject) => {
       server.once('error', reject);
@@ -76,6 +103,8 @@ async function main() {
     activity?.close();
     chat?.close();
     planning?.close();
+    acceptance?.close();
+    handoffs?.close();
     items?.close();
     projects?.close();
     incidents?.close();
@@ -101,6 +130,8 @@ async function main() {
     activity?.close();
     chat?.close();
     planning?.close();
+    acceptance?.close();
+    handoffs?.close();
     items?.close();
     projects?.close();
     incidents?.close();

@@ -1,33 +1,9 @@
 #!/usr/bin/env node
-import { constants, open } from 'node:fs/promises';
+import { loadPolicy } from './quality-policy.mjs';
 import { parseArgs } from 'node:util';
 import { verifyDeveloperEvidence } from './quality.mjs';
 
 const usage = 'Usage: node platform/verify-revision.mjs --policy FILE --revision FULL_SHA --run ID';
-const policyLimit = 64 * 1024;
-
-async function loadPolicy(path) {
-  const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK);
-  try {
-    const info = await file.stat();
-    const { size } = info;
-    if (!info.isFile() || size === 0 || size > policyLimit) {
-      throw new Error('Invalid policy file');
-    }
-    const source = Buffer.alloc(size + 1);
-    let total = 0;
-    while (total < source.length) {
-      const { bytesRead } = await file.read(source, total, source.length - total);
-      if (!bytesRead) break;
-      total += bytesRead;
-    }
-    if (total !== size) throw new Error('Policy file changed while reading');
-    return JSON.parse(source.toString('utf8', 0, total));
-  } finally {
-    await file.close();
-  }
-}
-
 async function run(args) {
   if (args.length === 1 && args[0] === '--help') {
     console.log(usage);

@@ -1,3 +1,5 @@
+import { routeAcceptance } from './acceptance-api.mjs';
+import { routeHandoff } from './handoff-api.mjs';
 import { routeSkills } from './skills-registry-api.mjs';
 import { routePlanning } from './planning-api.mjs';
 import { routeProjectChat } from './project-chat-api.mjs';
@@ -15,6 +17,8 @@ import { TaskConflictError } from './store.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/acceptance-evidence.js', ['acceptance-evidence.js', 'text/javascript; charset=utf-8']],
+  ['/developer-handoff.js', ['developer-handoff.js', 'text/javascript; charset=utf-8']],
   ['/skill-studio.js', ['skill-studio.js', 'text/javascript; charset=utf-8']],
   ['/project-planning.js', ['project-planning.js', 'text/javascript; charset=utf-8']],
   ['/project-chat.js', ['project-chat.js', 'text/javascript; charset=utf-8']],
@@ -86,7 +90,7 @@ function publicTask(task) {
   return { id, kind, status, input, output, error, createdAt, updatedAt, attempt, maxAttempts, dependsOn };
 }
 
-export function createIntakeServer({ store, ownerToken, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, planningEnabled = true }) {
+export function createIntakeServer({ store, ownerToken, budget, incidents, projects, roles, employees, items, planning, chat, activity, skills, handoffs, acceptance, handoffProjectId, planningEnabled = true }) {
   if (typeof ownerToken !== 'string' || !/^[A-Za-z0-9._~-]{32,256}$/.test(ownerToken)) {
     throw new Error('Set SDLC_OWNER_TOKEN to a random URL-safe token of at least 32 characters.');
   }
@@ -127,6 +131,8 @@ export function createIntakeServer({ store, ownerToken, budget, incidents, proje
       } };
       const searchParams = new URLSearchParams(separator < 0 ? '' : request.url.slice(separator + 1));
       const workspaceResponse = await routeProjects({ ...route, projects, searchParams })
+        ?? await routeHandoff({ ...route, handoffs, handoffProjectId, items })
+        ?? await routeAcceptance({ ...route, acceptance, items })
         ?? await routeWorkItems({ ...route, items, employees, searchParams })
         ?? await routePlanning({ ...route, planning })
         ?? await routeProjectChat({ ...route, chat, searchParams })
