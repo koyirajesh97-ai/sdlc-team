@@ -29,9 +29,18 @@
           <h2 id="submit-heading">Submit a product idea</h2>
           <button id="disconnect" type="button" class="secondary">Disconnect</button>
         </div>
+        <p id="provider-paused" role="status" hidden>Provider planning is paused. Queued ideas will wait until the service starts with an OpenAI credential.</p>
         <form id="idea-form">
           <label for="idea">Describe what to build and who will use it</label>
           <textarea id="idea" rows="4" maxlength="4000" required></textarea>
+          <details class="reference-fields">
+            <summary>Add a reference</summary>
+            <label for="reference-title">Reference title</label>
+            <input id="reference-title" maxlength="160">
+            <label for="reference-url">Public HTTPS reference URL</label>
+            <input id="reference-url" type="url" maxlength="2048">
+            <p class="muted">References are preserved as supplied. The planner does not fetch them.</p>
+          </details>
           <p class="muted">Submitting sends this description to the configured OpenAI model.</p>
           <button type="submit">Generate product plan</button>
         </form>
@@ -46,6 +55,62 @@
           <div id="plan"></div>
         </section>
       </div>
+      <details id="intake-operations" class="backlog operations">
+        <summary>Intake operations</summary>
+        <p id="operations-status" role="status"></p>
+        <p id="operations-spending"></p>
+        <h3>Incidents</h3>
+        <ul id="operations-incidents"></ul>
+      </details>
+      <details id="organization" class="backlog operations">
+        <summary>Organization</summary>
+        <p id="organization-status" role="status"></p>
+        <div class="columns organization-columns">
+          <section aria-labelledby="project-heading">
+            <h3 id="project-heading">Projects and decisions</h3>
+            <form id="create-project">
+              <label for="project-name">Project name</label>
+              <input id="project-name" name="name" maxlength="160" required>
+              <label for="project-description">Description</label>
+              <textarea id="project-description" name="description" rows="2" maxlength="4000"></textarea>
+              <button type="submit">Create project</button>
+            </form>
+            <form id="project-decision">
+              <label for="decision-project">Project</label>
+              <select id="decision-project" name="projectId" required></select>
+              <label for="decision-title">Decision title</label>
+              <input id="decision-title" name="title" maxlength="160" required>
+              <label for="decision-body">Decision</label>
+              <textarea id="decision-body" name="body" rows="3" maxlength="8000" required></textarea>
+              <button type="submit">Record decision</button>
+            </form>
+            <ul id="decisions"></ul>
+          </section>
+          <section aria-labelledby="roles-heading">
+            <h3 id="roles-heading">Roles and hiring</h3>
+            <form id="role-draft">
+              <label for="role-id">Role ID</label>
+              <input id="role-id" name="roleId" pattern="[a-z0-9\-]+" maxlength="64" required>
+              <label for="role-name">Role name</label>
+              <input id="role-name" name="name" maxlength="120" required>
+              <label for="role-department">Department</label>
+              <input id="role-department" name="department" maxlength="100" required>
+              <label for="role-responsibilities">Responsibilities, one per line</label>
+              <textarea id="role-responsibilities" name="responsibilities" rows="3" maxlength="4000" required></textarea>
+              <button type="submit">Save role draft</button>
+            </form>
+            <ul id="roles"></ul>
+            <form id="employee-hire">
+              <label for="employee-name">Employee name</label>
+              <input id="employee-name" name="name" maxlength="100" required>
+              <label for="employee-role">Published role</label>
+              <select id="employee-role" name="roleId" required></select>
+              <button type="submit">Hire employee</button>
+            </form>
+            <ul id="employees"></ul>
+          </section>
+        </div>
+      </details>
       <details id="implementation-backlog" class="backlog">
         <summary>Implementation backlog</summary>
         <p id="implementation-summary" role="status"></p>

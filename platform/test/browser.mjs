@@ -1,18 +1,34 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { IntakeBudget } from '../budget.mjs';
+import { IncidentStore } from '../incidents.mjs';
+import { EmployeeStore } from '../employees.mjs';
+import { ProjectRegistry } from '../projects.mjs';
+import { RoleRegistry } from '../roles.mjs';
 import { readImplementationBacklog } from '../backlog.mjs';
 import { createIntakeServer } from '../server.mjs';
 import { TaskStore } from '../store.mjs';
 import { createOpenAIPlanner } from '../provider.mjs';
-import { startIntakeWorker } from '../intake.mjs';
+import { LOCAL_TENANT, startIntakeWorker } from '../intake.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const { tasks } = await readImplementationBacklog();
 const token = 'test-owner-token-with-more-than-32-characters';
-const store = new TaskStore(':memory:');
-const server = createIntakeServer({ store, ownerToken: token });
+const directory = await mkdtemp(join(tmpdir(), 'sdlc-browser-'));
+const database = join(directory, 'platform.sqlite');
+const store = new TaskStore(database);
+const budget = new IntakeBudget(database);
+budget.configure(LOCAL_TENANT, 1000, 1000);
+const incidents = new IncidentStore(database);
+const projects = new ProjectRegistry(database);
+const roles = new RoleRegistry(database);
+const employees = new EmployeeStore(database, { validateRole: roles.isAssignable.bind(roles) });
+const server = createIntakeServer({ store, budget, incidents, projects, roles, employees, ownerToken: token });
 const plan = {
   vision: 'Improve library search',
   requirements: ['Search books by title'],
@@ -21,6 +37,7 @@ const plan = {
 };
 const planner = createOpenAIPlanner({ apiKey: 'synthetic-key', fetchImpl: async () => Response.json({
   status: 'completed',
+  usage: { input_tokens: 36, output_tokens: 120 },
   output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(plan) }] }],
 }) });
 server.listen(0, '127.0.0.1');
@@ -59,18 +76,79 @@ try {
   await page.getByRole('button', { name: 'Cancel intake' }).click();
   await page.getByText('Intake cancelled.', { exact: true }).waitFor();
 
-  stop = startIntakeWorker(store, planner, { pollMs: 50 });
+  stop = startIntakeWorker(store, planner, { budget, pollMs: 50 });
   await page.getByLabel('Describe what to build and who will use it').fill('A searchable library catalog');
+  await page.getByText('Add a reference', { exact: true }).click();
+  await page.getByLabel('Reference title').fill('Library documentation');
+  await page.getByLabel('Public HTTPS reference URL').fill('https://www.loc.gov/');
+
   await page.getByRole('button', { name: 'Generate product plan' }).click();
   await page.getByText(plan.vision, { exact: true }).waitFor();
   await page.getByText(plan.backlog[0].title, { exact: true }).waitFor();
+  await page.getByText('Library documentation · https://www.loc.gov/', { exact: true }).waitFor();
+  await page.getByText('Attempt history', { exact: true }).click();
+  await page.getByText('Attempt 1 · succeeded · Checkpoint saved', { exact: true }).waitFor();
+
+  await page.getByLabel('Describe what to build and who will use it').fill('A library events calendar');
+  await page.getByRole('button', { name: 'Generate product plan' }).click();
+  await page.getByText('The configured intake spending allowance is exhausted.', { exact: true }).first().waitFor();
+  await page.getByText('Intake operations (1 open)', { exact: true }).click();
+  await page.getByText('1 incident awaiting acknowledgement.', { exact: true }).waitFor();
+  await page.getByText(/Provider-reported tokens: 36 input, 120 output/).waitFor();
+  await page.getByRole('button', { name: 'Acknowledge', exact: true }).click();
+  await page.getByRole('button', { name: 'Resolve', exact: true }).click();
+  await page.getByText(/^resolved · Intake/).waitFor();
+
+  await page.getByText('Organization', { exact: true }).click();
+  await page.getByText('No roles created.', { exact: true }).waitFor();
+  await page.getByLabel('Project name').fill('Library platform');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.getByText('Project created.', { exact: true }).waitFor();
+  await page.getByLabel('Decision title').fill('Prefer a local database');
+  await page.getByLabel('Decision', { exact: true }).fill('The library runs on one machine.');
+  await page.getByRole('button', { name: 'Record decision' }).click();
+  await page.getByText('Decision recorded.', { exact: true }).waitFor();
+  await page.getByText('Prefer a local database', { exact: true }).waitFor();
+
+  await page.getByLabel('Role ID').fill('catalog-reviewer');
+  await page.getByLabel('Role name').fill('Catalog Reviewer');
+  await page.getByLabel('Department').fill('Library');
+  await page.getByLabel('Responsibilities, one per line').fill('Review catalog updates');
+  await page.getByRole('button', { name: 'Save role draft' }).click();
+  await page.getByText('Role draft saved.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Publish latest' }).click();
+  await page.getByText('Role published.', { exact: true }).waitFor();
+  await page.getByLabel('Employee name').fill('Morgan Ellis');
+  await page.getByLabel('Published role').selectOption('catalog-reviewer');
+  await page.getByRole('button', { name: 'Hire employee' }).click();
+  await page.getByText('Employee hired.', { exact: true }).waitFor();
+  await page.getByText('Morgan Ellis', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Offboard', exact: true }).click();
+  await page.getByText('Employee offboarded.', { exact: true }).waitFor();
+
+  await page.getByRole('button', { name: 'Edit draft' }).click();
+  await page.getByLabel('Role name').fill('Senior Catalog Reviewer');
+  await page.getByRole('button', { name: 'Save role draft' }).click();
+  await page.getByText('Role draft saved.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Publish latest' }).click();
+  await page.getByText('Role published.', { exact: true }).waitFor();
+  await page.getByText('Publication history', { exact: true }).click();
+  await page.getByRole('button', { name: 'Restore version 1' }).click();
+  await page.getByText('Restored role version 1.', { exact: true }).waitFor();
+
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await page.getByLabel('Owner token').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider-response rendering, backlog search/filter, disconnect');
+  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, roles and employee records');
 } finally {
   await browser?.close();
   await stop?.();
   await new Promise((done) => server.close(done));
+  employees.close();
+  roles.close();
+  projects.close();
+  incidents.close();
+  budget.close();
   store.close();
+  await rm(directory, { recursive: true, force: true });
 }

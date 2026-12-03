@@ -1,3 +1,5 @@
+import { connectOrganization, disconnectOrganization } from './organization.js';
+import { attemptHistory, connectOperations, disconnectOperations, refreshOperations } from './operations.js';
 import { connectBacklog, disconnectBacklog } from './backlog.js';
 
 const access = document.querySelector('#access');
@@ -6,6 +8,9 @@ const tokenInput = document.querySelector('#token');
 const workspace = document.querySelector('#workspace');
 const ideaForm = document.querySelector('#idea-form');
 const ideaInput = document.querySelector('#idea');
+const providerPaused = document.querySelector('#provider-paused');
+const referenceTitle = document.querySelector('#reference-title');
+const referenceUrl = document.querySelector('#reference-url');
 const disconnect = document.querySelector('#disconnect');
 const feedback = document.querySelector('#feedback');
 const taskList = document.querySelector('#tasks');
@@ -17,7 +22,6 @@ let tasks = [];
 let refreshTimer;
 let controlInFlight = false;
 let taskRevision = 0;
-let revision = 0;
 
 class ApiError extends Error {
   constructor(status, message) {
@@ -101,6 +105,33 @@ function renderControls(task) {
   return controls;
 }
 
+function renderAttemptHistory(task) {
+  const details = element('details');
+  const output = element('div');
+  details.append(element('summary', 'Attempt history'), output);
+  details.addEventListener('toggle', async () => {
+    if (!details.open || !session) return;
+    const current = session;
+    output.textContent = 'Loading attempt history…';
+    try {
+      const data = await attemptHistory(current, task.id);
+      if (current !== session || !details.isConnected) return;
+      if (!data.attempts.length) {
+        output.textContent = 'No attempt history recorded.';
+        return;
+      }
+      output.replaceChildren(list(data.attempts.map((attempt) => {
+        const checkpoint = attempt.checkpointAt ? ' · Checkpoint saved' : '';
+        const error = attempt.error ? ` · ${attempt.error}` : '';
+        return `Attempt ${attempt.attempt} · ${attempt.outcome}${checkpoint}${error}`;
+      })));
+    } catch {
+      if (current === session) output.textContent = 'Unable to load attempt history.';
+    }
+  });
+  return details;
+}
+
 function renderPlan(task) {
   plan.replaceChildren();
   if (!task) {
@@ -112,6 +143,11 @@ function renderPlan(task) {
   if (task.error) plan.append(element('p', task.error));
   const controls = renderControls(task);
   if (controls) plan.append(controls);
+  if (task.attempt > 0) plan.append(renderAttemptHistory(task));
+  if (task.input.sources?.length) {
+    plan.append(element('h3', 'Owner-supplied references'),
+      list(task.input.sources.map(({ title, url }) => `${title} · ${url}`)));
+  }
   if (!task.output) return;
   const { vision, requirements, backlog, openQuestions } = task.output;
   const items = element('ol');
@@ -157,6 +193,8 @@ function render() {
 function closeSession() {
   session?.abort.abort();
   disconnectBacklog();
+  disconnectOperations();
+  disconnectOrganization();
   session = undefined;
   clearTimeout(refreshTimer);
   selectedId = undefined;
@@ -166,6 +204,9 @@ function closeSession() {
   taskList.replaceChildren();
   plan.replaceChildren();
   ideaInput.value = '';
+  referenceTitle.value = '';
+  referenceUrl.value = '';
+  providerPaused.hidden = true;
   ideaInput.readOnly = false;
   for (const form of [accessForm, ideaForm]) form.querySelector('button').disabled = false;
   workspace.hidden = true;
@@ -174,14 +215,16 @@ function closeSession() {
 }
 
 async function refresh(connection) {
-  const requestedRevision = revision;
+  const requestedRevision = taskRevision;
   try {
     const data = await request(connection, '');
     if (session !== connection) return;
-    if (revision === requestedRevision && JSON.stringify(tasks) !== JSON.stringify(data.tasks)) {
+    if (!controlInFlight && taskRevision === requestedRevision && JSON.stringify(tasks) !== JSON.stringify(data.tasks)) {
       tasks = data.tasks;
       render();
     }
+    providerPaused.hidden = data.planningEnabled !== false;
+    void refreshOperations(connection);
     if (feedback.dataset.offline) {
       delete feedback.dataset.offline;
       feedback.textContent = 'Connection restored.';
@@ -213,6 +256,9 @@ accessForm.addEventListener('submit', async (event) => {
     access.hidden = true;
     workspace.hidden = false;
     connectBacklog(connection);
+    connectOperations(connection);
+    connectOrganization(connection);
+    providerPaused.hidden = data.planningEnabled !== false;
     feedback.textContent = '';
     delete feedback.dataset.offline;
     render();
@@ -231,7 +277,14 @@ ideaForm.addEventListener('submit', async (event) => {
   const connection = session;
   const idea = ideaInput.value.trim();
   if (!idea || !connection) return;
-  if (pending?.idea !== idea) pending = { idea, key: crypto.randomUUID() };
+  const title = referenceTitle.value.trim();
+  const url = referenceUrl.value.trim();
+  if (Boolean(title) !== Boolean(url)) {
+    feedback.textContent = 'Enter both a reference title and a public HTTPS URL.';
+    return;
+  }
+  const submission = JSON.stringify(title ? { idea, sources: [{ title, url }] } : { idea });
+  if (pending?.submission !== submission) pending = { submission, key: crypto.randomUUID() };
   const button = ideaForm.querySelector('button');
   button.disabled = true;
   ideaInput.readOnly = true;
@@ -239,15 +292,17 @@ ideaForm.addEventListener('submit', async (event) => {
     const { task } = await request(connection, '', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'idempotency-key': pending.key },
-      body: JSON.stringify({ idea }),
+      body: submission,
     });
     if (session !== connection) return;
     pending = undefined;
-    revision += 1;
+    taskRevision += 1;
     selectedId = task.id;
     if (!tasks.some((item) => item.id === task.id)) tasks = [task, ...tasks];
     render();
     ideaInput.value = '';
+    referenceTitle.value = '';
+    referenceUrl.value = '';
     feedback.textContent = 'Idea queued for planning.';
   } catch (error) {
     if (session !== connection) return;

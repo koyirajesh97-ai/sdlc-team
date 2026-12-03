@@ -17,7 +17,7 @@ Open [Product intake](http://127.0.0.1:4317/) and paste the owner token. Use it 
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `SDLC_OWNER_TOKEN` | Required | Random URL-safe owner credential, 32–256 characters |
-| `OPENAI_API_KEY` | Required | Server-only credential for the OpenAI Responses API |
+| `OPENAI_API_KEY` | Unset | Server-only credential for the OpenAI Responses API |
 | `SDLC_OPENAI_MODEL` | `gpt-4.1-mini` | Authorized model with structured outputs support |
 | `SDLC_PORT` | `4317` | TCP port on `127.0.0.1` |
 | `SDLC_DATABASE` | `platform/.data/intake.sqlite` | SQLite path, relative to the current directory if supplied |
@@ -43,3 +43,38 @@ To run the browser smoke with locally installed Playwright and Chromium, set `PL
 ```sh
 node platform/test/browser.mjs
 ```
+
+## Provider pause and local spending allowance
+
+The server can start with the owner token alone. The owner console remains available and new work stays queued until the service is restarted with a configured key.
+
+To limit estimated spending, set both `SDLC_INTAKE_BUDGET_MICROS` and `SDLC_INTAKE_REQUEST_MICROS` before starting the server. Each unit is one millionth of a US dollar. For example, `1000000` and `10000` reserve one cent per provider attempt with a total allowance of one dollar. Choose the per-request estimate for your model and expected request size. A reservation is retained on failure or interruption because the provider may have billed an in-flight request. Retries need new reservations. The allowance and reserved total persist across restarts. Starting with neither variable preserves the saved policy. To increase the cap, restart with both updated values and resume paused tasks from the console.
+
+The allowance limits the configured estimate. Provider-reported token counts are recorded separately when available. Check the provider's usage and billing for actual charges.
+
+## Encrypted OpenAI credential
+
+To use encrypted local storage, load a persistent 32-byte base64url key as `SDLC_CREDENTIAL_KEY` from your secret manager. Keep this key separate from your database and backups. Save a provider credential using standard input.
+
+```bash
+read -rsp 'OpenAI API key: ' sdlc_provider_secret
+printf '\n'
+printf '%s' "$sdlc_provider_secret" | node platform/configure-provider.mjs set openai
+unset sdlc_provider_secret
+node platform/main.mjs
+```
+
+The owner token is still required. If `OPENAI_API_KEY` is set, the server uses it directly. To remove an encrypted provider credential, run `node platform/configure-provider.mjs delete openai` with the vault key set, then restart the service. Database encryption for project ideas and plan content is outside the credential vault.
+
+## Local organization and incident APIs
+
+The authenticated **Organization** panel creates project records, appends decisions, drafts and publishes roles, selects an earlier published version, and manages employee records. Role versions describe staffing requirements. Worker permissions and execution are governed separately. Offboarding preserves employee history and ends current profile assignments.
+
+- `GET /api/intakes/:id/attempts` returns retry and checkpoint timestamps.
+- `GET /api/intake-budget` returns the estimated allowance and recorded token counts.
+- `GET /api/incidents` lists incidents derived from failed, retried, suspended, or expired attempts. `POST /api/incidents/:id/acknowledge` and `/resolve` record owner actions. Closing an incident does not change the task's state.
+- `GET /api/projects` and `POST /api/projects` list or create project records. `PATCH /api/projects/:id` and `POST /api/projects/:id/archive` accept the current `revision`. `GET` and `POST /api/projects/:id/decisions` read or append decision records.
+- `GET /api/roles` lists roles. `POST /api/roles/:id/draft`, `/publish`, and `/rollback` require the current `revision`. A new role uses revision 0. Publication and rollback select a version.
+- `GET /api/employees` and `POST /api/employees` list or create records. Hiring requires an active `roleId` and `roleVersion`. Profile edits and offboarding require the employee's current `version`.
+
+Intake submissions can include a `sources` array of up to eight `{title, url}` objects. Public HTTPS references are owner-supplied metadata. The planner does not fetch or independently verify them.

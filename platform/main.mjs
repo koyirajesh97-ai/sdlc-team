@@ -1,10 +1,16 @@
 import { mkdir } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+import { databasePath } from './config.mjs';
 import { createIntakeServer } from './server.mjs';
 import { TaskStore } from './store.mjs';
 import { createOpenAIPlanner } from './provider.mjs';
-import { startIntakeWorker } from './intake.mjs';
+import { LOCAL_TENANT, startIntakeWorker } from './intake.mjs';
+import { IncidentStore } from './incidents.mjs';
+import { EmployeeStore } from './employees.mjs';
+import { ProjectRegistry } from './projects.mjs';
+import { RoleRegistry } from './roles.mjs';
+import { IntakeBudget } from './budget.mjs';
+import { CredentialVault, parseCredentialKey } from './credentials.mjs';
 
 async function main() {
   process.umask(0o077);
@@ -12,26 +18,54 @@ async function main() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('SDLC_PORT must be an integer between 1 and 65535.');
   }
-  const plan = createOpenAIPlanner({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: process.env.SDLC_OPENAI_MODEL,
-  });
-  const database = resolve(process.env.SDLC_DATABASE ?? fileURLToPath(new URL('./.data/intake.sqlite', import.meta.url)));
-  await mkdir(dirname(database), { recursive: true });
-  const store = new TaskStore(database);
+  await mkdir(dirname(databasePath), { recursive: true });
+  let apiKey = process.env.OPENAI_API_KEY?.trim();
+  if (!apiKey && process.env.SDLC_CREDENTIAL_KEY !== undefined) {
+    const vault = new CredentialVault(databasePath, { key: parseCredentialKey(process.env.SDLC_CREDENTIAL_KEY) });
+    try {
+      apiKey = vault.get(LOCAL_TENANT, 'openai');
+    } finally {
+      vault.close();
+    }
+  }
+  const plan = apiKey ? createOpenAIPlanner({ apiKey, model: process.env.SDLC_OPENAI_MODEL }) : null;
+  const store = new TaskStore(databasePath);
   let server;
+  let budget;
+  let incidents;
+  let projects;
+  let roles;
+  let employees;
   try {
-    server = createIntakeServer({ store, ownerToken: process.env.SDLC_OWNER_TOKEN });
+    budget = new IntakeBudget(databasePath);
+    incidents = new IncidentStore(databasePath);
+    projects = new ProjectRegistry(databasePath);
+    roles = new RoleRegistry(databasePath);
+    employees = new EmployeeStore(databasePath, {
+      validateRole: (tenant, id, version) => roles.isAssignable(tenant, id, version),
+    });
+    const cap = process.env.SDLC_INTAKE_BUDGET_MICROS;
+    const perRequest = process.env.SDLC_INTAKE_REQUEST_MICROS;
+    if (cap !== undefined || perRequest !== undefined) budget.configure(LOCAL_TENANT, cap, perRequest);
+    server = createIntakeServer({
+      store, budget, incidents, projects, roles, employees, planningEnabled: Boolean(plan), ownerToken: process.env.SDLC_OWNER_TOKEN,
+    });
     await new Promise((done, reject) => {
       server.once('error', reject);
       server.listen(port, '127.0.0.1', done);
     });
   } catch (error) {
+    employees?.close();
+    roles?.close();
+    projects?.close();
+    incidents?.close();
+    budget?.close();
     store.close();
     throw error;
   }
 
-  const stopWorker = startIntakeWorker(store, plan, {
+  const stopWorker = plan && startIntakeWorker(store, plan, {
+    budget,
     onError: () => console.error('The intake worker encountered a storage or lease error.'),
   });
   let stopping = false;
@@ -39,12 +73,18 @@ async function main() {
     if (stopping) return;
     stopping = true;
     const closed = new Promise((done) => server.close(done));
-    await stopWorker();
+    if (stopWorker) await stopWorker();
     await closed;
+    employees?.close();
+    roles?.close();
+    projects?.close();
+    incidents?.close();
+    budget?.close();
     store.close();
   }
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
+  if (!plan) console.log('Provider planning is paused until an OpenAI key is configured.');
   console.log(`Product intake is listening on http://127.0.0.1:${port}/`);
 }
 

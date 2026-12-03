@@ -103,7 +103,7 @@ test('API rejects unauthorized, cross-origin, invalid and oversized input and hi
   assert.equal((await fetch(endpoint, { headers: { ...credentials, origin: 'https://elsewhere.example' } })).status, 403);
   const headers = { ...credentials, 'content-type': 'application/json' };
   assert.equal((await fetch(endpoint, { method: 'POST', headers, body: '{"idea":"  "}' })).status, 400);
-  assert.equal((await fetch(endpoint, { method: 'POST', headers, body: 'a'.repeat(25_000) })).status, 413);
+  assert.equal((await fetch(endpoint, { method: 'POST', headers, body: 'a'.repeat(49_000) })).status, 413);
 
   const other = store.create('other-tenant', { kind: INTAKE_KIND, input: { idea: 'Private' } });
   const arbitrary = store.create(LOCAL_TENANT, { kind: 'other-kind', input: { idea: 'Private' } });

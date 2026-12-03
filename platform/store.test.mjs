@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { TaskConflictError, TaskStore } from './store.mjs';
@@ -145,4 +146,105 @@ test('concurrent worker processes cannot claim the same task and an abandoned cl
   assert.equal(replacement.id, original.id);
   assert.equal(replacement.attempt, 2);
   assert.notEqual(replacement.leaseToken, claims[0].leaseToken);
+});
+
+test('kind filtering applies before the result limit', t => {
+  const { store, advance } = setup(t);
+  const intakeTask = store.create(tenant, intake);
+  advance(1);
+  store.create(tenant, { ...intake, kind: 'another-kind' });
+  assert.deepEqual(store.list(tenant, { limit: 1, kind: intake.kind }).map(task => task.id), [intakeTask.id]);
+});
+
+test('checkpoints persist across retry and only the live worker can update them', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sdlc-store-checkpoint-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const { store, connect, advance } = setup(t, join(dir, 'tasks.db'));
+  const { id } = store.create(tenant, intake);
+  const first = store.claim(tenant, { leaseMs: 10 });
+  assert.equal(store.checkpoint('two', id, first.leaseToken, {}), false);
+  const checkpoint = { completed: 'market-research' };
+  assert.equal(store.checkpoint(tenant, id, first.leaseToken, checkpoint), true);
+  advance(10);
+  assert.equal(store.checkpoint(tenant, id, first.leaseToken, {}), false);
+  const restarted = connect();
+  const second = restarted.claim(tenant);
+  assert.deepEqual(second.checkpoint, checkpoint);
+  assert.equal(restarted.checkpoint(tenant, id, first.leaseToken, {}), false);
+  assert.equal(restarted.checkpoint(tenant, id, second.leaseToken, { completed: 'requirements' }), true);
+  assert.equal(restarted.complete(tenant, id, second.leaseToken, {}).status, 'succeeded');
+  assert.deepEqual(restarted.history(tenant, id), [
+    { attempt: 1, startedAt: 100000, finishedAt: 100010, outcome: 'expired',
+      error: 'Worker lease expired', checkpoint, checkpointAt: 100000 },
+    { attempt: 2, startedAt: 100010, finishedAt: 100010, outcome: 'succeeded',
+      error: null, checkpoint: { completed: 'requirements' }, checkpointAt: 100010 }
+  ]);
+  assert.deepEqual(restarted.history('two', id), []);
+});
+
+test('suspension is fenced, holds dependents and preserves the failure retry allowance', t => {
+  const { store } = setup(t);
+  const { id } = store.create(tenant, { ...intake, maxAttempts: 1 });
+  store.create(tenant, { ...intake, dependsOn: [id] });
+  const first = store.claim(tenant);
+  assert.equal(store.suspend('two', id, first.leaseToken, 'Budget exhausted'), null);
+  const paused = store.suspend(tenant, id, first.leaseToken, 'Budget exhausted');
+  assert.equal(paused.error, 'Budget exhausted');
+  assert.equal(paused.status, 'paused');
+  assert.equal(store.claim(tenant), null);
+  assert.equal(store.suspend(tenant, id, first.leaseToken, 'Budget exhausted'), null);
+  assert.equal(store.resume(tenant, id).status, 'queued');
+  const second = store.claim(tenant);
+  assert.equal(second.attempt, 2);
+  assert.equal(store.complete(tenant, id, second.leaseToken, {}).error, null);
+  assert.deepEqual(store.history(tenant, id).map(row => row.outcome), ['suspended', 'succeeded']);
+  assert.ok(store.claim(tenant));
+});
+
+test('suspensions are excluded when counting expiry and failure retries', t => {
+  const { store, advance } = setup(t);
+  const { id } = store.create(tenant, { ...intake, maxAttempts: 3 });
+  const initial = store.claim(tenant);
+  store.suspend(tenant, id, initial.leaseToken, 'Budget exhausted');
+  store.resume(tenant, id);
+  const first = store.claim(tenant);
+  const retry = store.fail(tenant, id, first.leaseToken, 'Rate limit');
+  assert.equal(retry.availableAt, 101000);
+  advance(1000);
+  store.claim(tenant, { leaseMs: 10 });
+  advance(10);
+  const final = store.claim(tenant, { leaseMs: 10 });
+  assert.equal(final.attempt, 4);
+  advance(10);
+  assert.equal(store.claim(tenant), null);
+  assert.equal(store.get(tenant, id).status, 'failed');
+  assert.deepEqual(store.history(tenant, id).map(row => row.outcome), ['suspended', 'retry', 'expired', 'expired']);
+});
+
+test('legacy task databases migrate without inventing previous attempt evidence', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sdlc-store-migration-'));
+  const path = join(dir, 'tasks.db');
+  const legacy = new TaskStore(path, { clock: () => 100_000 });
+  const queued = legacy.create(tenant, { ...intake, dependsOn: [] });
+  const active = legacy.claim(tenant, { leaseMs: 30_000 });
+  assert.equal(active.id, queued.id);
+  legacy.close();
+  // Recreate the original schema while retaining its running task and active lease.
+  const original = new DatabaseSync(path);
+  original.exec('DROP TABLE task_attempts; DROP INDEX tasks_kind_recent; ALTER TABLE tasks DROP COLUMN checkpoint');
+  original.close();
+
+  const store = new TaskStore(path, { clock: () => 101_000 });
+  t.after(() => {
+    store.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  assert.equal(store.get(tenant, active.id).checkpoint, null);
+  assert.deepEqual(store.history(tenant, active.id), [
+    { attempt: 1, startedAt: null, finishedAt: null, outcome: 'running',
+      error: null, checkpoint: null, checkpointAt: null }
+  ]);
+  assert.equal(store.checkpoint(tenant, active.id, active.leaseToken, { ready: true }), true);
+  assert.equal(store.complete(tenant, active.id, active.leaseToken, {}).status, 'succeeded');
+  assert.equal(store.history(tenant, active.id)[0].finishedAt, 101000);
 });

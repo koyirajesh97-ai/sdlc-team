@@ -1,4 +1,7 @@
 import { readImplementationBacklog } from './backlog.mjs';
+import { routeProjects } from './project-api.mjs';
+import { routeOrganization } from './organization-api.mjs';
+import { normalizeDiscoverySources } from './discovery-sources.mjs';
 import { timingSafeEqual, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -7,11 +10,13 @@ import { TaskConflictError } from './store.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/organization.js', ['organization.js', 'text/javascript; charset=utf-8']],
+  ['/operations.js', ['operations.js', 'text/javascript; charset=utf-8']],
   ['/backlog.js', ['backlog.js', 'text/javascript; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
 ]);
-const MAX_REQUEST_BYTES = 24_000;
+const MAX_REQUEST_BYTES = 48_000;
 
 function hash(value) {
   return createHash('sha256').update(value).digest();
@@ -29,9 +34,9 @@ class RequestFailure extends Error {
   }
 }
 
-async function readIdea(request) {
+async function readJson(request) {
   if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
-    throw new RequestFailure(415, 'Submit the idea as application/json.');
+    throw new RequestFailure(415, 'Submit the request as application/json.');
   }
   const chunks = [];
   let length = 0;
@@ -47,10 +52,22 @@ async function readIdea(request) {
   } catch {
     throw new RequestFailure(400, 'Invalid JSON.');
   }
+  return body;
+}
+
+async function readIdea(request) {
+  const body = await readJson(request);
   if (typeof body?.idea !== 'string' || body.idea.trim().length === 0 || body.idea.length > 4000) {
     throw new RequestFailure(400, 'Enter a product idea of 1–4,000 characters.');
   }
-  return body.idea.trim();
+  const idea = body.idea.trim();
+  try {
+    const sources = normalizeDiscoverySources(body.sources);
+    return sources.length ? { idea, sources } : { idea };
+  } catch (error) {
+    if (error instanceof TypeError) throw new RequestFailure(400, error.message);
+    throw error;
+  }
 }
 
 function publicTask(task) {
@@ -58,7 +75,7 @@ function publicTask(task) {
   return { id, kind, status, input, output, error, createdAt, updatedAt, attempt, maxAttempts, dependsOn };
 }
 
-export function createIntakeServer({ store, ownerToken }) {
+export function createIntakeServer({ store, ownerToken, budget, incidents, projects, roles, employees, planningEnabled = true }) {
   if (typeof ownerToken !== 'string' || !/^[A-Za-z0-9._~-]{32,256}$/.test(ownerToken)) {
     throw new Error('Set SDLC_OWNER_TOKEN to a random URL-safe token of at least 32 characters.');
   }
@@ -75,7 +92,8 @@ export function createIntakeServer({ store, ownerToken }) {
     }
 
     try {
-      const pathname = request.url.split('?')[0];
+      const separator = request.url.indexOf('?');
+      const pathname = separator < 0 ? request.url : request.url.slice(0, separator);
       const asset = request.method === 'GET' && assets.get(pathname);
       if (asset) {
         const [file, type] = asset;
@@ -88,23 +106,57 @@ export function createIntakeServer({ store, ownerToken }) {
       if (!timingSafeEqual(hash(request.headers.authorization ?? ''), expectedToken)) {
         throw new RequestFailure(401, 'Enter the local owner token to access product intake.');
       }
+      const route = { tenant: LOCAL_TENANT, pathname, method: request.method, readJson: async () => {
+        const body = await readJson(request);
+        if (!body || typeof body !== 'object' || Array.isArray(body)) {
+          throw new RequestFailure(400, 'Submit a JSON object.');
+        }
+        return body;
+      } };
+      const projectResponse = await routeProjects({
+        ...route, projects, searchParams: new URLSearchParams(separator < 0 ? '' : request.url.slice(separator + 1)),
+      });
+      const organizationResponse = projectResponse ?? await routeOrganization({ ...route, roles, employees, projects });
+      if (organizationResponse) return json(response, organizationResponse.status, organizationResponse.data);
       if (pathname === '/api/implementation-backlog' && request.method === 'GET') {
         return json(response, 200, await readImplementationBacklog());
+      }
+      if (pathname === '/api/intake-budget' && request.method === 'GET') {
+        return json(response, 200, { budget: budget?.snapshot(LOCAL_TENANT) ?? null, usage: budget?.usage(LOCAL_TENANT) ?? null });
+      }
+      if (pathname === '/api/incidents' && request.method === 'GET') {
+        return json(response, 200, { incidents: incidents?.list(LOCAL_TENANT) ?? [], openCount: incidents?.countOpen(LOCAL_TENANT) ?? 0 });
+      }
+      const incidentAction = /^\/api\/incidents\/([\w-]{1,128})\/(acknowledge|resolve)$/.exec(pathname);
+      if (incidentAction && request.method === 'POST') {
+        const [, id, action] = incidentAction;
+        const incident = incidents?.transition(LOCAL_TENANT, id, action);
+        if (!incident) throw new RequestFailure(409, 'The incident is unavailable or changed state.');
+        return json(response, 200, { incident });
+      }
+      const attempts = /^\/api\/intakes\/([\w-]{1,128})\/attempts$/.exec(pathname);
+      if (attempts && request.method === 'GET') {
+        const [, id] = attempts;
+        if (store.get(LOCAL_TENANT, id)?.kind !== INTAKE_KIND) throw new RequestFailure(404, 'Intake not found.');
+        const history = store.history(LOCAL_TENANT, id).map(({ checkpoint, ...attempt }) => attempt);
+        return json(response, 200, { attempts: history });
       }
       if (pathname === '/api/intakes' && request.method === 'GET') {
         const tasks = store.list(LOCAL_TENANT, { limit: 100, kind: INTAKE_KIND })
           .filter((task) => task.kind === INTAKE_KIND);
-        return json(response, 200, { tasks: tasks.map(publicTask) });
+        const data = { tasks: tasks.map(publicTask) };
+        if (!planningEnabled) data.planningEnabled = false;
+        return json(response, 200, data);
       }
       if (pathname === '/api/intakes' && request.method === 'POST') {
-        const idea = await readIdea(request);
+        const input = await readIdea(request);
         const idempotencyKey = request.headers['idempotency-key'];
         if (idempotencyKey !== undefined && !/^[A-Za-z0-9._~-]{1,128}$/.test(idempotencyKey)) {
           throw new RequestFailure(400, 'Invalid idempotency key.');
         }
         const task = store.create(LOCAL_TENANT, {
           kind: INTAKE_KIND,
-          input: { idea },
+          input,
           idempotencyKey: idempotencyKey && `intake:${idempotencyKey}`,
           maxAttempts: 3,
         });

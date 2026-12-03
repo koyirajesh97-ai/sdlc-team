@@ -2,8 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
 
+// Suspensions end a lease without consuming the failure retry allowance.
+const chargedAttempts = `attempt - (
+  SELECT COUNT(*) FROM task_attempts AS a
+  WHERE a.tenant = tasks.tenant AND a.task = tasks.id AND a.outcome = 'suspended'
+)`;
+
 const taskColumns = `
-  id, kind, input, output, error, status, attempt,
+  id, kind, input, output, error, status, attempt, checkpoint,
   max_attempts AS maxAttempts, lease_token AS leaseToken,
   lease_expires_at AS leaseExpiresAt, available_at AS availableAt,
   created_at AS createdAt, updated_at AS updatedAt
@@ -44,15 +50,23 @@ export class TaskStore {
     this.#clock = clock;
     this.#db = new DatabaseSync(databasePath, { enableForeignKeyConstraints: true });
     try {
-      this.#db.exec(`
-        PRAGMA busy_timeout = 5000;
-        PRAGMA journal_mode = WAL;
+      this.#db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL');
+      this.#write(() => this.#migrate());
+    } catch (error) {
+      this.#db.close();
+      throw error;
+    }
+  }
+
+  #migrate() {
+    this.#db.exec(`
         CREATE TABLE IF NOT EXISTS tasks (
           tenant TEXT NOT NULL,
           id TEXT NOT NULL,
           kind TEXT NOT NULL,
           input TEXT NOT NULL,
           output TEXT,
+          checkpoint TEXT,
           error TEXT,
           status TEXT NOT NULL CHECK (
             status IN ('queued', 'running', 'succeeded', 'failed', 'cancelled', 'paused')
@@ -80,10 +94,30 @@ export class TaskStore {
           FOREIGN KEY (tenant, dependency) REFERENCES tasks(tenant, id)
         ) STRICT;
         CREATE INDEX IF NOT EXISTS task_dependents ON task_dependencies(tenant, dependency);
+        CREATE INDEX IF NOT EXISTS tasks_kind_recent ON tasks(tenant, kind, created_at DESC, id DESC);
+        CREATE TABLE IF NOT EXISTS task_attempts (
+          tenant TEXT NOT NULL,
+          task TEXT NOT NULL,
+          attempt INTEGER NOT NULL,
+          started_at INTEGER,
+          finished_at INTEGER,
+          outcome TEXT NOT NULL CHECK (outcome IN (
+            'running', 'succeeded', 'retry', 'failed', 'expired', 'cancelled', 'suspended'
+          )),
+          error TEXT,
+          checkpoint TEXT,
+          checkpoint_at INTEGER,
+          PRIMARY KEY (tenant, task, attempt),
+          FOREIGN KEY (tenant, task) REFERENCES tasks(tenant, id)
+        ) STRICT;
+    `);
+    const columns = this.#db.prepare("PRAGMA table_info('tasks')").all();
+    if (!columns.some(({ name }) => name === 'checkpoint')) {
+      this.#db.exec(`
+        ALTER TABLE tasks ADD COLUMN checkpoint TEXT;
+        INSERT INTO task_attempts (tenant, task, attempt, outcome)
+        SELECT tenant, id, attempt, 'running' FROM tasks WHERE status = 'running';
       `);
-    } catch (error) {
-      this.#db.close();
-      throw error;
     }
   }
 
@@ -104,7 +138,13 @@ export class TaskStore {
     const dependsOn = this.#db.prepare(`
       SELECT dependency FROM task_dependencies WHERE tenant = ? AND task = ? ORDER BY dependency
     `).all(tenant, row.id).map(({ dependency }) => dependency);
-    return { ...row, input: JSON.parse(row.input), output: JSON.parse(row.output), dependsOn };
+    return {
+      ...row,
+      input: JSON.parse(row.input),
+      output: JSON.parse(row.output),
+      checkpoint: JSON.parse(row.checkpoint),
+      dependsOn
+    };
   }
 
   create(tenant, { kind, input, idempotencyKey = null, dependsOn = [], maxAttempts = 3 }) {
@@ -164,12 +204,35 @@ export class TaskStore {
     return this.#map(tenant, row);
   }
 
-  list(tenant, { limit = 100 } = {}) {
+  list(tenant, { limit = 100, kind = null } = {}) {
     validateText(tenant, 'tenant');
     validateInteger(limit, 'limit', 1, 500);
+    const ordering = 'ORDER BY created_at DESC, id DESC LIMIT ?';
+    const query = `SELECT ${taskColumns} FROM tasks WHERE tenant = ?`;
+    if (kind === null) {
+      return this.#db.prepare(`${query} ${ordering}`).all(tenant, limit)
+        .map(row => this.#map(tenant, row));
+    }
+    validateText(kind, 'kind');
+    return this.#db.prepare(`${query} AND kind = ? ${ordering}`).all(tenant, kind, limit)
+      .map(row => this.#map(tenant, row));
+  }
+
+  history(tenant, id) {
+    validateText(tenant, 'tenant');
+    validateText(id, 'task ID');
     return this.#db.prepare(`
-      SELECT ${taskColumns} FROM tasks WHERE tenant = ? ORDER BY created_at DESC, id DESC LIMIT ?
-    `).all(tenant, limit).map(row => this.#map(tenant, row));
+      SELECT attempt, started_at AS startedAt, finished_at AS finishedAt,
+             outcome, error, checkpoint, checkpoint_at AS checkpointAt
+      FROM task_attempts WHERE tenant = ? AND task = ? ORDER BY attempt
+    `).all(tenant, id).map(row => ({ ...row, checkpoint: JSON.parse(row.checkpoint) }));
+  }
+
+  #finishAttempt(tenant, id, attempt, outcome, error, now) {
+    this.#db.prepare(`
+      UPDATE task_attempts SET finished_at = ?, outcome = ?, error = ?
+      WHERE tenant = ? AND task = ? AND attempt = ? AND outcome = 'running'
+    `).run(now, outcome, error, tenant, id, attempt);
   }
 
   #cancelDependents(tenant, root, now) {
@@ -194,13 +257,14 @@ export class TaskStore {
       const now = this.#clock();
       const recovered = this.#db.prepare(`
         UPDATE tasks
-        SET status = CASE WHEN attempt >= max_attempts THEN 'failed' ELSE 'queued' END,
+        SET status = CASE WHEN ${chargedAttempts} >= max_attempts THEN 'failed' ELSE 'queued' END,
             error = 'Worker lease expired', available_at = ?, updated_at = ?,
             lease_token = NULL, lease_expires_at = NULL
         WHERE tenant = ? AND status = 'running' AND lease_expires_at <= ?
-        RETURNING id, status
+        RETURNING id, attempt, status
       `).all(now, now, tenant, now);
       for (const task of recovered) {
+        this.#finishAttempt(tenant, task.id, task.attempt, 'expired', 'Worker lease expired', now);
         if (task.status === 'failed') this.#cancelDependents(tenant, task.id, now);
       }
 
@@ -217,11 +281,16 @@ export class TaskStore {
       `).get(tenant, now, kind, kind);
       if (!next) return null;
 
-      this.#db.prepare(`
+      const { attempt } = this.#db.prepare(`
         UPDATE tasks SET status = 'running', attempt = attempt + 1, lease_token = ?,
                          lease_expires_at = ?, updated_at = ?
         WHERE tenant = ? AND id = ?
-      `).run(randomUUID(), now + leaseMs, now, tenant, next.id);
+        RETURNING attempt
+      `).get(randomUUID(), now + leaseMs, now, tenant, next.id);
+      this.#db.prepare(`
+        INSERT INTO task_attempts (tenant, task, attempt, started_at, outcome)
+        VALUES (?, ?, ?, ?, 'running')
+      `).run(tenant, next.id, attempt, now);
       return this.get(tenant, next.id);
     });
   }
@@ -241,6 +310,28 @@ export class TaskStore {
     });
   }
 
+  checkpoint(tenant, id, leaseToken, data) {
+    validateText(tenant, 'tenant');
+    validateText(id, 'task ID');
+    validateText(leaseToken, 'lease token');
+    const value = encode(data, 'checkpoint');
+    return this.#write(() => {
+      const now = this.#clock();
+      const row = this.#db.prepare(`
+        UPDATE tasks SET checkpoint = ?, updated_at = ?
+        WHERE tenant = ? AND id = ? AND status = 'running' AND lease_token = ?
+          AND lease_expires_at > ?
+        RETURNING attempt
+      `).get(value, now, tenant, id, leaseToken, now);
+      if (!row) return false;
+      this.#db.prepare(`
+        UPDATE task_attempts SET checkpoint = ?, checkpoint_at = ?
+        WHERE tenant = ? AND task = ? AND attempt = ?
+      `).run(value, now, tenant, id, row.attempt);
+      return true;
+    });
+  }
+
   complete(tenant, id, leaseToken, output) {
     return this.#finish(tenant, id, leaseToken, { output: encode(output, 'output') });
   }
@@ -250,26 +341,33 @@ export class TaskStore {
     return this.#finish(tenant, id, leaseToken, { error, retryable });
   }
 
-  #finish(tenant, id, leaseToken, { output = null, error = null, retryable = false }) {
+  suspend(tenant, id, leaseToken, reason) {
+    validateText(reason, 'suspension reason', 1_000);
+    return this.#finish(tenant, id, leaseToken, { error: reason, suspend: true });
+  }
+
+  #finish(tenant, id, leaseToken, { output = null, error = null, retryable = false, suspend = false }) {
     validateText(tenant, 'tenant');
     validateText(id, 'task ID');
     validateText(leaseToken, 'lease token');
     return this.#write(() => {
       const now = this.#clock();
       const row = this.#db.prepare(`
-        SELECT attempt, max_attempts FROM tasks
+        SELECT attempt, max_attempts, ${chargedAttempts} AS charged FROM tasks
         WHERE tenant = ? AND id = ? AND status = 'running' AND lease_token = ?
           AND lease_expires_at > ?
       `).get(tenant, id, leaseToken, now);
       if (!row) return null;
-      const retry = error !== null && retryable && row.attempt < row.max_attempts;
-      const status = retry ? 'queued' : error === null ? 'succeeded' : 'failed';
-      const delay = retry ? Math.min(60_000, 1000 * 2 ** (row.attempt - 1)) : 0;
+      const retry = error !== null && retryable && row.charged < row.max_attempts;
+      const status = suspend ? 'paused' : retry ? 'queued' : error === null ? 'succeeded' : 'failed';
+      const outcome = suspend ? 'suspended' : retry ? 'retry' : status;
+      const delay = retry ? Math.min(60_000, 1000 * 2 ** (row.charged - 1)) : 0;
       this.#db.prepare(`
         UPDATE tasks SET status = ?, output = ?, error = ?, available_at = ?, updated_at = ?,
                          lease_token = NULL, lease_expires_at = NULL
         WHERE tenant = ? AND id = ?
       `).run(status, output, error, now + delay, now, tenant, id);
+      this.#finishAttempt(tenant, id, row.attempt, outcome, error, now);
       if (status === 'failed') this.#cancelDependents(tenant, id, now);
       return this.get(tenant, id);
     });
@@ -296,9 +394,13 @@ export class TaskStore {
       const result = this.#db.prepare(`
         UPDATE tasks SET status = ?, updated_at = ?, lease_token = NULL, lease_expires_at = NULL
         WHERE tenant = ? AND id = ? AND status IN (${placeholders})
-      `).run(status, now, tenant, id, ...allowed);
-      if (!result.changes) return null;
-      if (status === 'cancelled') this.#cancelDependents(tenant, id, now);
+        RETURNING attempt
+      `).get(status, now, tenant, id, ...allowed);
+      if (!result) return null;
+      if (status === 'cancelled') {
+        this.#finishAttempt(tenant, id, result.attempt, 'cancelled', null, now);
+        this.#cancelDependents(tenant, id, now);
+      }
       return this.get(tenant, id);
     });
   }
