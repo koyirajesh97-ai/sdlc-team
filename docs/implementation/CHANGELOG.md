@@ -15,4 +15,9 @@
 - Added local projects, append-only decision records, typed project work items, role publication and rollback, and versioned employee records.
 - Added task-specific Git worktree commands, exact-revision CI verification, and verified SQLite snapshots.
 
+## December 3, 2026
+
+- Added manual project work assignments with membership eligibility, revision checks, and preserved history.
+- Added owner-approved import of a completed intake plan into project stories, with one durable receipt per project and intake.
+
 Release acceptance remains open. See the [test report](TEST_REPORT.md) and [remaining work](BLOCKERS.md).

@@ -6,9 +6,9 @@
 
 | State | Count |
 | --- | ---: |
-| TODO | 116 |
+| TODO | 114 |
 | READY | 0 |
-| IN_PROGRESS | 27 |
+| IN_PROGRESS | 29 |
 | DEVELOPER_TESTING | 0 |
 | REVIEW | 0 |
 | QA_TESTING | 0 |
@@ -35,6 +35,8 @@
 | SDLC-026 | Implement multi-project workspaces | IN_PROGRESS | 2026-12-02 | Project-specific execution workspaces and hosted memberships remain open. |
 | SDLC-029 | Implement dependencies and priorities | IN_PROGRESS | 2026-12-02 | Arbitrary inter-item dependency scheduling and automatic handoffs remain open. |
 | SDLC-031 | Implement plain-English idea intake | IN_PROGRESS | 2026-12-02 | Provider output was synthetic and external reference contents were unverified. |
+| SDLC-035 | Implement roadmap and backlog generation | IN_PROGRESS | 2026-12-03 | Roadmap and sprint generation, sourced discovery and live provider acceptance remain open. |
+| SDLC-039 | Implement manual assignments and reassignment | IN_PROGRESS | 2026-12-03 | Owner chat and employee execution routing remain open. |
 | SDLC-049 | Require trusted exact-commit evidence | IN_PROGRESS | 2026-12-02 | Store this evidence on task handoff and enforce independent progression gates. |
 | SDLC-072 | Build organization command center | IN_PROGRESS | 2026-12-02 | Organization command center remains open. |
 | SDLC-078 | Implement mandatory CI quality gates | IN_PROGRESS | 2026-12-02 | Product-level exact-commit gates and enforced branch protection remain open. |

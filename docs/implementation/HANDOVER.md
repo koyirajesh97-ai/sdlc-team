@@ -21,7 +21,7 @@ Set `SDLC_VERIFY_CODEX=1` for the installed Codex CLI smoke. The [test report](T
 ## Resume in dependency order
 
 1. Complete the live OpenAI intake check with an approved key. Verify provider-specific costs before broadening execution past the local estimated allowance.
-2. Connect project work items and approved employee profiles to a durable assignment workflow. Extend local owner access with scoped identities and permissions before hosting.
+2. Connect the persisted project assignments to a durable employee execution workflow and owner chat. Extend local owner access with scoped identities and permissions before hosting.
 3. Connect the task-worktree command and exact-revision verifier to an isolated developer and QA execution pipeline before enabling autonomous repository changes or releases.
 4. Continue the organization, testing, operations and release scenarios in the [master plan](MASTER_PLAN.md).
 

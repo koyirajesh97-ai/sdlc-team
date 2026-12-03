@@ -73,7 +73,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-032 | Implement market and competitor research | TODO | P2 | Product Owner | SDLC-014, SDLC-031 |
 | SDLC-033 | Implement PRDs and acceptance criteria | TODO | P2 | Product Owner | SDLC-031, SDLC-032 |
 | SDLC-034 | Implement feasibility and architecture assessment | TODO | P2 | Product Owner | SDLC-031, SDLC-032 |
-| SDLC-035 | Implement roadmap and backlog generation | TODO | P2 | Product Owner | SDLC-033, SDLC-034 |
+| SDLC-035 | Implement roadmap and backlog generation | IN_PROGRESS | P2 | Product Owner | SDLC-033, SDLC-034 |
 
 ## E08 — Owner chat
 
@@ -82,7 +82,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-036 | Implement employee messaging | TODO | P2 | Product Engineer | SDLC-021, SDLC-081 |
 | SDLC-037 | Implement group and department channels | TODO | P2 | Product Engineer | SDLC-036 |
 | SDLC-038 | Convert instructions into tracked work | TODO | P2 | Product Engineer | SDLC-027, SDLC-036 |
-| SDLC-039 | Implement manual assignments and reassignment | TODO | P2 | Product Engineer | SDLC-021, SDLC-027 |
+| SDLC-039 | Implement manual assignments and reassignment | IN_PROGRESS | P2 | Product Engineer | SDLC-021, SDLC-027 |
 | SDLC-040 | Implement attachments, notifications and approvals | TODO | P2 | Product Engineer | SDLC-036, SDLC-082 |
 
 ## E09 — Developer environments

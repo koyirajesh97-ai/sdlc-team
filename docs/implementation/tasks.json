@@ -1319,23 +1319,33 @@
         "SDLC-034"
       ],
       "assignedRole": "Product Owner",
-      "assignedAgent": null,
+      "assignedAgent": "engine",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement roadmap and backlog generation.",
         "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/work-items.mjs",
+        "platform/work-item-api.mjs",
+        "platform/public/plan-project.js"
+      ],
       "testRequirements": [
         "Run a sample product idea and inspect traceable decisions, source links and resulting work records."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: A completed plan imports as stories with acceptance criteria. A repeat returns the same story IDs. Cross-tenant, incomplete and archived requests are rejected; failures roll back the entire batch. Chromium verifies the explicit owner import and duplicate prevention."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#project-workflow-increment"
+      ],
+      "commitSha": "1bb7e33cf1c00e7912d0a71a648abb5c633e15c3",
+      "blockers": [
+        "Roadmap and sprint generation, sourced discovery and live provider acceptance remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-036",
@@ -1434,23 +1444,35 @@
         "SDLC-027"
       ],
       "assignedRole": "Product Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement manual assignments and reassignment.",
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/work-items.mjs",
+        "platform/organization-api.mjs",
+        "platform/public/project-work.js",
+        "platform/public/organization.js"
+      ],
       "testRequirements": [
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Unit tests assign, reassign and clear using current revisions and reject outsiders, other tenants, employees on leave and offboarded members. Chromium verifies assignment, availability and clearing."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#project-workflow-increment",
+        "https://github.com/koyirajesh97-ai/sdlc-team/actions/runs/47135064717"
+      ],
+      "commitSha": "7e6e03ad59a63bcb230546c68ec7ba6216a7d4ee",
+      "blockers": [
+        "Owner chat and employee execution routing remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-040",
