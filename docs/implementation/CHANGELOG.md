@@ -20,4 +20,6 @@
 - Added manual project work assignments with membership eligibility, revision checks, and preserved history.
 - Added owner-approved import of a completed intake plan into project stories, with one durable receipt per project and intake.
 
+- Added same-project work-item prerequisites with cycle rejection and revisioned history. Starting or completing dependent work requires completed prerequisites.
+
 Release acceptance remains open. See the [test report](TEST_REPORT.md) and [remaining work](BLOCKERS.md).

@@ -2,13 +2,13 @@
 
 <!-- Generated from tasks.json by scripts/implementation-tracker.mjs. -->
 
-13 of 160 tasks are done. 4 additional tasks have recorded verification.
+14 of 160 tasks are done. 4 additional tasks have recorded verification.
 
 | State | Count |
 | --- | ---: |
 | TODO | 114 |
 | READY | 0 |
-| IN_PROGRESS | 29 |
+| IN_PROGRESS | 28 |
 | DEVELOPER_TESTING | 0 |
 | REVIEW | 0 |
 | QA_TESTING | 0 |
@@ -16,7 +16,7 @@
 | BLOCKED | 0 |
 | FAILED | 0 |
 | VERIFIED | 4 |
-| DONE | 13 |
+| DONE | 14 |
 
 ## Active work
 
@@ -33,7 +33,6 @@
 | SDLC-022 | Implement hiring and staffing workflows | IN_PROGRESS | 2026-12-02 | Budgeted HR proposals, gap analysis and onboarding workflows remain open. |
 | SDLC-025 | Implement employee history and performance records | IN_PROGRESS | 2026-12-02 | Performance evidence needs verified worker outcomes and usage. |
 | SDLC-026 | Implement multi-project workspaces | IN_PROGRESS | 2026-12-02 | Project-specific execution workspaces and hosted memberships remain open. |
-| SDLC-029 | Implement dependencies and priorities | IN_PROGRESS | 2026-12-02 | Arbitrary inter-item dependency scheduling and automatic handoffs remain open. |
 | SDLC-031 | Implement plain-English idea intake | IN_PROGRESS | 2026-12-02 | Provider output was synthetic and external reference contents were unverified. |
 | SDLC-035 | Implement roadmap and backlog generation | IN_PROGRESS | 2026-12-03 | Roadmap and sprint generation, sourced discovery and live provider acceptance remain open. |
 | SDLC-039 | Implement manual assignments and reassignment | IN_PROGRESS | 2026-12-03 | Owner chat and employee execution routing remain open. |

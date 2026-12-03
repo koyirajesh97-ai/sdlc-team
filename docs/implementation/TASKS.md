@@ -62,7 +62,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-026 | Implement multi-project workspaces | IN_PROGRESS | P2 | Delivery Manager | SDLC-081 |
 | SDLC-027 | Implement epics, stories, tasks and defects | DONE | P2 | Delivery Manager | SDLC-026 |
 | SDLC-028 | Implement Kanban boards, sprints and roadmaps | TODO | P2 | Delivery Manager | SDLC-027 |
-| SDLC-029 | Implement dependencies and priorities | IN_PROGRESS | P2 | Delivery Manager | SDLC-027 |
+| SDLC-029 | Implement dependencies and priorities | DONE | P2 | Delivery Manager | SDLC-027 |
 | SDLC-030 | Implement project memory and decisions | VERIFIED | P2 | Delivery Manager | SDLC-026 |
 
 ## E07 — Product discovery
