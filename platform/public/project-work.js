@@ -139,7 +139,56 @@ function prerequisiteControls(item, items, names) {
   return panel;
 }
 
-function render(items, transitions, assignees) {
+function skillControls(item, activeSkills) {
+  const pins = item.skillVersions ?? [];
+  if (!pins.length && !activeSkills.length) return null;
+  const panel = document.createElement('details');
+  panel.append(node('summary', 'Pinned skills'));
+  const list = document.createElement('ul');
+  const available = new Map(activeSkills.map(({ id, version }) => [id, version]));
+  async function save(session, projectId, skillVersions) {
+    await request(session, projectId, `/${item.id}`, 'PATCH', { revision: item.revision, skillVersions });
+    return 'Work item skill versions updated.';
+  }
+
+  for (const { id, version } of pins) {
+    const label = `${id} · v${version}`;
+    const row = node('li', available.get(id) === version ? label : label + ' (previous version)');
+    const remove = node('button', 'Unpin');
+    remove.type = 'button';
+    remove.className = 'secondary';
+    remove.setAttribute('aria-label', `Unpin ${id}`);
+    remove.addEventListener('click', () => mutate(remove,
+      (session, projectId) => save(session, projectId, pins.filter((pin) => pin.id !== id))));
+    row.append(remove);
+    list.append(row);
+  }
+  if (pins.length) panel.append(list);
+
+  const candidates = activeSkills.filter(({ id, version }) => !pins.some((pin) => pin.id === id && pin.version === version));
+  if (candidates.length) {
+    const controls = document.createElement('div');
+    controls.className = 'form-row';
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', `Skill for ${item.title}`);
+    select.append(new Option('Choose a published version', ''),
+      ...candidates.map(({ id, version }) => new Option(`${id} · v${version}`, id)));
+    const add = node('button', 'Pin skill version');
+    add.type = 'button';
+    add.className = 'secondary';
+    add.disabled = true;
+    select.addEventListener('change', () => { add.disabled = !select.value; });
+    add.addEventListener('click', () => mutate(add, (session, projectId) => {
+      const id = select.value;
+      return save(session, projectId, [...pins.filter((pin) => pin.id !== id), { id, version: available.get(id) }]);
+    }));
+    controls.append(select, add);
+    panel.append(controls);
+  }
+  return panel;
+}
+
+function render(items, transitions, assignees, activeSkills) {
   const names = new Map(items.map(({ id, title }) => [id, title]));
   parents = items;
   renderParents();
@@ -175,6 +224,8 @@ function render(items, transitions, assignees) {
     if (assignees.length || assignedId) row.append(assignmentControls(item, assignees, assignedId));
     const prerequisites = prerequisiteControls(item, items, names);
     if (prerequisites) row.append(prerequisites);
+    const pins = skillControls(item, activeSkills);
+    if (pins) row.append(pins);
     const session = connection;
     const currentProject = project;
     if (item.kind !== 'epic') {
@@ -191,8 +242,8 @@ async function load() {
   const projectId = project;
   if (!session || !projectId || !panel.open) return;
   const requested = ++revision;
-  const { items, transitions, assignees = [] } = await request(session, projectId);
-  if (connection === session && project === projectId && revision === requested) render(items, transitions, assignees);
+  const { items, transitions, assignees = [], activeSkills = [] } = await request(session, projectId);
+  if (connection === session && project === projectId && revision === requested) render(items, transitions, assignees, activeSkills);
 }
 
 function refresh() {
@@ -204,6 +255,7 @@ function refresh() {
 }
 
 panel.addEventListener('toggle', refresh);
+document.addEventListener('sdlc-skills-changed', refresh);
 document.addEventListener('sdlc-project-work-changed', (event) => {
   if (event.detail?.source !== 'work-items') refresh();
 });

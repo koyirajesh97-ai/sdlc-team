@@ -133,7 +133,7 @@ export function createIntakeServer({ store, ownerToken, budget, incidents, proje
       const workspaceResponse = await routeProjects({ ...route, projects, searchParams })
         ?? await routeHandoff({ ...route, handoffs, handoffProjectId, items })
         ?? await routeAcceptance({ ...route, acceptance, items })
-        ?? await routeWorkItems({ ...route, items, employees, searchParams })
+        ?? await routeWorkItems({ ...route, items, employees, skills, searchParams })
         ?? await routePlanning({ ...route, planning })
         ?? await routeProjectChat({ ...route, chat, searchParams })
         ?? await routeProjectActivity({ ...route, activity, searchParams })

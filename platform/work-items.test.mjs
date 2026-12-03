@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { ProjectRegistry } from './projects.mjs';
 import { EmployeeStore } from './employees.mjs';
 import { INTAKE_KIND } from './intake.mjs';
+import { SkillRegistry } from './skills-registry.mjs';
 import { TaskStore } from './store.mjs';
 import { WorkItemConflictError, WorkItemRegistry } from './work-items.mjs';
 
@@ -43,7 +44,8 @@ test('creates durable epics, stories, tasks and bugs with scoped hierarchy filte
   });
   assert.deepEqual(epic, {
     id: epic.id, projectId, parentId: null, kind: 'epic', title: 'Catalog', description: '',
-    acceptanceCriteria: [], priority: 'normal', state: 'todo', revision: 1, createdAt: 1, updatedAt: 1, assignedEmployeeId: null, assignedEmployeeName: null, dependsOn: [],
+    acceptanceCriteria: [], priority: 'normal', state: 'todo', revision: 1, createdAt: 1, updatedAt: 1,
+    assignedEmployeeId: null, assignedEmployeeName: null, dependsOn: [], skillVersions: [],
   });
   assert.deepEqual(story.acceptanceCriteria, ['A known title is returned.']);
   const reopened = open();
@@ -177,7 +179,7 @@ test('assignment requires available project membership and preserves the offboar
     [null, replacement.id, member.id, null]);
 });
 
-test('additive assignment migration keeps existing work items and event history', (t) => {
+test('additive assignment and skill migration keeps existing work items and event history', (t) => {
   const { path, projects, open } = fixture(t);
   const { id: projectId } = projects.create('owner', { name: 'Existing project' });
   const items = open();
@@ -187,13 +189,17 @@ test('additive assignment migration keeps existing work items and event history'
     legacy.exec(`
       ALTER TABLE project_work_items DROP COLUMN assigned_employee_id;
       ALTER TABLE project_work_items DROP COLUMN assigned_employee_name;
+      ALTER TABLE project_work_items DROP COLUMN skill_versions;
+      UPDATE project_work_item_events SET snapshot = json_remove(snapshot, '$.skillVersions');
     `);
   } finally {
     legacy.close();
   }
   const migrated = open();
   assert.deepEqual(migrated.get('owner', projectId, task.id), task);
-  assert.equal(migrated.listEvents('owner', projectId, task.id)[0].type, 'created');
+  const [event] = migrated.listEvents('owner', projectId, task.id);
+  assert.equal(event.type, 'created');
+  assert.deepEqual(event.snapshot, task);
 });
 
 const plan = {
@@ -345,4 +351,72 @@ test('dependency edges roll back when their revision event fails', (t) => {
   `);
   assert.throws(() => registry.update('owner', projectId, follow.id, 1, { dependsOn: [lead.id] }), /Cannot write event/);
   assert.deepEqual(registry.get('owner', projectId, follow.id), follow);
+});
+
+test('pins exact tenant skill versions and preserves history across publishing and rollback', (t) => {
+  const { path, projects, open, connections } = fixture(t);
+  const project = projects.create('owner', { name: 'Release notes' });
+  const items = open();
+  const skills = new SkillRegistry(path);
+  connections.push(skills);
+  const task = items.create('owner', project.id, { kind: 'task', title: 'Write release notes' });
+  const skillId = 'release-notes';
+  const source = '# Release notes\n\nInclude verified changes.';
+  const first = { id: skillId, version: 1 };
+  const second = { id: skillId, version: 2 };
+  const setPins = (revision, skillVersions, registry = items) =>
+    registry.update('owner', project.id, task.id, revision, { skillVersions });
+
+  skills.createDraft('other-tenant', skillId, 0, source);
+  skills.evaluate('other-tenant', skillId, 1, 1);
+  skills.publish('other-tenant', skillId, 2, 1);
+  assert.throws(() => setPins(task.revision, [first]), WorkItemConflictError);
+  skills.createDraft('owner', skillId, 0, source);
+  assert.throws(() => setPins(task.revision, [first]), WorkItemConflictError);
+  skills.evaluate('owner', skillId, 1, 1);
+  assert.throws(() => setPins(task.revision, [first]), WorkItemConflictError);
+  skills.publish('owner', skillId, 2, 1);
+  const pinned = setPins(task.revision, [first]);
+  assert.deepEqual(pinned.skillVersions, [first]);
+  assert.equal(items.update('other-tenant', project.id, task.id, pinned.revision, { skillVersions: [first] }), null);
+  assert.throws(() => setPins(task.revision, [], open()), WorkItemConflictError);
+
+  skills.createDraft('owner', skillId, 3, '# Release notes\n\nInclude verified dates.');
+  skills.evaluate('owner', skillId, 4, 2);
+  skills.publish('owner', skillId, 5, 2);
+  assert.deepEqual(open().get('owner', project.id, task.id).skillVersions, [first]);
+  const retained = setPins(pinned.revision, [first]);
+  const updated = items.update('owner', project.id, task.id, retained.revision, { title: 'Update release notes' });
+  assert.deepEqual(updated.skillVersions, [first]);
+  const changed = setPins(updated.revision, [second]);
+  assert.deepEqual(changed.skillVersions, [second]);
+  assert.throws(() => setPins(changed.revision, [first]), WorkItemConflictError);
+  skills.rollback('owner', skillId, 6, 1);
+  const retainedAfterRollback = setPins(changed.revision, [second]);
+  assert.deepEqual(retainedAfterRollback.skillVersions, [second]);
+  const started = items.transition('owner', project.id, task.id, retainedAfterRollback.revision, 'in_progress');
+  assert.deepEqual(started.skillVersions, [second]);
+  const cleared = setPins(started.revision, []);
+  assert.throws(() => setPins(cleared.revision, [second]), WorkItemConflictError);
+  const restored = setPins(cleared.revision, [first]);
+
+  assert.deepEqual(restored.skillVersions, [first]);
+  assert.deepEqual(items.list('owner', project.id)[0].skillVersions, [first]);
+  assert.deepEqual(open().listEvents('owner', project.id, task.id).map(({ snapshot }) => snapshot.skillVersions),
+    [[first], [], [second], [second], [second], [first], [first], [first], []]);
+});
+
+test('rejects malformed pins and reports unavailable skill registries without a partial edit', (t) => {
+  const { projects, open } = fixture(t);
+  const { id: projectId } = projects.create('owner', { name: 'Release notes' });
+  const items = open();
+  const task = items.create('owner', projectId, { kind: 'task', title: 'Write release notes' });
+  const pin = { id: 'release-notes', version: 1 };
+  const update = (skillVersions) =>
+    items.update('owner', projectId, task.id, task.revision, { title: 'Lost edit', skillVersions });
+  for (const invalid of [null, [pin, pin], [{ id: pin.id, version: '1' }], [{ ...pin, permission: true }]]) {
+    assert.throws(() => update(invalid), TypeError);
+  }
+  assert.throws(() => update([pin]), WorkItemConflictError);
+  assert.deepEqual(items.get('owner', projectId, task.id), task);
 });

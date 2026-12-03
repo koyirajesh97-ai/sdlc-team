@@ -154,3 +154,5 @@ Open **Manual QA and UAT evidence** inside a verified handoff to submit the outc
 
 - `GET /api/projects/:id/work-items/:itemId/handoff` returns the latest receipt. POST accepts `{expectedRevision,commitSha,runId}` and independently checks the configured workflow and required jobs.
 - `GET` or `POST /api/projects/:id/work-items/:itemId/acceptance/qa` and `/acceptance/uat` read or write the manual record. QA uses `criteriaResults` with zero-based criterion indices and `passed` or `failed` outcomes. Records are immutable for one revision. A revised work item needs renewed CI verification and acceptance.
+
+In each work item, open **Pinned skills** to pin a currently published version. Publishing or restoring a different version leaves existing work pinned. Owners can explicitly replace or clear a pin. Work-item history records the selected versions, and a pin change advances the work-item revision. The API accepts `{revision, skillVersions: [{id,version}]}` on the work-item PATCH route.

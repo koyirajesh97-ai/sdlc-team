@@ -21,7 +21,8 @@ const columns = `
   id, project_id AS projectId, parent_id AS parentId, kind, title, description,
   acceptance_criteria AS acceptanceCriteria, priority, state, revision,
   created_at AS createdAt, updated_at AS updatedAt,
-  assigned_employee_id AS assignedEmployeeId, assigned_employee_name AS assignedEmployeeName
+  assigned_employee_id AS assignedEmployeeId, assigned_employee_name AS assignedEmployeeName,
+  skill_versions AS skillVersions
 `;
 
 function text(value, label, maximum, allowEmpty = false) {
@@ -66,6 +67,22 @@ function dependenciesOf(value) {
   return [...new Set(Array.from(value, (id) => identifier(id, 'prerequisite work item ID')))].sort();
 }
 
+function skillVersionsOf(value) {
+  if (!Array.isArray(value) || value.length > 40) throw new TypeError('Invalid work item skill versions.');
+  const ids = new Set();
+  return Array.from(value, (pin) => {
+    if (
+      !pin || typeof pin !== 'object' || Array.isArray(pin) || Object.keys(pin).length !== 2 ||
+      !Object.hasOwn(pin, 'id') || !Object.hasOwn(pin, 'version') ||
+      typeof pin.id !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/.test(pin.id) || ids.has(pin.id)
+    ) {
+      throw new TypeError('Use one exact version per work item skill.');
+    }
+    ids.add(pin.id);
+    return { id: pin.id, version: positiveInteger(pin.version, 'work item skill version') };
+  });
+}
+
 const dependencyColumn = `(
   SELECT json_group_array(prerequisite_id ORDER BY prerequisite_id)
   FROM project_work_item_dependencies AS d
@@ -79,6 +96,7 @@ function itemRow(row, dependencies) {
     ...row,
     acceptanceCriteria: JSON.parse(row.acceptanceCriteria),
     dependsOn: dependencies ?? JSON.parse(row.dependsOn),
+    skillVersions: JSON.parse(row.skillVersions),
   };
 }
 
@@ -136,6 +154,7 @@ export class WorkItemRegistry {
           updated_at INTEGER NOT NULL,
           assigned_employee_id TEXT,
           assigned_employee_name TEXT,
+          skill_versions TEXT NOT NULL DEFAULT '[]',
           PRIMARY KEY (tenant, project_id, id),
           FOREIGN KEY (tenant, project_id) REFERENCES projects(tenant, id),
           FOREIGN KEY (tenant, project_id, parent_id) REFERENCES project_work_items(tenant, project_id, id)
@@ -184,6 +203,9 @@ export class WorkItemRegistry {
         }
         if (!existingColumns.has('assigned_employee_name')) {
           this.#db.exec('ALTER TABLE project_work_items ADD COLUMN assigned_employee_name TEXT');
+        }
+        if (!existingColumns.has('skill_versions')) {
+          this.#db.exec("ALTER TABLE project_work_items ADD COLUMN skill_versions TEXT NOT NULL DEFAULT '[]'");
         }
       });
     } catch (error) {
@@ -377,9 +399,10 @@ export class WorkItemRegistry {
   }
 
   update(tenant, projectId, id, expectedRevision, {
-    title, description, priority, acceptanceCriteria, assignedEmployeeId, dependsOn,
+    title, description, priority, acceptanceCriteria, assignedEmployeeId, dependsOn, skillVersions,
   }) {
-    if ([title, description, priority, acceptanceCriteria, assignedEmployeeId, dependsOn].every((value) => value === undefined)) {
+    if ([title, description, priority, acceptanceCriteria, assignedEmployeeId, dependsOn, skillVersions]
+      .every((value) => value === undefined)) {
       throw new TypeError('Provide work item changes.');
     }
     const newTitle = title === undefined ? null : text(title, 'work item title', 160);
@@ -387,21 +410,43 @@ export class WorkItemRegistry {
     const newPriority = priority === undefined ? null : priorityOf(priority);
     const newCriteria = acceptanceCriteria === undefined ? null : criteriaOf(acceptanceCriteria);
     const dependencies = dependsOn === undefined ? null : dependenciesOf(dependsOn);
+    const newPins = skillVersions === undefined ? null : skillVersionsOf(skillVersions);
     return this.#mutate(tenant, projectId, id, expectedRevision, (item, now) => {
       const assignee = assignedEmployeeId === undefined
         ? { id: item.assignedEmployeeId, name: item.assignedEmployeeName }
         : this.#assignee(tenant, projectId, assignedEmployeeId);
+      if (newPins) this.#checkSkillVersions(tenant, item.skillVersions, newPins);
       if (dependencies) this.#replaceDependencies(tenant, projectId, id, dependencies, item.state);
       const row = this.#db.prepare(`
         UPDATE project_work_items
         SET title = COALESCE(?, title), description = COALESCE(?, description),
           priority = COALESCE(?, priority), acceptance_criteria = COALESCE(?, acceptance_criteria),
-          assigned_employee_id = ?, assigned_employee_name = ?, revision = revision + 1, updated_at = ?
+          assigned_employee_id = ?, assigned_employee_name = ?, skill_versions = COALESCE(?, skill_versions),
+          revision = revision + 1, updated_at = ?
         WHERE tenant = ? AND project_id = ? AND id = ?
         RETURNING ${columns}
-      `).get(newTitle, newDescription, newPriority, newCriteria, assignee?.id ?? null, assignee?.name ?? null, now, tenant, projectId, id);
+      `).get(newTitle, newDescription, newPriority, newCriteria, assignee?.id ?? null, assignee?.name ?? null,
+        newPins ? JSON.stringify(newPins) : null, now, tenant, projectId, id);
       return this.#record(tenant, itemRow(row, dependencies ?? item.dependsOn), 'updated');
     });
+  }
+
+  #checkSkillVersions(tenant, current, requested) {
+    const existing = new Map(current.map(({ id, version }) => [id, version]));
+    const added = requested.filter(({ id, version }) => existing.get(id) !== version);
+    if (!added.length) return;
+    const unavailable = () => new WorkItemConflictError('Choose a skill version currently published in this organization.');
+    if (!this.#db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'skill_events'").get()) {
+      throw unavailable();
+    }
+    const published = this.#db.prepare(`
+      SELECT 1 FROM skills AS s JOIN skill_events AS e
+        ON e.tenant = s.tenant AND e.skill_id = s.id AND e.version = s.active_version
+      WHERE s.tenant = ? AND s.id = ? AND s.active_version = ? AND e.action = 'published'
+    `);
+    for (const { id, version } of added) {
+      if (!published.get(tenant, id, version)) throw unavailable();
+    }
   }
 
   transition(tenant, projectId, id, expectedRevision, state) {
@@ -455,7 +500,7 @@ export class WorkItemRegistry {
       WHERE tenant = ? AND project_id = ? AND item_id = ? AND revision < ?
       ORDER BY revision DESC LIMIT ?
     `).all(tenant, projectId, id, cursor, bound).map((event) => ({
-      ...event, snapshot: { dependsOn: [], ...JSON.parse(event.snapshot) },
+      ...event, snapshot: { dependsOn: [], skillVersions: [], ...JSON.parse(event.snapshot) },
     }));
   }
 

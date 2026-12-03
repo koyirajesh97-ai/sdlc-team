@@ -5,7 +5,7 @@ const result = (status, data) => ({ status, data });
 const missing = () => result(404, { error: 'Project or work item not found.' });
 const importPath = /^\/api\/projects\/([\w-]{1,128})\/work-items\/import-intake$/;
 
-export async function routeWorkItems({ items, employees, tenant, pathname, method, readJson, searchParams }) {
+export async function routeWorkItems({ items, employees, skills, tenant, pathname, method, readJson, searchParams }) {
   if (!items) return null;
   try {
     const promotion = importPath.exec(pathname);
@@ -22,7 +22,9 @@ export async function routeWorkItems({ items, employees, tenant, pathname, metho
         kind: searchParams.get('kind') ?? undefined, state: searchParams.get('state') ?? undefined,
       });
       return list ? result(200, { items: list, transitions: workItemTransitions,
-        assignees: employees ? items.assignees(tenant, projectId) : [] }) : missing();
+        assignees: employees ? items.assignees(tenant, projectId) : [],
+        activeSkills: skills?.list(tenant).filter(({ activeVersion }) => activeVersion)
+          .map(({ id, activeVersion }) => ({ id, version: activeVersion })) ?? [] }) : missing();
     }
     if (!id && method === 'POST') {
       const created = items.create(tenant, projectId, await readJson());

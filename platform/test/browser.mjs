@@ -270,9 +270,14 @@ try {
   await page.getByText('Skill draft passed static validation.', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Publish skill draft' }).click();
   await page.getByText('Skill version published.', { exact: true }).waitFor();
+  await item.getByText('Pinned skills', { exact: true }).click();
+  await item.getByLabel('Skill for Plan the library import').selectOption({ label: 'catalog-check · v2' });
+  await item.getByRole('button', { name: 'Pin skill version', exact: true }).click();
+  await page.getByText('Work item skill versions updated.', { exact: true }).waitFor();
   await page.getByText('Skill publication history', { exact: true }).click();
   await page.getByRole('button', { name: 'Restore skill version 1', exact: true }).click();
   await page.getByText('Restored skill version 1.', { exact: true }).waitFor();
+  await item.getByText('catalog-check · v2 (previous version)', { exact: false }).waitFor({ state: 'attached' });
 
   await page.locator('#decision-project').selectOption(qualityProject.id);
   const qualityItem = page.locator('#project-work-items > li').filter({
@@ -296,7 +301,7 @@ try {
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await page.getByLabel('Owner token').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, prerequisites, assignment, roles, employees, sprints, roadmap, conversations, activity, skill versions, CI handoff, and manual acceptance evidence');
+  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, prerequisites, assignment, roles, employees, sprints, roadmap, conversations, activity, pinned skill versions, CI handoff, and manual acceptance evidence');
 } finally {
   await browser?.close();
   await stop?.();

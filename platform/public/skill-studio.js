@@ -42,7 +42,10 @@ async function mutate(button, operation) {
     const message = await operation(current);
     if (current !== connection) return;
     await load();
-    if (current === connection) status.textContent = message;
+    if (current === connection) {
+      status.textContent = message;
+      document.dispatchEvent(new Event('sdlc-skills-changed'));
+    }
   } catch (error) {
     if (current === connection) status.textContent = error.message;
   } finally {
