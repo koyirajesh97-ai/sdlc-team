@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Product intake · SDLC Team</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header><p class="brand">SDLC Team</p></header>
+  <main>
+    <h1>Product intake</h1>
+    <section id="access" aria-labelledby="connection-heading">
+      <h2 id="connection-heading">Local owner access</h2>
+      <form id="access-form">
+        <label for="token">Owner token</label>
+        <div class="form-row">
+          <input id="token" type="password" required autocomplete="off" minlength="32" maxlength="256">
+          <button type="submit">Connect</button>
+        </div>
+      </form>
+    </section>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <div id="workspace" hidden>
+      <section aria-labelledby="submit-heading">
+        <div class="section-heading">
+          <h2 id="submit-heading">Submit a product idea</h2>
+          <button id="disconnect" type="button" class="secondary">Disconnect</button>
+        </div>
+        <p id="provider-paused" role="status" hidden>Provider planning is paused. Queued ideas will wait until the service starts with an OpenAI credential.</p>
+        <form id="idea-form">
+          <label for="idea">Describe what to build and who will use it</label>
+          <textarea id="idea" rows="4" maxlength="4000" required></textarea>
+          <details class="reference-fields">
+            <summary>Add a reference</summary>
+            <label for="reference-title">Reference title</label>
+            <input id="reference-title" maxlength="160">
+            <label for="reference-url">Public HTTPS reference URL</label>
+            <input id="reference-url" type="url" maxlength="2048">
+            <p class="muted">References are preserved as supplied. The planner does not fetch them.</p>
+          </details>
+          <p class="muted">The configured OpenAI model receives this description when planning starts.</p>
+          <button type="submit">Generate product plan</button>
+        </form>
+      </section>
+      <div class="columns">
+        <section aria-labelledby="history-heading">
+          <h2 id="history-heading">Submitted ideas</h2>
+          <ul id="tasks"></ul>
+        </section>
+        <section aria-labelledby="plan-heading">
+          <h2 id="plan-heading">Product plan</h2>
+          <div id="plan"></div>
+        </section>
+      </div>
+      <details id="intake-operations" class="backlog operations">
+        <summary>Intake operations</summary>
+        <p id="operations-status" role="status"></p>
+        <p id="operations-spending"></p>
+        <h3>Incidents</h3>
+        <ul id="operations-incidents"></ul>
+      </details>
+      <details id="organization" class="backlog operations">
+        <summary>Organization</summary>
+        <p id="organization-status" role="status"></p>
+        <div class="columns organization-columns">
+          <section aria-labelledby="project-heading">
+            <h3 id="project-heading">Projects and decisions</h3>
+            <form id="create-project">
+              <label for="project-name">Project name</label>
+              <input id="project-name" name="name" maxlength="160" required>
+              <label for="project-description">Description</label>
+              <textarea id="project-description" name="description" rows="2" maxlength="4000"></textarea>
+              <button type="submit">Create project</button>
+            </form>
+            <form id="project-decision">
+              <label for="decision-project">Project</label>
+              <select id="decision-project" name="projectId" required></select>
+              <label for="decision-title">Decision title</label>
+              <input id="decision-title" name="title" maxlength="160" required>
+              <label for="decision-body">Decision</label>
+              <textarea id="decision-body" name="body" rows="3" maxlength="8000" required></textarea>
+              <button type="submit">Record decision</button>
+            </form>
+            <ul id="decisions"></ul>
+            <details id="project-work" hidden>
+              <summary>Project work items</summary>
+              <p id="work-item-status" role="status"></p>
+              <form id="work-item-form">
+                <label for="work-title">Work item title</label>
+                <input id="work-title" name="title" maxlength="160" required>
+                <div class="form-row">
+                  <div>
+                    <label for="work-kind">Kind</label>
+                    <select id="work-kind" name="kind">
+                      <option value="task">Task</option><option value="story">Story</option>
+                      <option value="epic">Epic</option><option value="bug">Bug</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="work-priority">Priority</label>
+                    <select id="work-priority" name="priority">
+                      <option value="normal">Normal</option><option value="low">Low</option>
+                      <option value="high">High</option><option value="urgent">Urgent</option>
+                    </select>
+                  </div>
+                </div>
+                <label for="work-parent">Parent work item</label>
+                <select id="work-parent" name="parentId"><option value="">No parent</option></select>
+                <label for="work-description">Work item description</label>
+                <textarea id="work-description" name="description" rows="2" maxlength="4000"></textarea>
+                <label for="work-criteria">Acceptance criteria, one per line</label>
+                <textarea id="work-criteria" name="criteria" rows="2" maxlength="4000"></textarea>
+                <button type="submit">Create work item</button>
+              </form>
+              <ul id="project-work-items"></ul>
+            </details>
+            <details id="project-planning" hidden>
+              <summary>Sprints and roadmap</summary>
+            </details>
+            <details id="project-chat" hidden>
+              <summary>Project conversations</summary>
+              <p id="chat-status" role="status"></p>
+              <form id="chat-thread-form">
+                <label for="chat-title">Conversation title</label>
+                <input id="chat-title" name="title" maxlength="160" required>
+                <button type="submit">Start conversation</button>
+              </form>
+              <label for="chat-thread-picker">Conversation</label>
+              <select id="chat-thread-picker"></select>
+              <form id="chat-message-form" hidden>
+                <label for="chat-body">Owner message</label>
+                <textarea id="chat-body" name="body" maxlength="8000" rows="3" required></textarea>
+                <button type="submit">Post message</button>
+              </form>
+              <ul id="chat-messages"></ul>
+            </details>
+            <details id="project-activity" hidden>
+              <summary>Project activity</summary>
+              <p id="project-activity-status" role="status"></p>
+              <button id="project-activity-refresh" type="button" class="secondary">Refresh activity</button>
+              <ul id="project-activity-events"></ul>
+              <button id="project-activity-more" type="button" class="secondary" hidden>Older events</button>
+            </details>
+          </section>
+          <section aria-labelledby="roles-heading">
+            <h3 id="roles-heading">Roles and hiring</h3>
+            <form id="role-draft">
+              <label for="role-id">Role ID</label>
+              <input id="role-id" name="roleId" pattern="[a-z0-9\-]+" maxlength="64" required>
+              <label for="role-name">Role name</label>
+              <input id="role-name" name="name" maxlength="120" required>
+              <label for="role-department">Department</label>
+              <input id="role-department" name="department" maxlength="100" required>
+              <label for="role-responsibilities">Responsibilities, one per line</label>
+              <textarea id="role-responsibilities" name="responsibilities" rows="3" maxlength="4000" required></textarea>
+              <button type="submit">Save role draft</button>
+            </form>
+            <ul id="roles"></ul>
+            <form id="employee-hire">
+              <label for="employee-name">Employee name</label>
+              <input id="employee-name" name="name" maxlength="100" required>
+              <label for="employee-role">Published role</label>
+              <select id="employee-role" name="roleId" required></select>
+              <label for="employee-project">Initial project (optional)</label>
+              <select id="employee-project" name="projectId"><option value="">No project</option></select>
+              <button type="submit">Hire employee</button>
+            </form>
+            <ul id="employees"></ul>
+          </section>
+        </div>
+      </details>
+      <details id="skill-studio" class="backlog operations">
+        <summary>Skill drafts</summary>
+        <p id="skill-status" role="status"></p>
+        <form id="skill-form">
+          <label for="skill-id">Skill ID</label>
+          <input id="skill-id" maxlength="128" required>
+          <div class="columns organization-columns">
+            <div>
+              <label for="skill-content">Skill Markdown</label>
+              <textarea id="skill-content" rows="9" maxlength="65536" required></textarea>
+            </div>
+            <div>
+              <p>Source preview</p>
+              <pre id="skill-preview"></pre>
+            </div>
+          </div>
+          <button type="submit">Save skill draft</button>
+        </form>
+        <ul id="skill-versions"></ul>
+      </details>
+      <details id="implementation-backlog" class="backlog">
+        <summary>Implementation backlog</summary>
+        <p id="implementation-summary" role="status"></p>
+        <button type="button" class="secondary" id="implementation-reload">Refresh backlog</button>
+        <div id="implementation-filters" hidden>
+          <div class="backlog-filters">
+            <div>
+              <label for="implementation-search">Search tasks</label>
+              <input id="implementation-search" type="search">
+            </div>
+            <div>
+              <label for="implementation-state">Task state</label>
+              <select id="implementation-state"></select>
+            </div>
+          </div>
+          <p id="implementation-match-count" class="muted" role="status"></p>
+          <ol id="implementation-tasks"></ol>
+        </div>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,5 @@
+interface:
+  display_name: SDLC Project Intake
+  short_description: Submit an idea or check the status of a saved intake.
+policy:
+  allow_implicit_invocation: false

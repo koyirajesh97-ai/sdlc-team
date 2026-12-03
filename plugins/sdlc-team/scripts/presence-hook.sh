@@ -4,16 +4,16 @@
 # Events handled (only in projects with a docs/sdlc/ folder):
 #   SessionStart / SessionEnd   -> {"type":"session"} in activity.jsonl (office opens / closes)
 #   Notification                -> {"type":"notification"} (permission / input needed = waiting on you)
-#   UserPromptSubmit            -> {"type":"user_message"} (you replied in Claude Code; first 200 chars)
+#   UserPromptSubmit            -> {"type":"user_message"} (you replied in Claude Code)
 #   Stop                        -> {"type":"turn","data":{"state":"end"}} (delivery lead finished a turn)
-#   Stop / SubagentStop during an open meeting -> {"type":"transcript"} with what was said (a "Says:" line,
+#   Opt-in Stop / SubagentStop during an open meeting -> {"type":"transcript"} with what was said (a "Says:" line,
 #                                  else the first sentence of the reply), so meeting transcripts stream live
 #   StopFailure (rate_limit)    -> {"type":"limit","data":{"state":"reached"}} (the whole team pauses)
 #   PreToolUse  (search/fetch/agent) -> live/tools.jsonl {"phase":"start"} (what someone is doing right now)
 #   PostToolUse (every tool)    -> live/tools.jsonl {"phase":"end", duration_ms} (tool and search log)
 #
 # Each line carries the teammate (agent_type for subagents, else delivery-lead) so the dashboard
-# can confirm who is active. Commands are shortened and obvious secrets are masked.
+# can confirm who is active. Tool arguments and user prompt text are omitted.
 # Never prints to stdout and always exits 0.
 
 exec 1>/dev/null 2>/dev/null
@@ -57,7 +57,7 @@ emit() { printf '%s\n' "$2" >> "$1"; }
 
 event="$(field hook_event_name)"
 agent_type="$(field agent_type)"; agent_id="$(field agent_id)"
-actor="${agent_type##*:}"; [ -z "$actor" ] && actor="delivery-lead"
+actor="${agent_type##*:}"; [[ "$actor" =~ ^[a-zA-Z0-9_-]{1,80}$ ]] || actor="delivery-lead"
 log="$sdlc/activity.jsonl"; tools="$sdlc/live/tools.jsonl"
 
 case "$event" in
@@ -77,16 +77,15 @@ case "$event" in
     emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"delivery-lead\",\"type\":\"session\",\"title\":\"Claude Code session ended (${why:-other})\",\"data\":{\"state\":\"end\",\"reason\":\"$why\"}}"
     ;;
   Notification)
-    kind="$(clean "$(field notification_type)" 40)"; msg="$(clean "$(field message)" 200)"
-    emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"$actor\",\"type\":\"notification\",\"title\":\"${msg:-Claude Code needs your attention}\",\"data\":{\"kind\":\"$kind\"}}"
+    kind="$(clean "$(field notification_type)" 40)"
+    emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"$actor\",\"type\":\"notification\",\"title\":\"Claude Code needs your attention\",\"data\":{\"kind\":\"$kind\"}}"
     ;;
   UserPromptSubmit)
-    p="$(clean "$(field prompt)" 200)"
-    emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"user\",\"type\":\"user_message\",\"title\":\"${p:-You sent a message}\",\"data\":{}}"
+    emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"user\",\"type\":\"user_message\",\"title\":\"You sent a message\",\"data\":{}}"
     ;;
   Stop|SubagentStop)
-    if open_meeting; then
-      tmp_said="$(mktemp 2>/dev/null || echo "$sdlc/live/.said")"
+    if [ "${SDLC_CAPTURE_MEETING_EXCERPTS:-0}" = "1" ] && open_meeting; then
+      tmp_said="$(mktemp)" || exit 0
       text="$(clean "$(said "$(field last_assistant_message)")" 280)"
       rm -f "$tmp_said"
       who="$actor"; [ "$event" = "Stop" ] && who="delivery-lead"
@@ -96,27 +95,27 @@ case "$event" in
     ;;
   StopFailure)
     if [ "$(field error)" = "rate_limit" ]; then
-      emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"delivery-lead\",\"type\":\"limit\",\"title\":\"Usage limit reached — the team is on a break\",\"data\":{\"state\":\"reached\",\"kind\":\"rate_limit\",\"details\":\"$(clean "$(field error_details)" 120)\"}}"
+      emit "$log" "{\"ts\":\"$(ts)\",\"actor\":\"delivery-lead\",\"type\":\"limit\",\"title\":\"Usage limit reached — the team is on a break\",\"data\":{\"state\":\"reached\",\"kind\":\"rate_limit\"}}"
     fi
     ;;
   PreToolUse|PostToolUse)
     tool="$(clean "$(field tool_name)" 60)"
     case "$tool" in
-      WebSearch) kind=search; target="$(clean "$(field query)" 200)" ;;
-      WebFetch) kind=fetch; target="$(clean "$(field url)" 200)" ;;
-      Bash) kind=shell; target="$(clean "$(field command)" 140)" ;;
-      Read|Write|Edit|MultiEdit|NotebookEdit) kind=file; target="$(clean "$(field file_path)" 160)"; target="${target#"$proj"/}" ;;
-      Grep|Glob) kind=search-code; target="$(clean "$(field pattern)" 120)" ;;
-      Agent|Task) kind=delegate; target="$(clean "$(field subagent_type)" 60): $(clean "$(field description)" 100)" ;;
-      AskUserQuestion) kind=question; target="$(clean "$(field question)" 160)" ;;
-      *) kind=other; target="$(clean "$(field description)" 120)" ;;
+      WebSearch) kind=search ;;
+      WebFetch) kind=fetch ;;
+      Bash) kind=shell ;;
+      Read|Write|Edit|MultiEdit|NotebookEdit) kind=file ;;
+      Grep|Glob) kind=search-code ;;
+      Agent|Task) kind=delegate ;;
+      AskUserQuestion) kind=question ;;
+      *) kind=other ;;
     esac
     if [ "$event" = "PreToolUse" ]; then
       case "$tool" in WebSearch|WebFetch|Agent|Task|AskUserQuestion) ;; *) exit 0 ;; esac
-      emit "$tools" "{\"ts\":\"$(ts)\",\"actor\":\"$actor\",\"agent_id\":\"$(clean "$agent_id" 60)\",\"phase\":\"start\",\"tool\":\"$tool\",\"kind\":\"$kind\",\"target\":\"$target\",\"id\":\"$(clean "$(field tool_use_id)" 60)\"}"
+      emit "$tools" "{\"ts\":\"$(ts)\",\"actor\":\"$actor\",\"agent_id\":\"$(clean "$agent_id" 60)\",\"phase\":\"start\",\"tool\":\"$tool\",\"kind\":\"$kind\",\"id\":\"$(clean "$(field tool_use_id)" 60)\"}"
     else
       dur="$(num duration_ms)"
-      emit "$tools" "{\"ts\":\"$(ts)\",\"actor\":\"$actor\",\"agent_id\":\"$(clean "$agent_id" 60)\",\"phase\":\"end\",\"tool\":\"$tool\",\"kind\":\"$kind\",\"target\":\"$target\",\"id\":\"$(clean "$(field tool_use_id)" 60)\",\"duration_ms\":${dur:-0}}"
+      emit "$tools" "{\"ts\":\"$(ts)\",\"actor\":\"$actor\",\"agent_id\":\"$(clean "$agent_id" 60)\",\"phase\":\"end\",\"tool\":\"$tool\",\"kind\":\"$kind\",\"id\":\"$(clean "$(field tool_use_id)" 60)\",\"duration_ms\":${dur:-0}}"
     fi
     ;;
 esac

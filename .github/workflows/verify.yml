@@ -1,0 +1,79 @@
+name: Verify
+
+on:
+  push:
+    branches: [main, sdlc-codex]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  office:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: plugins/sdlc-team/office/web/package-lock.json
+      - name: Office server tests
+        run: node --test plugins/sdlc-team/office/server/test/*.test.mjs
+      - name: Office Markdown tests
+        run: node --test plugins/sdlc-team/office/web/test/*.test.mjs
+      - name: Build office web
+        working-directory: plugins/sdlc-team/office/web
+        run: npm ci && npm run build
+  guards:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: plugins/sdlc-team
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Deployment guard
+        run: bash tests/run-guard-tests.sh scripts/deploy-guard.sh tests/guard-cases.txt
+      - name: Configured non-production environments
+        env:
+          SDLC_GUARD_AUTO_ENVS: dev|qa
+        run: bash tests/run-guard-tests.sh scripts/deploy-guard.sh tests/guard-auto-envs.txt
+
+  platform:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Implementation tracker
+        run: node scripts/implementation-tracker.mjs --check
+      - name: Platform and native adapter tests
+        run: node --test platform/*.test.mjs tests/*-intake.test.mjs
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sdlc-browser" --no-save --package-lock=false playwright@1.65.2
+          "$RUNNER_TEMP/sdlc-browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "PLAYWRIGHT=$RUNNER_TEMP/sdlc-browser/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Exercise the bundled office
+        run: node plugins/sdlc-team/office/test/live.e2e.cjs
+      - name: Exercise standalone intake with synthetic provider data
+        run: node platform/test/browser.mjs

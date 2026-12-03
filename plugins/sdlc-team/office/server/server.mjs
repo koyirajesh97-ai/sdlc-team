@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { localEntry, readLogWindow } from './files.mjs';
 import { computePresence } from './presence.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +25,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, arr) =>
   if (a.startsWith('--')) acc.push([a.slice(2), arr[i + 1] && !arr[i + 1].startsWith('--') ? arr[i + 1] : true]);
   return acc;
 }, []));
-const ROOT = path.resolve(args.root || process.cwd());
+const ROOT = fs.realpathSync(args.root || process.cwd());
 const PORT = +(args.port || process.env.SDLC_OFFICE_PORT || 4777);
 const HOST = '127.0.0.1';
 const SDLC = path.join(ROOT, 'docs', 'sdlc');
@@ -45,24 +46,31 @@ let usage = null, usageMtime = 0, schedule = null, scheduleMtime = 0, budget = n
 let presence = null, presenceKey = '';
 const clients = new Set();
 
-const readJSON = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
-const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+const docStat = (f, type = 'file') => localEntry(ROOT, f, type);
+const flags = fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK;
+const readDoc = (f) => {
+  if (!docStat(f)) return null;
+  try { return fs.readFileSync(f, { encoding: 'utf8', flag: flags }); } catch { return null; }
+};
+function streamFile(res, file, headers) {
+  const fd = fs.openSync(file, flags);
+  if (!fs.fstatSync(fd).isFile()) {
+    fs.closeSync(fd);
+    return json(res, 404, { error: 'Not found' });
+  }
+  const stream = fs.createReadStream(file, { fd });
+  stream.on('error', () => res.destroy());
+  res.on('close', () => stream.destroy());
+  res.writeHead(200, headers);
+  return stream.pipe(res);
+}
+const readJSON = (f) => { try { return JSON.parse(readDoc(f)); } catch { return null; } };
+const mtime = (f) => docStat(f)?.mtimeMs ?? 0;
 
 function tail(kind) {
-  const file = FILES[kind];
-  const st = tails[kind] || (tails[kind] = { offset: 0, rest: '' });
-  let size = 0;
-  try { size = fs.statSync(file).size; } catch { return []; }
-  if (size < st.offset) { st.offset = 0; st.rest = ''; store[kind] = []; } // truncated/rotated
-  if (size === st.offset) return [];
-  const fd = fs.openSync(file, 'r');
-  const buf = Buffer.alloc(size - st.offset);
-  fs.readSync(fd, buf, 0, buf.length, st.offset);
-  fs.closeSync(fd);
-  st.offset = size;
-  const text = st.rest + buf.toString('utf8');
-  const lines = text.split('\n');
-  st.rest = lines.pop();
+  const { lines, state, reset } = readLogWindow(ROOT, FILES[kind], tails[kind]);
+  tails[kind] = state;
+  if (reset) store[kind] = [];
   const out = [];
   for (const line of lines) {
     const l = line.trim(); if (!l) continue;
@@ -91,8 +99,8 @@ function frontMatter(text) {
   return o;
 }
 function profiles() {
-  const dir = path.join(SDLC, 'people'); const out = {};
-  try { for (const f of fs.readdirSync(dir)) if (f.endsWith('.md')) { const fm = frontMatter(fs.readFileSync(path.join(dir, f), 'utf8')); const id = fm.id || f.replace(/\.md$/, ''); out[id] = { ...fm, id, path: `docs/sdlc/people/${f}` }; } } catch { /* none */ }
+  const dir = path.join(SDLC, 'people'); const out = Object.create(null);
+  try { for (const f of docStat(dir, 'directory') ? fs.readdirSync(dir) : []) if (f.endsWith('.md')) { const text = readDoc(path.join(dir, f)); if (text === null) continue; const fm = frontMatter(text); const id = fm.id || f.replace(/\.md$/, ''); out[id] = { ...fm, id, path: `docs/sdlc/people/${f}` }; } } catch { /* none */ }
   return out;
 }
 function roster() {
@@ -118,7 +126,7 @@ function roster() {
     list.push({ id: p.id, name: p.name || p.id, title: p.title || p.base || 'Specialist', squad: p.squad || 'spec', base: p.base || null, active: hired.has(p.id) ? hired.get(p.id) : (p.status ? p.status !== 'offboarded' : true), level: p.level || null, stack: p.stack || null, path: p.path });
     seen.add(p.id);
   }
-  const hireInfo = {};
+  const hireInfo = Object.create(null);
   for (const e of store.activity) if (e.type === 'hire') { const d = e.data || {}; hireInfo[String(d.role || d.id || e.actor).split(':').pop()] = d; }
   const pretty = (id) => id.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   for (const [id, on] of hired) if (!seen.has(id)) { const h = hireInfo[id] || {}; list.push({ id, name: h.name || pretty(id), title: h.title || pretty(id), squad: h.squad || 'spec', base: h.base || null, active: on }); }
@@ -142,6 +150,7 @@ function recompute(force) {
 
 // ---------- SSE ----------
 function send(res, event, data, id) {
+  if (res.writableLength > 1024 * 1024) return res.destroy();
   try { res.write(`${id != null ? `id: ${id}\n` : ''}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); } catch { /* closed */ }
 }
 function broadcast(event, data, id) { for (const c of clients) send(c, event, data, id); }
@@ -204,15 +213,16 @@ async function prs(state) {
 function listDocs() {
   const out = [];
   const walk = (dir) => {
-    let entries = []; try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    let entries = []; try { if (docStat(dir, 'directory')) entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
     for (const e of entries) {
       if (e.name.startsWith('.') || e.name === 'live') continue;
       const p = path.join(dir, e.name);
       if (e.isDirectory()) walk(p);
-      else if (/\.(md|html|png|jpe?g|gif|webp|txt|json)$/i.test(e.name) && e.name !== 'dashboard.html') {
+      else if (e.isFile() && /\.(md|html|png|jpe?g|gif|webp|txt|json)$/i.test(e.name) && e.name !== 'dashboard.html') {
+        const stat = docStat(p); if (!stat) continue;
         let title = '';
-        if (/\.md$/i.test(e.name)) { try { const head = fs.readFileSync(p, 'utf8').slice(0, 4000).replace(/^---\n[\s\S]*?\n---\n/, ''); const m = /^#\s+(.+)$/m.exec(head); title = m ? m[1].trim() : ''; } catch { /* unreadable */ } }
-        out.push({ path: path.relative(ROOT, p).split(path.sep).join('/'), title, mtime: mtime(p), size: fs.statSync(p).size });
+        if (/\.md$/i.test(e.name)) { try { const head = (readDoc(p) || '').slice(0, 4000).replace(/^---\n[\s\S]*?\n---\n/, ''); const m = /^#\s+(.+)$/m.exec(head); title = m ? m[1].trim() : ''; } catch { /* unreadable */ } }
+        out.push({ path: path.relative(ROOT, p).split(path.sep).join('/'), title, mtime: stat.mtimeMs, size: stat.size });
       }
     }
   };
@@ -224,7 +234,9 @@ function safeDocPath(rel) {
   if (!rel || rel.includes('\0')) return null;
   const abs = path.resolve(ROOT, rel);
   if (!abs.startsWith(SDLC + path.sep)) return null;
-  return abs;
+  const segments = path.relative(SDLC, abs).split(path.sep);
+  if (segments[0] === 'live' || segments.some((segment) => segment.startsWith('.'))) return null;
+  return docStat(abs) ? abs : null;
 }
 
 // ---------- story documents ----------
@@ -240,13 +252,14 @@ function sections(md) {
 }
 function storyFiles() {
   const dir = path.join(SDLC, 'stories'); let names = [];
-  try { names = fs.readdirSync(dir).filter((f) => /\.md$/i.test(f)); } catch { /* none */ }
-  return names.map((f) => {
-    const abs = path.join(dir, f); const text = fs.readFileSync(abs, 'utf8');
+  try { if (docStat(dir, 'directory')) names = fs.readdirSync(dir).filter((f) => /\.md$/i.test(f)); } catch { /* none */ }
+  return names.flatMap((f) => {
+    const abs = path.join(dir, f); const text = readDoc(abs);
+    if (text === null) return [];
     const fm = frontMatter(text);
     const id = (fm.id && !/#/.test(fm.id) ? fm.id : (/^(S-\d+)/i.exec(f) || [])[1] || f.replace(/\.md$/, '')).toUpperCase();
     const h1 = /^#\s+(.+)$/m.exec(text.replace(/^---\n[\s\S]*?\n---\n/, ''));
-    return { id, path: `docs/sdlc/stories/${f}`, file: abs, title: fm.title || (h1 ? h1[1].replace(new RegExp(`^${id}\\s*`, 'i'), '') : ''), status: fm.status || '', sprint: fm.sprint || '', size: fm.size || '', priority: fm.priority || '', epic: fm.epic || '', assignees: fm.assignees || '', branch: fm.branch || '', mtime: mtime(abs) };
+    return { id, path: `docs/sdlc/stories/${f}`, file: abs, title: fm.title || (h1 ? (h1[1].toUpperCase().startsWith(id) ? h1[1].slice(id.length).trimStart() : h1[1]) : ''), status: fm.status || '', sprint: fm.sprint || '', size: fm.size || '', priority: fm.priority || '', epic: fm.epic || '', assignees: fm.assignees || '', branch: fm.branch || '', mtime: mtime(abs) };
   });
 }
 function story(id) {
@@ -254,20 +267,21 @@ function story(id) {
   if (!/^[A-Z]+-\d{1,6}$/.test(id)) return null;
   const doc = storyFiles().find((x) => x.id === id);
   if (doc) {
-    const text = fs.readFileSync(doc.file, 'utf8');
+    const text = readDoc(doc.file) || '';
     const att = path.join(SDLC, 'stories', path.basename(doc.file, '.md'));
-    let attachments = []; try { attachments = fs.readdirSync(att).map((f) => `docs/sdlc/stories/${path.basename(att)}/${f}`); } catch { /* none */ }
+    let attachments = []; try { if (docStat(att, 'directory')) attachments = fs.readdirSync(att).filter((f) => docStat(path.join(att, f))).map((f) => `docs/sdlc/stories/${path.basename(att)}/${f}`); } catch { /* none */ }
     const { file, ...meta } = doc;
     return { ...meta, legacy: false, sections: sections(text), attachments };
   }
   // projects from before v4.1 kept one folder per story with a file per phase
-  let dirs = []; try { dirs = fs.readdirSync(SDLC, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name.toLowerCase().startsWith(id.toLowerCase() + '-')); } catch { /* none */ }
+  let dirs = []; try { if (docStat(SDLC, 'directory')) dirs = fs.readdirSync(SDLC, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name.toLowerCase().startsWith(id.toLowerCase() + '-')); } catch { /* none */ }
   if (!dirs.length) return null;
   const dir = path.join(SDLC, dirs[0].name);
   const secs = [];
   for (const [base, title] of LEGACY) {
     const f = path.join(dir, `${base}.md`);
-    if (fs.existsSync(f)) secs.push({ title, body: fs.readFileSync(f, 'utf8').replace(/^#\s.*\n/, '').trim() });
+    const text = readDoc(f);
+    if (text !== null) secs.push({ title, body: text.replace(/^#\s.*\n/, '').trim() });
   }
   return { id, path: `docs/sdlc/${dirs[0].name}/`, title: '', legacy: true, sections: secs, attachments: [] };
 }
@@ -288,9 +302,9 @@ function json(res, code, data) { res.writeHead(code, { 'Content-Type': 'applicat
 const server = http.createServer(async (req, res) => {
   const host = String(req.headers.host || '').replace(/:\d+$/, '');
   if (!['localhost', '127.0.0.1', '[::1]'].includes(host)) { res.writeHead(403); return res.end('Forbidden host'); }
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  const p = url.pathname;
   try {
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    const p = url.pathname;
     if (p === '/api/health') return json(res, 200, { ok: true, version: VERSION, bootId: BOOT_ID, clients: clients.size, seq, serverTime: Date.now() });
     if (p === '/api/snapshot') { recompute(false); return json(res, 200, snapshot()); }
     if (p === '/api/stream') {
@@ -310,11 +324,11 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/story') { const st = story(url.searchParams.get('id')); return st ? json(res, 200, st) : json(res, 404, { error: 'No story document yet' }); }
     if (p === '/api/file') {
       const abs = safeDocPath(url.searchParams.get('path'));
-      if (!abs || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return json(res, 404, { error: 'Not found' });
+      if (!abs) return json(res, 404, { error: 'Not found' });
       const ext = path.extname(abs).toLowerCase();
       const headers = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
       if (ext === '.html' || ext === '.svg') headers['Content-Security-Policy'] = 'sandbox; default-src \'none\'; style-src \'unsafe-inline\'; img-src data:';
-      res.writeHead(200, headers); return fs.createReadStream(abs).pipe(res);
+      return streamFile(res, abs, headers);
     }
     if (p === '/api/git/branches') return json(res, 200, await branches());
     if (p === '/api/git/commits') return json(res, 200, await commits(url.searchParams.get('branch'), url.searchParams.get('limit')));
@@ -322,17 +336,16 @@ const server = http.createServer(async (req, res) => {
     // static app
     let rel = decodeURIComponent(p === '/' ? '/index.html' : p);
     let abs = path.resolve(WEB, '.' + rel);
-    if (!abs.startsWith(WEB) || !fs.existsSync(abs) || fs.statSync(abs).isDirectory()) abs = path.join(WEB, 'index.html');
-    if (!fs.existsSync(abs)) { res.writeHead(500, { 'Content-Type': 'text/plain' }); return res.end('Office web app not built: run `npm install && npm run build` in office/web'); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(abs).toLowerCase()] || 'application/octet-stream', 'Cache-Control': abs.endsWith('index.html') ? 'no-store' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
-    fs.createReadStream(abs).pipe(res);
-  } catch (err) {
-    json(res, 500, { error: String(err && err.message || err) });
+    if (!localEntry(WEB, abs, 'file')) abs = path.join(WEB, 'index.html');
+    if (!localEntry(WEB, abs, 'file')) { res.writeHead(500, { 'Content-Type': 'text/plain' }); return res.end('Office web app not built: run `npm install && npm run build` in office/web'); }
+    return streamFile(res, abs, { 'Content-Type': TYPES[path.extname(abs).toLowerCase()] || 'application/octet-stream', 'Cache-Control': abs.endsWith('index.html') ? 'no-store' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+  } catch {
+    if (!res.headersSent) json(res, 500, { error: 'Office request failed' });
+    else res.destroy();
   }
 });
 
 // ---------- start ----------
-fs.mkdirSync(path.join(SDLC, 'live'), { recursive: true });
 tail('activity'); tail('tools');
 for (const e of [...store.activity, ...store.tools].sort((a, b) => a.seq - b.seq)) { ring.push(e); if (ring.length > RING_MAX) ring.shift(); }
 recompute(true);

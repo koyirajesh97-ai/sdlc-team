@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sdlc-team",
+  "version": "0.1.0",
+  "description": "Submit and track product discovery work in the local SDLC Team platform.",
+  "repository": "https://github.com/koyirajesh97-ai/sdlc-team",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SDLC Team",
+        "shortDescription": "Submit and track product discovery work.",
+        "longDescription": "Queue a product idea for discovery and follow its progress in a shared SDLC Team workspace.",
+        "category": "Developer Tools",
+        "capabilities": ["Read", "Write"]
+      }
+    }
+  }
+}

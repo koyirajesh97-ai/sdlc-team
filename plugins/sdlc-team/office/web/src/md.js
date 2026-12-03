@@ -1,20 +1,62 @@
-// Tiny, safe Markdown renderer for docs written by the team (HTML in the source is escaped).
+// Render the office's Markdown subset. Escape source text and attributes at insertion.
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-function inline(s, base) {
-  s = esc(s);
-  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src) => `<img alt="${alt}" src="${link(src, base)}">`);
-  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, href) => /^https?:/i.test(href) ? `<a href="${href}" target="_blank" rel="noopener noreferrer">${txt}</a>` : `<a href="#" data-doc="${resolve(href, base)}">${txt}</a>`);
-  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|\W)\*([^*\s][^*]*)\*(?=\W|$)/g, '$1<em>$2</em>');
-  return s;
+const INLINE = /`([^`]+)`|(!?)\[([^\]]*)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|(?<!\w)\*([^*\s][^*]*)\*(?!\w)/g;
+const LABEL = /`([^`]+)`|\*\*([^*]+)\*\*|(?<!\w)\*([^*\s][^*]*)\*(?!\w)/g;
+
+function format(source, pattern, render) {
+  let html = '';
+  let offset = 0;
+  for (const match of source.matchAll(pattern)) {
+    html += esc(source.slice(offset, match.index)) + render(match);
+    offset = match.index + match[0].length;
+  }
+  return html + esc(source.slice(offset));
 }
-function resolve(href, base) {
-  if (/^(docs\/|\/)/.test(href)) return href.replace(/^\//, '');
-  const parts = base.split('/'); parts.pop();
-  for (const seg of href.split('/')) { if (seg === '..') parts.pop(); else if (seg !== '.') parts.push(seg); }
-  return parts.join('/');
+
+function embellish(text) {
+  return format(text, LABEL, ([, code, bold, italic]) => {
+    if (code !== undefined) return `<code>${esc(code)}</code>`;
+    if (bold !== undefined) return `<strong>${esc(bold)}</strong>`;
+    return `<em>${esc(italic)}</em>`;
+  });
 }
-const link = (src, base) => (/^https?:/i.test(src) ? '' : `/api/file?path=${encodeURIComponent(resolve(src, base))}`);
+
+function inline(source, base) {
+  return format(source, INLINE, ([, code, image, label, href, bold, italic]) => {
+    if (code !== undefined) return `<code>${esc(code)}</code>`;
+    if (bold !== undefined) return `<strong>${esc(bold)}</strong>`;
+    if (italic !== undefined) return `<em>${esc(italic)}</em>`;
+
+    const document = resolveDocument(href, base);
+    if (image) return document
+      ? `<img alt="${esc(label)}" src="/api/file?path=${encodeURIComponent(document)}">`
+      : esc(label);
+
+    if (/^https?:\/\//i.test(href)) {
+      try {
+        const url = new URL(href);
+        return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${embellish(label)}</a>`;
+      } catch {
+        return embellish(label);
+      }
+    }
+    if (document) return `<a href="#" data-doc="${esc(document)}">${embellish(label)}</a>`;
+    return embellish(label);
+  });
+}
+
+function resolveDocument(href, base) {
+  if (/^[a-z][a-z\d+.-]*:|^\/\/|[\\\u0000-\u001f]/i.test(href)) return null;
+  const absolute = /^(docs\/|\/)/.test(href);
+  const segments = absolute ? href.split('/') : [...base.split('/').slice(0, -1), ...href.split('/')];
+  const parts = [];
+  for (const segment of segments) {
+    if (segment === '..') parts.pop();
+    else if (segment && segment !== '.') parts.push(segment);
+  }
+  const document = parts.join('/');
+  return document.startsWith('docs/sdlc/') ? document : null;
+}
 export function markdown(src, base = 'docs/sdlc/x.md') {
   const lines = String(src || '').replace(/\r/g, '').replace(/^---\n[\s\S]*?\n---\n/, '').split('\n');
   const out = []; let list = null, code = null, table = null, para = [];
