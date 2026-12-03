@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { ProjectRegistry } from './projects.mjs';
+import { EmployeeStore } from './employees.mjs';
 import { WorkItemConflictError, WorkItemRegistry } from './work-items.mjs';
 
 function fixture(t) {
@@ -40,7 +41,7 @@ test('creates durable epics, stories, tasks and bugs with scoped hierarchy filte
   });
   assert.deepEqual(epic, {
     id: epic.id, projectId, parentId: null, kind: 'epic', title: 'Catalog', description: '',
-    acceptanceCriteria: [], priority: 'normal', state: 'todo', revision: 1, createdAt: 1, updatedAt: 1,
+    acceptanceCriteria: [], priority: 'normal', state: 'todo', revision: 1, createdAt: 1, updatedAt: 1, assignedEmployeeId: null, assignedEmployeeName: null,
   });
   assert.deepEqual(story.acceptanceCriteria, ['A known title is returned.']);
   const reopened = open();
@@ -141,4 +142,54 @@ test('rejects invalid work-item creation, update, and listing inputs', (t) => {
   assert.throws(() => items.transition('owner', projectId, id, 1, 'ready'), TypeError);
   assert.throws(() => items.list('owner', projectId, { limit: 251 }), TypeError);
   assert.throws(() => items.listEvents('owner', projectId, id, { beforeRevision: 0 }), TypeError);
+});
+
+test('assignment requires available project membership and preserves the offboarded employee in history', (t) => {
+  const { path, projects, open, connections } = fixture(t);
+  const { id: projectId } = projects.create('owner', { name: 'Library' });
+  const employees = new EmployeeStore(path, { validateRole: () => true });
+  connections.push(employees);
+  const profile = { name: 'Morgan', department: 'Catalog', roleId: 'reviewer', roleVersion: 1 };
+  const member = employees.create('owner', { ...profile, projectIds: [projectId] });
+  const outsider = employees.create('owner', profile);
+  const otherTenant = employees.create('other', { ...profile, projectIds: [projectId] });
+  const onLeave = employees.create('owner', { ...profile, status: 'leave', projectIds: [projectId] });
+  const items = open();
+  const task = items.create('owner', projectId, { kind: 'task', title: 'Review a title' });
+  assert.deepEqual(items.assignees('owner', projectId).map(({ id }) => id), [member.id]);
+  for (const id of [outsider.id, otherTenant.id, onLeave.id]) {
+    assert.throws(() => items.update('owner', projectId, task.id, 1, { assignedEmployeeId: id }), WorkItemConflictError);
+  }
+  const assigned = items.update('owner', projectId, task.id, 1, { assignedEmployeeId: member.id });
+  assert.equal(assigned.assignedEmployeeName, 'Morgan');
+  employees.offboard('owner', member.id, 1);
+  assert.deepEqual(items.assignees('owner', projectId), []);
+  assert.throws(() => items.update('owner', projectId, task.id, 2, { assignedEmployeeId: member.id }), WorkItemConflictError);
+  const replacement = employees.create('owner', { ...profile, name: 'Alex', projectIds: [projectId] });
+  const reassigned = items.update('owner', projectId, task.id, 2, { assignedEmployeeId: replacement.id });
+  assert.equal(reassigned.assignedEmployeeName, 'Alex');
+  assert.throws(() => items.update('owner', projectId, task.id, 2, { assignedEmployeeId: null }), WorkItemConflictError);
+  const cleared = items.update('owner', projectId, task.id, 3, { assignedEmployeeId: null });
+  assert.equal(cleared.assignedEmployeeId, null);
+  assert.deepEqual(items.listEvents('owner', projectId, task.id).map(({ snapshot }) => snapshot.assignedEmployeeId),
+    [null, replacement.id, member.id, null]);
+});
+
+test('additive assignment migration keeps existing work items and event history', (t) => {
+  const { path, projects, open } = fixture(t);
+  const { id: projectId } = projects.create('owner', { name: 'Existing project' });
+  const items = open();
+  const task = items.create('owner', projectId, { kind: 'task', title: 'Existing task' });
+  const legacy = new DatabaseSync(path);
+  try {
+    legacy.exec(`
+      ALTER TABLE project_work_items DROP COLUMN assigned_employee_id;
+      ALTER TABLE project_work_items DROP COLUMN assigned_employee_name;
+    `);
+  } finally {
+    legacy.close();
+  }
+  const migrated = open();
+  assert.deepEqual(migrated.get('owner', projectId, task.id), task);
+  assert.equal(migrated.listEvents('owner', projectId, task.id)[0].type, 'created');
 });

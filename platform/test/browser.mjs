@@ -134,11 +134,21 @@ try {
   await page.getByText('Role published.', { exact: true }).waitFor();
   await page.getByLabel('Employee name').fill('Morgan Ellis');
   await page.getByLabel('Published role').selectOption('catalog-reviewer');
+  await page.getByLabel('Initial project (optional)').selectOption({ label: 'Library platform' });
   await page.getByRole('button', { name: 'Hire employee' }).click();
   await page.getByText('Employee hired.', { exact: true }).waitFor();
-  await page.getByText('Morgan Ellis', { exact: true }).waitFor();
+  await page.locator('#employees').getByText('Morgan Ellis', { exact: true }).waitFor();
+  const assignee = page.getByRole('combobox', { name: 'Assignee for Plan the library import' });
+  await assignee.selectOption({ label: 'Morgan Ellis' });
+  const item = page.locator('#project-work-items > li').filter({ hasText: 'Plan the library import' });
+  await item.getByRole('button', { name: 'Save assignee' }).click();
+  await item.getByText(/Assigned to Morgan Ellis/).waitFor();
   await page.getByRole('button', { name: 'Offboard', exact: true }).click();
   await page.getByText('Employee offboarded.', { exact: true }).waitFor();
+  await assignee.locator('option:disabled').filter({ hasText: 'Morgan Ellis (unavailable)' }).waitFor({ state: 'attached' });
+  await assignee.selectOption('');
+  await item.getByRole('button', { name: 'Save assignee' }).click();
+  await item.locator('p').filter({ hasText: 'Unassigned' }).waitFor();
 
   await page.getByRole('button', { name: 'Edit draft' }).click();
   await page.getByLabel('Role name').fill('Senior Catalog Reviewer');

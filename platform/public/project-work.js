@@ -51,7 +51,7 @@ async function mutate(button, callback) {
     const message = await callback(session, projectId);
     if (connection === session && project === projectId) {
       await load();
-      status.textContent = message;
+      if (connection === session && project === projectId) status.textContent = message;
     }
   } catch (error) {
     if (connection === session && project === projectId) status.textContent = error.message;
@@ -61,13 +61,45 @@ async function mutate(button, callback) {
   }
 }
 
-function render(items, transitions) {
+function assignmentControls(item, assignees, assignedId) {
+  const controls = document.createElement('div');
+  controls.className = 'form-row';
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', `Assignee for ${item.title}`);
+  select.append(new Option('Unassigned', ''), ...assignees.map(({ id, name }) => new Option(name, id)));
+  if (assignedId && !assignees.some(({ id }) => id === assignedId)) {
+    const unavailable = new Option(`${item.assignedEmployeeName ?? 'Employee'} (unavailable)`, assignedId);
+    unavailable.disabled = true;
+    select.append(unavailable);
+  }
+  select.value = assignedId;
+
+  const save = node('button', 'Save assignee');
+  save.type = 'button';
+  save.className = 'secondary';
+  save.disabled = true;
+  select.addEventListener('change', () => { save.disabled = select.value === assignedId; });
+  save.addEventListener('click', () => mutate(save, async (session, projectId) => {
+    await request(session, projectId, `/${item.id}`, 'PATCH', {
+      revision: item.revision,
+      assignedEmployeeId: select.value || null,
+    });
+    return 'Work item assignee updated.';
+  }));
+  controls.append(select, save);
+  return controls;
+}
+
+function render(items, transitions, assignees) {
   const names = new Map(items.map(({ id, title }) => [id, title]));
   parents = items;
   renderParents();
   list.replaceChildren(...items.map((item) => {
     const row = document.createElement('li');
     const context = [item.kind, item.priority + ' priority', humanize(item.state)];
+    const assignedId = item.assignedEmployeeId ?? '';
+    const assignedName = assignees.find(({ id }) => id === assignedId)?.name ?? item.assignedEmployeeName;
+    context.push(assignedId ? `Assigned to ${assignedName ?? 'an unavailable employee'}` : 'Unassigned');
     if (item.parentId && names.has(item.parentId)) context.push(`Under ${names.get(item.parentId)}`);
     row.append(node('strong', item.title), node('p', context.join(' · ')));
     if (item.description) row.append(node('p', item.description));
@@ -91,6 +123,7 @@ function render(items, transitions) {
     }));
     controls.append(select, change);
     row.append(controls);
+    if (assignees.length || assignedId) row.append(assignmentControls(item, assignees, assignedId));
     return row;
   }));
   if (!items.length) list.append(node('li', 'No work items.'));
@@ -101,12 +134,16 @@ async function load() {
   const projectId = project;
   if (!session || !projectId || !panel.open) return;
   const requested = ++revision;
-  const { items, transitions } = await request(session, projectId);
-  if (connection === session && project === projectId && revision === requested) render(items, transitions);
+  const { items, transitions, assignees = [] } = await request(session, projectId);
+  if (connection === session && project === projectId && revision === requested) render(items, transitions, assignees);
 }
 
 function refresh() {
-  void load().catch(() => { status.textContent = 'Unable to load work items.'; });
+  const session = connection;
+  const projectId = project;
+  void load().catch(() => {
+    if (connection === session && project === projectId) status.textContent = 'Unable to load work items.';
+  });
 }
 
 panel.addEventListener('toggle', refresh);
@@ -127,7 +164,10 @@ form.addEventListener('submit', (event) => {
 });
 
 export function setWorkProject(session, projectId) {
-  if (session === connection && projectId === project) return;
+  if (session === connection && projectId === project) {
+    refresh();
+    return;
+  }
   if (session !== connection) busy = false;
   connection = session;
   project = projectId;

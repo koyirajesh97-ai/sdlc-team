@@ -5,10 +5,11 @@ const item = /^\/api\/(roles|employees)\/([A-Za-z0-9._~-]{1,128})(?:\/(draft|pub
 const reply = (data, status = 200) => ({ status, data });
 const missing = () => reply({ error: 'Organization record not found.' }, 404);
 
-function checkProjectIds(projects, tenant, record) {
+function checkProjectIds(projects, tenant, record, existing = []) {
   if (record.projectIds === undefined) return;
   if (!Array.isArray(record.projectIds)) throw new TypeError('Project assignments must be a list.');
   for (const id of record.projectIds) {
+    if (existing.includes(id)) continue;
     const project = projects?.get(tenant, id);
     if (!project || project.archivedAt !== null) throw new TypeError('An assigned project is unavailable.');
   }
@@ -54,7 +55,9 @@ export async function routeOrganization({ roles, employees, projects, tenant, pa
       }
       if (!action && method === 'PATCH') {
         const { version, ...patch } = await readJson();
-        checkProjectIds(projects, tenant, patch);
+        const current = employees.get(tenant, id);
+        if (!current) return missing();
+        checkProjectIds(projects, tenant, patch, current.projectIds);
         return reply({ employee: employees.update(tenant, id, version, patch) });
       }
       if (action === 'offboard' && method === 'POST') {

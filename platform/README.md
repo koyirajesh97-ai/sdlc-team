@@ -105,3 +105,9 @@ Provisioning uses a unique task branch from the exact commit. Stop all writers b
 ## Check CI evidence for an exact revision
 
 Run `node platform/verify-revision.mjs --policy /path/to/trusted-policy.json --revision <full-commit-sha> --run <run-id>`. The owner-controlled policy pins `owner`, `repository`, `repositoryId`, `workflowId`, `workflowPath`, `workflowBlobSha`, and `requiredJobs`. Use an optional `SDLC_GITHUB_READ_TOKEN` for authorized private reads. The command exits successfully only for a passing push run of the pinned workflow and required jobs at that SHA. Reviewers and release tooling still own their separate approval decisions.
+
+### Assign project work
+
+When hiring an employee, choose an initial project or use the employee's project membership controls to add one later. A work item can be assigned or reassigned to an active or probationary member of its own project. Remove an assignment by selecting **Unassigned**. An offboarded employee or a former project member remains visible in assignment history and is unavailable for new assignments.
+
+To change an assignee over the API, send `{revision, assignedEmployeeId}` to the work item's `PATCH` endpoint. Use `null` to clear the assignment. Changes use the same revision check as other work-item edits.

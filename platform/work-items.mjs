@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { eligibleEmployees } from './employees.mjs';
 
 const parentKinds = {
   epic: [],
@@ -18,7 +19,8 @@ export const workItemTransitions = Object.freeze({
 const columns = `
   id, project_id AS projectId, parent_id AS parentId, kind, title, description,
   acceptance_criteria AS acceptanceCriteria, priority, state, revision,
-  created_at AS createdAt, updated_at AS updatedAt
+  created_at AS createdAt, updated_at AS updatedAt,
+  assigned_employee_id AS assignedEmployeeId, assigned_employee_name AS assignedEmployeeName
 `;
 
 function text(value, label, maximum, allowEmpty = false) {
@@ -78,7 +80,8 @@ export class WorkItemRegistry {
     this.#db = new DatabaseSync(databasePath, { enableForeignKeyConstraints: true });
     try {
       this.#db.exec('PRAGMA busy_timeout = 5000');
-      this.#write(() => this.#db.exec(`
+      this.#write(() => {
+        this.#db.exec(`
         CREATE TABLE IF NOT EXISTS project_work_items (
           tenant TEXT NOT NULL,
           project_id TEXT NOT NULL,
@@ -93,6 +96,8 @@ export class WorkItemRegistry {
           revision INTEGER NOT NULL CHECK (revision > 0),
           created_at INTEGER NOT NULL,
           updated_at INTEGER NOT NULL,
+          assigned_employee_id TEXT,
+          assigned_employee_name TEXT,
           PRIMARY KEY (tenant, project_id, id),
           FOREIGN KEY (tenant, project_id) REFERENCES projects(tenant, id),
           FOREIGN KEY (tenant, project_id, parent_id) REFERENCES project_work_items(tenant, project_id, id)
@@ -112,7 +117,15 @@ export class WorkItemRegistry {
           PRIMARY KEY (tenant, project_id, item_id, revision),
           FOREIGN KEY (tenant, project_id, item_id) REFERENCES project_work_items(tenant, project_id, id)
         ) STRICT;
-      `));
+      `);
+        const existingColumns = new Set(this.#db.prepare('PRAGMA table_info(project_work_items)').all().map(({ name }) => name));
+        if (!existingColumns.has('assigned_employee_id')) {
+          this.#db.exec('ALTER TABLE project_work_items ADD COLUMN assigned_employee_id TEXT');
+        }
+        if (!existingColumns.has('assigned_employee_name')) {
+          this.#db.exec('ALTER TABLE project_work_items ADD COLUMN assigned_employee_name TEXT');
+        }
+      });
     } catch (error) {
       this.#db.close();
       throw error;
@@ -215,23 +228,35 @@ export class WorkItemRegistry {
     });
   }
 
-  update(tenant, projectId, id, expectedRevision, { title, description, priority, acceptanceCriteria }) {
-    if ([title, description, priority, acceptanceCriteria].every((value) => value === undefined)) {
+  update(tenant, projectId, id, expectedRevision, { title, description, priority, acceptanceCriteria, assignedEmployeeId }) {
+    if ([title, description, priority, acceptanceCriteria, assignedEmployeeId].every((value) => value === undefined)) {
       throw new TypeError('Provide work item changes.');
     }
     const newTitle = title === undefined ? null : text(title, 'work item title', 160);
     const newDescription = description === undefined ? null : text(description, 'work item description', 8000, true);
     const newPriority = priority === undefined ? null : priorityOf(priority);
     const newCriteria = acceptanceCriteria === undefined ? null : criteriaOf(acceptanceCriteria);
-    return this.#mutate(tenant, projectId, id, expectedRevision, (_item, now) => {
+    return this.#mutate(tenant, projectId, id, expectedRevision, (item, now) => {
+      let assignee = item.assignedEmployeeId;
+      let assigneeName = item.assignedEmployeeName;
+      if (assignedEmployeeId !== undefined) {
+        assignee = assignedEmployeeId;
+        assigneeName = null;
+        if (assignee !== null) {
+          identifier(assignee, 'employee ID');
+          const [employee] = eligibleEmployees(this.#db, tenant, projectId, assignee);
+          if (!employee) throw new WorkItemConflictError('Choose an available employee in this project.');
+          assigneeName = employee.name;
+        }
+      }
       const row = this.#db.prepare(`
         UPDATE project_work_items
         SET title = COALESCE(?, title), description = COALESCE(?, description),
           priority = COALESCE(?, priority), acceptance_criteria = COALESCE(?, acceptance_criteria),
-          revision = revision + 1, updated_at = ?
+          assigned_employee_id = ?, assigned_employee_name = ?, revision = revision + 1, updated_at = ?
         WHERE tenant = ? AND project_id = ? AND id = ?
         RETURNING ${columns}
-      `).get(newTitle, newDescription, newPriority, newCriteria, now, tenant, projectId, id);
+      `).get(newTitle, newDescription, newPriority, newCriteria, assignee, assigneeName, now, tenant, projectId, id);
       return this.#record(tenant, itemRow(row), 'updated');
     });
   }
@@ -248,6 +273,10 @@ export class WorkItemRegistry {
       `).get(target, now, tenant, projectId, id);
       return this.#record(tenant, itemRow(row), 'transitioned');
     });
+  }
+
+  assignees(tenant, projectId) {
+    return eligibleEmployees(this.#db, tenant, projectId);
   }
 
   listEvents(tenant, projectId, id, { limit = 100, beforeRevision = Number.MAX_SAFE_INTEGER } = {}) {

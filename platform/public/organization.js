@@ -7,6 +7,7 @@ const roleForm = document.querySelector('#role-draft');
 const employeeForm = document.querySelector('#employee-hire');
 const projectSelect = document.querySelector('#decision-project');
 const roleSelect = document.querySelector('#employee-role');
+const hireProjectSelect = document.querySelector('#employee-project');
 const decisionList = document.querySelector('#decisions');
 const roleList = document.querySelector('#roles');
 const employeeList = document.querySelector('#employees');
@@ -44,6 +45,30 @@ function action(label, handler) {
   return button;
 }
 
+function membershipControls(employee) {
+  const row = document.createElement('div');
+  row.className = 'form-row';
+  const select = document.createElement('select');
+  const memberships = new Set(employee.projectIds);
+  select.setAttribute('aria-label', `Project membership for ${employee.name}`);
+  select.append(new Option('Choose a project', ''), ...projects.map(({ id, name }) =>
+    new Option(memberships.has(id) ? `${name} (member)` : name, id)));
+  const update = action('Add to project', async (current) => {
+    const id = select.value;
+    const member = memberships.has(id);
+    const projectIds = member ? employee.projectIds.filter((projectId) => projectId !== id) : [...memberships, id];
+    await request(current, `employees/${employee.id}`, 'PATCH', { version: employee.version, projectIds });
+    return member ? 'Employee removed from project.' : 'Employee added to project.';
+  });
+  update.disabled = true;
+  select.addEventListener('change', () => {
+    update.disabled = !select.value;
+    update.textContent = memberships.has(select.value) ? 'Remove from project' : 'Add to project';
+  });
+  row.append(select, update);
+  return row;
+}
+
 async function renderDecisions(current) {
   const id = projectSelect.value;
   setWorkProject(current, id);
@@ -62,10 +87,14 @@ async function renderDecisions(current) {
 function render() {
   const project = projectSelect.value;
   const role = roleSelect.value;
+  const hireProject = hireProjectSelect.value;
   projectSelect.replaceChildren(new Option('Choose a project', ''),
     ...projects.map(({ id, name }) => new Option(name, id)));
   if (projects.some(({ id }) => id === project)) projectSelect.value = project;
   else if (projects.length === 1) projectSelect.value = projects[0].id;
+  hireProjectSelect.replaceChildren(new Option('No project', ''),
+    ...projects.map(({ id, name }) => new Option(name, id)));
+  if (projects.some(({ id }) => id === hireProject)) hireProjectSelect.value = hireProject;
   const published = roles.filter(({ activeVersion }) => activeVersion !== null);
   roleSelect.replaceChildren(new Option('Choose a published role', ''),
     ...published.map(({ id, activeDefinition }) => new Option(activeDefinition.name, id)));
@@ -121,7 +150,10 @@ function render() {
   employeeList.replaceChildren(...employees.map((employee) => {
     const row = document.createElement('li');
     row.append(node('strong', employee.name), node('p', `${employee.department} · ${employee.roleId} · ${employee.status}`));
+    const memberProjects = projects.filter(({ id }) => employee.projectIds.includes(id)).map(({ name }) => name);
+    if (memberProjects.length) row.append(node('p', `Project memberships: ${memberProjects.join(', ')}`));
     if (employee.status !== 'offboarded') {
+      if (projects.length) row.append(membershipControls(employee));
       row.append(action('Offboard', async (current) => {
         await request(current, `employees/${employee.id}/offboard`, 'POST', { version: employee.version });
         return 'Employee offboarded.';
@@ -208,11 +240,13 @@ bind(roleForm, async (current, fields) => {
 bind(employeeForm, async (current, fields) => {
   const role = roles.find(({ id }) => id === fields.get('roleId'));
   if (!role?.activeVersion) throw new Error('Choose a published role.');
+  const projectId = fields.get('projectId');
   await request(current, 'employees', 'POST', {
     name: fields.get('name'),
     roleId: role.id,
     roleVersion: role.activeVersion,
     department: role.activeDefinition.department,
+    projectIds: projectId ? [projectId] : [],
   });
   if (connection === current) employeeForm.reset();
   return 'Employee hired.';

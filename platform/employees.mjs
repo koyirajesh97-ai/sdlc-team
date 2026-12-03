@@ -70,6 +70,19 @@ function decode(row) {
   return row ? JSON.parse(row.profile) : null;
 }
 
+// Accepts the caller's SQLite connection so eligibility can be checked in the
+// same write transaction as the assignment.
+export function eligibleEmployees(db, tenant, projectId, candidate = null) {
+  return db.prepare(`
+    SELECT e.id, json_extract(e.profile, '$.name') AS name
+    FROM employees e
+    WHERE e.tenant = ? AND (? IS NULL OR e.id = ?)
+      AND json_extract(e.profile, '$.status') IN ('active', 'probation')
+      AND EXISTS (SELECT 1 FROM json_each(e.profile, '$.projectIds') WHERE value = ?)
+    ORDER BY name, e.id
+  `).all(tenant, candidate, candidate, projectId);
+}
+
 export class EmployeeStore {
   #db;
   #validateRole;

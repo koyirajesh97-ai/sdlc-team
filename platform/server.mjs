@@ -117,7 +117,7 @@ export function createIntakeServer({ store, ownerToken, budget, incidents, proje
       } };
       const searchParams = new URLSearchParams(separator < 0 ? '' : request.url.slice(separator + 1));
       const workspaceResponse = await routeProjects({ ...route, projects, searchParams })
-        ?? await routeWorkItems({ ...route, items, searchParams })
+        ?? await routeWorkItems({ ...route, items, employees, searchParams })
         ?? await routeOrganization({ ...route, roles, employees, projects });
       if (workspaceResponse) return json(response, workspaceResponse.status, workspaceResponse.data);
       if (pathname === '/api/implementation-backlog' && request.method === 'GET') {
