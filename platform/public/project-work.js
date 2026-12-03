@@ -90,6 +90,51 @@ function assignmentControls(item, assignees, assignedId) {
   return controls;
 }
 
+function prerequisiteControls(item, items, names) {
+  const dependencies = item.dependsOn ?? [];
+  const panel = document.createElement('details');
+  const candidates = items.filter(({ id }) => id !== item.id && !dependencies.includes(id));
+  if (!dependencies.length && !candidates.length) return null;
+  panel.append(node('summary', 'Prerequisites'));
+  const prerequisites = document.createElement('ul');
+  async function save(session, projectId, dependsOn) {
+    await request(session, projectId, `/${item.id}`, 'PATCH', { revision: item.revision, dependsOn });
+    return 'Prerequisites updated.';
+  }
+
+  for (const id of dependencies) {
+    const name = names.get(id) ?? id;
+    const row = node('li', name + ' ');
+    const remove = node('button', 'Remove prerequisite');
+    remove.type = 'button';
+    remove.className = 'secondary';
+    remove.setAttribute('aria-label', `Remove prerequisite ${name}`);
+    remove.addEventListener('click', () => mutate(remove,
+      (session, projectId) => save(session, projectId, dependencies.filter((entry) => entry !== id))));
+    row.append(remove);
+    prerequisites.append(row);
+  }
+  if (dependencies.length) panel.append(prerequisites);
+  if (candidates.length) {
+    const row = document.createElement('div');
+    row.className = 'form-row';
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', `Prerequisite for ${item.title}`);
+    select.append(new Option('Choose a prerequisite', ''),
+      ...candidates.map(({ id, title }) => new Option(title, id)));
+    const add = node('button', 'Add prerequisite');
+    add.type = 'button';
+    add.className = 'secondary';
+    add.disabled = true;
+    select.addEventListener('change', () => { add.disabled = !select.value; });
+    add.addEventListener('click', () => mutate(add,
+      (session, projectId) => save(session, projectId, [...dependencies, select.value])));
+    row.append(select, add);
+    panel.append(row);
+  }
+  return panel;
+}
+
 function render(items, transitions, assignees) {
   const names = new Map(items.map(({ id, title }) => [id, title]));
   parents = items;
@@ -124,6 +169,8 @@ function render(items, transitions, assignees) {
     controls.append(select, change);
     row.append(controls);
     if (assignees.length || assignedId) row.append(assignmentControls(item, assignees, assignedId));
+    const prerequisites = prerequisiteControls(item, items, names);
+    if (prerequisites) row.append(prerequisites);
     return row;
   }));
   if (!items.length) list.append(node('li', 'No work items.'));

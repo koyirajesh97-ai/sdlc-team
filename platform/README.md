@@ -117,3 +117,9 @@ To change an assignee over the API, send `{revision, assignedEmployeeId}` to the
 Open a completed plan, expand **Add plan backlog to project**, and explicitly select a destination project. The import creates stories from the plan backlog and copies descriptions and acceptance criteria. The server records the source intake and resulting story IDs. Repeating the import into the same project returns the existing receipt.
 
 The owner API accepts `POST /api/projects/:id/work-items/import-intake` with `{intakeId}`. Only completed intakes owned by the same tenant can be imported. The source plan remains available with the original intake.
+
+### Set work item prerequisites
+
+Use a work item's **Prerequisites** controls to add or remove other items in the same project. Cycles and cross-project dependencies are rejected. Moving an item to **In progress** or **Done** requires completed prerequisites. These checks apply to manual project status changes.
+
+To replace the prerequisite list over the API, send `{revision, dependsOn}` to the work item's `PATCH` endpoint. Send an empty array to clear it.

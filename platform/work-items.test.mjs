@@ -43,7 +43,7 @@ test('creates durable epics, stories, tasks and bugs with scoped hierarchy filte
   });
   assert.deepEqual(epic, {
     id: epic.id, projectId, parentId: null, kind: 'epic', title: 'Catalog', description: '',
-    acceptanceCriteria: [], priority: 'normal', state: 'todo', revision: 1, createdAt: 1, updatedAt: 1, assignedEmployeeId: null, assignedEmployeeName: null,
+    acceptanceCriteria: [], priority: 'normal', state: 'todo', revision: 1, createdAt: 1, updatedAt: 1, assignedEmployeeId: null, assignedEmployeeName: null, dependsOn: [],
   });
   assert.deepEqual(story.acceptanceCriteria, ['A known title is returned.']);
   const reopened = open();
@@ -275,4 +275,74 @@ test('a failed import rolls back every story and can be retried safely', (t) => 
   assert.equal(db.prepare('SELECT count(*) AS count FROM project_intake_imports').get().count, 0);
   db.exec('DROP TRIGGER test_reject_import');
   assert.equal(registry.importIntake('owner', projectId, intake.id).storyIds.length, 2);
+});
+
+test('prerequisites stay scoped to the project and reject self-edges and transitive cycles', (t) => {
+  const { projects, open } = fixture(t);
+  const { id: projectId } = projects.create('owner', { name: 'Library' });
+  const { id: otherId } = projects.create('owner', { name: 'Other' });
+  const { id: privateId } = projects.create('other', { name: 'Private' });
+  const registry = open();
+  const create = (title, dependsOn = []) =>
+    registry.create('owner', projectId, { kind: 'task', title, dependsOn });
+  const root = create('Root');
+  const middle = create('Middle', [root.id, root.id]);
+  const leaf = create('Leaf', [middle.id]);
+  const outside = registry.create('owner', otherId, { kind: 'task', title: 'Outside' });
+  const privateItem = registry.create('other', privateId, { kind: 'task', title: 'Private' });
+  assert.deepEqual(middle.dependsOn, [root.id]);
+  assert.throws(() => registry.update('owner', projectId, root.id, 1, { dependsOn: [root.id] }), /cycle/);
+  assert.throws(() => registry.update('owner', projectId, root.id, 1, { dependsOn: [leaf.id] }), /cycle/);
+  for (const id of [outside.id, privateItem.id]) {
+    assert.throws(() => create('Wrong scope', [id]), /unavailable in this project/);
+  }
+  assert.equal(registry.list('owner', projectId).length, 3);
+  const updated = registry.update('owner', projectId, leaf.id, 1, { dependsOn: [] });
+  assert.deepEqual(updated.dependsOn, []);
+  assert.deepEqual(open().listEvents('owner', projectId, leaf.id).map(({ snapshot }) => snapshot.dependsOn),
+    [[], [middle.id]]);
+  assert.throws(() => registry.update('owner', projectId, leaf.id, 1, { dependsOn: [root.id] }), /revision changed/);
+  assert.deepEqual(registry.get('owner', projectId, leaf.id).dependsOn, []);
+});
+
+test('only done prerequisites unlock work and remain done while dependents are active or done', (t) => {
+  const { projects, open } = fixture(t);
+  const { id: projectId } = projects.create('owner', { name: 'Library' });
+  const registry = open();
+  const create = (title, dependsOn = []) =>
+    registry.create('owner', projectId, { kind: 'task', title, dependsOn });
+  const design = create('Design');
+  const pending = create('Other prerequisite');
+  const build = create('Build', [design.id]);
+  const transition = (item, state) => registry.transition('owner', projectId, item.id, item.revision, state);
+  assert.throws(() => transition(build, 'in_progress'), /Complete all prerequisites/);
+  const doneDesign = transition(transition(design, 'in_progress'), 'done');
+  const started = transition(build, 'in_progress');
+  assert.throws(() => registry.update('owner', projectId, build.id, started.revision, { dependsOn: [pending.id] }),
+    /Complete all prerequisites/);
+  assert.throws(() => transition(doneDesign, 'todo'), /dependent work/);
+  const doneBuild = transition(started, 'done');
+  assert.throws(() => registry.update('owner', projectId, build.id, doneBuild.revision, { dependsOn: [pending.id] }),
+    /Complete all prerequisites/);
+  assert.throws(() => transition(doneDesign, 'todo'), /dependent work/);
+  transition(doneBuild, 'todo');
+  transition(doneDesign, 'todo');
+  assert.throws(() => transition(registry.get('owner', projectId, build.id), 'in_progress'),
+    /Complete all prerequisites/);
+});
+
+test('dependency edges roll back when their revision event fails', (t) => {
+  const { projects, path, open, connections } = fixture(t);
+  const { id: projectId } = projects.create('owner', { name: 'Library' });
+  const registry = open();
+  const lead = registry.create('owner', projectId, { kind: 'task', title: 'First' });
+  const follow = registry.create('owner', projectId, { kind: 'task', title: 'Second' });
+  const db = new DatabaseSync(path);
+  connections.push(db);
+  db.exec(`
+    CREATE TRIGGER test_reject_dependency_events BEFORE INSERT ON project_work_item_events
+    BEGIN SELECT RAISE(ABORT, 'Cannot write event'); END;
+  `);
+  assert.throws(() => registry.update('owner', projectId, follow.id, 1, { dependsOn: [lead.id] }), /Cannot write event/);
+  assert.deepEqual(registry.get('owner', projectId, follow.id), follow);
 });

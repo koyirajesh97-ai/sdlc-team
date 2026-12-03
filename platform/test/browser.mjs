@@ -129,10 +129,24 @@ try {
   await page.getByRole('button', { name: 'Create work item' }).click();
   await page.getByText('Work item created.', { exact: true }).waitFor();
   await page.getByText('A sample row can be previewed', { exact: true }).waitFor();
+  const item = page.locator('#project-work-items > li').filter({ has: page.locator('strong').filter({ hasText: /^Plan the library import$/ }) });
+  const prerequisite = page.locator('#project-work-items > li').filter({ has: page.locator('strong').filter({ hasText: /^Find a book$/ }) });
+  await item.getByText('Prerequisites', { exact: true }).click();
+  await item.getByLabel('Prerequisite for Plan the library import').selectOption({ label: 'Find a book' });
+  await item.getByRole('button', { name: 'Add prerequisite' }).click();
+  await page.getByText('Prerequisites updated.', { exact: true }).waitFor();
   await page.getByLabel('State for Plan the library import').selectOption('in_progress');
-  const item = page.locator('#project-work-items > li').filter({ hasText: 'Plan the library import' });
   await item.getByRole('button', { name: 'Save state' }).click();
-  await page.getByText('Work item state updated.', { exact: true }).waitFor();
+  await page.getByText('Complete all prerequisites before starting or completing this work.', { exact: true }).waitFor();
+  await page.getByLabel('State for Find a book').selectOption('in_progress');
+  await prerequisite.getByRole('button', { name: 'Save state' }).click();
+  await prerequisite.getByText(/normal priority · in progress/).waitFor();
+  await page.getByLabel('State for Find a book').selectOption('done');
+  await prerequisite.getByRole('button', { name: 'Save state' }).click();
+  await prerequisite.getByText(/normal priority · done/).waitFor();
+  await page.getByLabel('State for Plan the library import').selectOption('in_progress');
+  await item.getByRole('button', { name: 'Save state' }).click();
+  await item.getByText(/normal priority · in progress/).waitFor();
 
 
   await page.getByLabel('Role ID').fill('catalog-reviewer');
@@ -181,7 +195,7 @@ try {
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await page.getByLabel('Owner token').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, assignment, roles and employee records');
+  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, prerequisites, assignment, roles and employee records');
 } finally {
   await browser?.close();
   await stop?.();

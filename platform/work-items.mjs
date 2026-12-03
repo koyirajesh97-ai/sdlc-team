@@ -61,8 +61,25 @@ function positiveInteger(value, label, max = Number.MAX_SAFE_INTEGER) {
   return value;
 }
 
-function itemRow(row) {
-  return row ? { ...row, acceptanceCriteria: JSON.parse(row.acceptanceCriteria) } : null;
+function dependenciesOf(value) {
+  if (!Array.isArray(value) || value.length > 100) throw new TypeError('Invalid prerequisites.');
+  return [...new Set(Array.from(value, (id) => identifier(id, 'prerequisite work item ID')))].sort();
+}
+
+const dependencyColumn = `(
+  SELECT json_group_array(prerequisite_id ORDER BY prerequisite_id)
+  FROM project_work_item_dependencies AS d
+  WHERE d.tenant = project_work_items.tenant AND d.project_id = project_work_items.project_id
+    AND d.item_id = project_work_items.id
+) AS dependsOn`;
+
+function itemRow(row, dependencies) {
+  if (!row) return null;
+  return {
+    ...row,
+    acceptanceCriteria: JSON.parse(row.acceptanceCriteria),
+    dependsOn: dependencies ?? JSON.parse(row.dependsOn),
+  };
 }
 
 function intakeStories(output) {
@@ -138,6 +155,18 @@ export class WorkItemRegistry {
           PRIMARY KEY (tenant, project_id, item_id, revision),
           FOREIGN KEY (tenant, project_id, item_id) REFERENCES project_work_items(tenant, project_id, id)
         ) STRICT;
+        CREATE TABLE IF NOT EXISTS project_work_item_dependencies (
+          tenant TEXT NOT NULL,
+          project_id TEXT NOT NULL,
+          item_id TEXT NOT NULL,
+          prerequisite_id TEXT NOT NULL,
+          CHECK (item_id <> prerequisite_id),
+          PRIMARY KEY (tenant, project_id, item_id, prerequisite_id),
+          FOREIGN KEY (tenant, project_id, item_id) REFERENCES project_work_items(tenant, project_id, id),
+          FOREIGN KEY (tenant, project_id, prerequisite_id) REFERENCES project_work_items(tenant, project_id, id)
+        ) STRICT;
+        CREATE INDEX IF NOT EXISTS work_items_prerequisite ON
+          project_work_item_dependencies(tenant, project_id, prerequisite_id, item_id);
         CREATE TABLE IF NOT EXISTS project_intake_imports (
           tenant TEXT NOT NULL,
           project_id TEXT NOT NULL,
@@ -189,12 +218,15 @@ export class WorkItemRegistry {
     return item;
   }
 
-  create(tenant, projectId, { kind, title, description = '', parentId = null, priority = 'normal', acceptanceCriteria = [] }) {
+  create(tenant, projectId, {
+    kind, title, description = '', parentId = null, priority = 'normal', acceptanceCriteria = [], dependsOn = [],
+  }) {
     const itemKind = kindOf(kind);
     const itemTitle = text(title, 'work item title', 160);
     const itemDescription = text(description, 'work item description', 8000, true);
     const itemPriority = priorityOf(priority);
     const itemCriteria = criteriaOf(acceptanceCriteria);
+    const dependencies = dependenciesOf(dependsOn);
     return this.#write(() => {
       const project = this.#project(tenant, projectId);
       if (!project) return null;
@@ -207,12 +239,12 @@ export class WorkItemRegistry {
       }
       return this.#insert(tenant, projectId, {
         kind: itemKind, title: itemTitle, description: itemDescription,
-        priority: itemPriority, criteria: itemCriteria, parentId,
+        priority: itemPriority, criteria: itemCriteria, parentId, dependencies,
       }, this.#clock());
     });
   }
 
-  #insert(tenant, projectId, { kind, title, description, priority, criteria, parentId }, now) {
+  #insert(tenant, projectId, { kind, title, description, priority, criteria, parentId, dependencies = [] }, now) {
     const row = this.#db.prepare(`
       INSERT INTO project_work_items (
         tenant, project_id, id, parent_id, kind, title, description,
@@ -220,7 +252,39 @@ export class WorkItemRegistry {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'todo', 1, ?, ?)
       RETURNING ${columns}
     `).get(tenant, projectId, randomUUID(), parentId, kind, title, description, criteria, priority, now, now);
-    return this.#record(tenant, itemRow(row), 'created');
+    if (dependencies.length) this.#replaceDependencies(tenant, projectId, row.id, dependencies, row.state);
+    return this.#record(tenant, itemRow(row, dependencies), 'created');
+  }
+
+  #replaceDependencies(tenant, projectId, itemId, dependencies, state) {
+    if (dependencies.length) {
+      const parameters = dependencies.map(() => '?').join(', ');
+      const prerequisites = this.#db.prepare(`
+        SELECT state FROM project_work_items WHERE tenant = ? AND project_id = ? AND id IN (${parameters})
+      `).all(tenant, projectId, ...dependencies);
+      if (prerequisites.length !== dependencies.length) {
+        throw new WorkItemConflictError('A prerequisite is unavailable in this project.');
+      }
+      const cycle = this.#db.prepare(`
+        WITH RECURSIVE dependents(id) AS (
+          SELECT ?
+          UNION
+          SELECT d.item_id FROM project_work_item_dependencies AS d
+          JOIN dependents AS x ON x.id = d.prerequisite_id
+          WHERE d.tenant = ? AND d.project_id = ?
+        )
+        SELECT 1 FROM dependents WHERE id IN (${parameters}) LIMIT 1
+      `).get(itemId, tenant, projectId, ...dependencies);
+      if (cycle) throw new WorkItemConflictError('Prerequisites cannot form a cycle.');
+      if ((state === 'in_progress' || state === 'done') && prerequisites.some(({ state }) => state !== 'done')) {
+        throw new WorkItemConflictError('Complete all prerequisites before starting or completing this work.');
+      }
+    }
+    this.#db.prepare(`
+      DELETE FROM project_work_item_dependencies WHERE tenant = ? AND project_id = ? AND item_id = ?
+    `).run(tenant, projectId, itemId);
+    const insert = this.#db.prepare(`INSERT INTO project_work_item_dependencies VALUES (?, ?, ?, ?)`);
+    for (const prerequisite of dependencies) insert.run(tenant, projectId, itemId, prerequisite);
   }
 
   importIntake(tenant, projectId, intakeId) {
@@ -259,7 +323,7 @@ export class WorkItemRegistry {
 
   get(tenant, projectId, id) {
     return itemRow(this.#db.prepare(`
-      SELECT ${columns} FROM project_work_items WHERE tenant = ? AND project_id = ? AND id = ?
+      SELECT ${columns}, ${dependencyColumn} FROM project_work_items WHERE tenant = ? AND project_id = ? AND id = ?
     `).get(identifier(tenant, 'tenant', 200), identifier(projectId, 'project ID'), identifier(id, 'work item ID')));
   }
 
@@ -282,9 +346,9 @@ export class WorkItemRegistry {
     parameters.push(positiveInteger(limit, 'work item limit', 250));
     if (!this.#project(tenant, projectId)) return null;
     return this.#db.prepare(`
-      SELECT ${columns} FROM project_work_items WHERE ${predicates.join(' AND ')}
+      SELECT ${columns}, ${dependencyColumn} FROM project_work_items WHERE ${predicates.join(' AND ')}
       ORDER BY updated_at DESC, id DESC LIMIT ?
-    `).all(...parameters).map(itemRow);
+    `).all(...parameters).map((row) => itemRow(row));
   }
 
   #mutate(tenant, projectId, id, revision, apply) {
@@ -299,14 +363,17 @@ export class WorkItemRegistry {
     });
   }
 
-  update(tenant, projectId, id, expectedRevision, { title, description, priority, acceptanceCriteria, assignedEmployeeId }) {
-    if ([title, description, priority, acceptanceCriteria, assignedEmployeeId].every((value) => value === undefined)) {
+  update(tenant, projectId, id, expectedRevision, {
+    title, description, priority, acceptanceCriteria, assignedEmployeeId, dependsOn,
+  }) {
+    if ([title, description, priority, acceptanceCriteria, assignedEmployeeId, dependsOn].every((value) => value === undefined)) {
       throw new TypeError('Provide work item changes.');
     }
     const newTitle = title === undefined ? null : text(title, 'work item title', 160);
     const newDescription = description === undefined ? null : text(description, 'work item description', 8000, true);
     const newPriority = priority === undefined ? null : priorityOf(priority);
     const newCriteria = acceptanceCriteria === undefined ? null : criteriaOf(acceptanceCriteria);
+    const dependencies = dependsOn === undefined ? null : dependenciesOf(dependsOn);
     return this.#mutate(tenant, projectId, id, expectedRevision, (item, now) => {
       let assignee = item.assignedEmployeeId;
       let assigneeName = item.assignedEmployeeName;
@@ -320,6 +387,7 @@ export class WorkItemRegistry {
           assigneeName = employee.name;
         }
       }
+      if (dependencies) this.#replaceDependencies(tenant, projectId, id, dependencies, item.state);
       const row = this.#db.prepare(`
         UPDATE project_work_items
         SET title = COALESCE(?, title), description = COALESCE(?, description),
@@ -328,7 +396,7 @@ export class WorkItemRegistry {
         WHERE tenant = ? AND project_id = ? AND id = ?
         RETURNING ${columns}
       `).get(newTitle, newDescription, newPriority, newCriteria, assignee, assigneeName, now, tenant, projectId, id);
-      return this.#record(tenant, itemRow(row), 'updated');
+      return this.#record(tenant, itemRow(row, dependencies ?? item.dependsOn), 'updated');
     });
   }
 
@@ -338,12 +406,36 @@ export class WorkItemRegistry {
       if (!workItemTransitions[item.state].includes(target)) {
         throw new WorkItemConflictError('This work item state transition is unavailable.');
       }
+      if ((target === 'in_progress' || target === 'done') && this.#unfinishedPrerequisite(tenant, projectId, id)) {
+        throw new WorkItemConflictError('Complete all prerequisites before starting or completing this work.');
+      }
+      if (item.state === 'done' && this.#activeDependent(tenant, projectId, id)) {
+        throw new WorkItemConflictError('Return active or completed dependent work to the backlog before reopening its prerequisite.');
+      }
       const row = this.#db.prepare(`
         UPDATE project_work_items SET state = ?, revision = revision + 1, updated_at = ?
         WHERE tenant = ? AND project_id = ? AND id = ? RETURNING ${columns}
       `).get(target, now, tenant, projectId, id);
-      return this.#record(tenant, itemRow(row), 'transitioned');
+      return this.#record(tenant, itemRow(row, item.dependsOn), 'transitioned');
     });
+  }
+
+  #unfinishedPrerequisite(tenant, projectId, id) {
+    return this.#db.prepare(`
+      SELECT 1 FROM project_work_item_dependencies AS d
+      JOIN project_work_items AS p ON p.tenant = d.tenant AND p.project_id = d.project_id AND p.id = d.prerequisite_id
+      WHERE d.tenant = ? AND d.project_id = ? AND d.item_id = ? AND p.state <> 'done'
+      LIMIT 1
+    `).get(tenant, projectId, id);
+  }
+
+  #activeDependent(tenant, projectId, id) {
+    return this.#db.prepare(`
+      SELECT 1 FROM project_work_item_dependencies AS d
+      JOIN project_work_items AS x ON x.tenant = d.tenant AND x.project_id = d.project_id AND x.id = d.item_id
+      WHERE d.tenant = ? AND d.project_id = ? AND d.prerequisite_id = ? AND x.state IN ('in_progress', 'done')
+      LIMIT 1
+    `).get(tenant, projectId, id);
   }
 
   assignees(tenant, projectId) {
@@ -359,7 +451,7 @@ export class WorkItemRegistry {
       WHERE tenant = ? AND project_id = ? AND item_id = ? AND revision < ?
       ORDER BY revision DESC LIMIT ?
     `).all(tenant, projectId, id, cursor, bound).map((event) => ({
-      ...event, snapshot: JSON.parse(event.snapshot),
+      ...event, snapshot: { dependsOn: [], ...JSON.parse(event.snapshot) },
     }));
   }
 
