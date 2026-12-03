@@ -147,6 +147,7 @@ function refresh() {
 }
 
 panel.addEventListener('toggle', refresh);
+document.addEventListener('sdlc-project-work-changed', refresh);
 form.elements.kind.addEventListener('change', renderParents);
 form.addEventListener('submit', (event) => {
   event.preventDefault();

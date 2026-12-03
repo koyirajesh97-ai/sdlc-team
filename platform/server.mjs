@@ -11,6 +11,7 @@ import { TaskConflictError } from './store.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/plan-project.js', ['plan-project.js', 'text/javascript; charset=utf-8']],
   ['/project-work.js', ['project-work.js', 'text/javascript; charset=utf-8']],
   ['/organization.js', ['organization.js', 'text/javascript; charset=utf-8']],
   ['/operations.js', ['operations.js', 'text/javascript; charset=utf-8']],

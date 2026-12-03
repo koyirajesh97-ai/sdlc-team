@@ -1,3 +1,4 @@
+import { planProjectControl } from './plan-project.js';
 import { connectOrganization, disconnectOrganization } from './organization.js';
 import { attemptHistory, connectOperations, disconnectOperations, refreshOperations } from './operations.js';
 import { connectBacklog, disconnectBacklog } from './backlog.js';
@@ -161,6 +162,7 @@ function renderPlan(task) {
   plan.append(element('h3', 'Vision'), element('p', vision), element('h3', 'Requirements'),
     list(requirements), element('h3', 'Prioritized backlog'), items);
   if (openQuestions.length) plan.append(element('h3', 'Open questions'), list(openQuestions));
+  if (task.status === 'succeeded' && session) plan.append(planProjectControl(session, task.id));
 }
 
 function render() {

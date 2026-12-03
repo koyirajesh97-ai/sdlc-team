@@ -3,12 +3,20 @@ import { WorkItemConflictError, workItemTransitions } from './work-items.mjs';
 const path = /^\/api\/projects\/([\w-]{1,128})\/work-items(?:\/([\w-]{1,128})(?:\/(state|history))?)?$/;
 const result = (status, data) => ({ status, data });
 const missing = () => result(404, { error: 'Project or work item not found.' });
+const importPath = /^\/api\/projects\/([\w-]{1,128})\/work-items\/import-intake$/;
 
 export async function routeWorkItems({ items, employees, tenant, pathname, method, readJson, searchParams }) {
-  const match = path.exec(pathname);
-  if (!items || !match) return null;
-  const [, projectId, id, action] = match;
+  if (!items) return null;
   try {
+    const promotion = importPath.exec(pathname);
+    if (promotion && method === 'POST') {
+      const { intakeId } = await readJson();
+      const receipt = items.importIntake(tenant, promotion[1], intakeId);
+      return receipt ? result(200, receipt) : result(404, { error: 'Project or product intake not found.' });
+    }
+    const match = path.exec(pathname);
+    if (!match) return null;
+    const [, projectId, id, action] = match;
     if (!id && method === 'GET') {
       const list = items.list(tenant, projectId, {
         kind: searchParams.get('kind') ?? undefined, state: searchParams.get('state') ?? undefined,

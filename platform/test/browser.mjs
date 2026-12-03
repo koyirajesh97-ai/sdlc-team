@@ -106,13 +106,23 @@ try {
   await page.getByLabel('Project name').fill('Library platform');
   await page.getByRole('button', { name: 'Create project' }).click();
   await page.getByText('Project created.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: /A searchable library catalog/ }).click();
+  await page.getByText('Add plan backlog to project', { exact: true }).click();
+  await page.getByLabel('Destination project').selectOption({ label: 'Library platform' });
+  const importStories = page.getByRole('button', { name: 'Import stories' });
+  await importStories.click();
+  await page.getByText('1 imported story is in the project backlog.', { exact: true }).waitFor();
+  const repeatImport = page.waitForResponse((response) => response.url().endsWith('/work-items/import-intake'));
+  await importStories.click();
+  assert.equal((await repeatImport).status(), 200);
   await page.getByLabel('Decision title').fill('Prefer a local database');
   await page.getByLabel('Decision', { exact: true }).fill('The library runs on one machine.');
   await page.getByRole('button', { name: 'Record decision' }).click();
   await page.getByText('Decision recorded.', { exact: true }).waitFor();
   await page.getByText('Prefer a local database', { exact: true }).waitFor();
   await page.getByText('Project work items', { exact: true }).click();
-  await page.getByText('No work items.', { exact: true }).waitFor();
+  await page.locator('#project-work-items').getByText('Find a book', { exact: true }).waitFor();
+  assert.equal(await page.locator('#project-work-items').getByText('Find a book', { exact: true }).count(), 1);
   await page.getByLabel('Work item title').fill('Plan the library import');
   await page.getByLabel('Kind', { exact: true }).selectOption('story');
   await page.getByLabel('Acceptance criteria, one per line').fill('A sample row can be previewed');
@@ -120,7 +130,8 @@ try {
   await page.getByText('Work item created.', { exact: true }).waitFor();
   await page.getByText('A sample row can be previewed', { exact: true }).waitFor();
   await page.getByLabel('State for Plan the library import').selectOption('in_progress');
-  await page.getByRole('button', { name: 'Save state' }).click();
+  const item = page.locator('#project-work-items > li').filter({ hasText: 'Plan the library import' });
+  await item.getByRole('button', { name: 'Save state' }).click();
   await page.getByText('Work item state updated.', { exact: true }).waitFor();
 
 
@@ -140,9 +151,16 @@ try {
   await page.locator('#employees').getByText('Morgan Ellis', { exact: true }).waitFor();
   const assignee = page.getByRole('combobox', { name: 'Assignee for Plan the library import' });
   await assignee.selectOption({ label: 'Morgan Ellis' });
-  const item = page.locator('#project-work-items > li').filter({ hasText: 'Plan the library import' });
   await item.getByRole('button', { name: 'Save assignee' }).click();
   await item.getByText(/Assigned to Morgan Ellis/).waitFor();
+  const member = page.locator('#employees > li').filter({ hasText: 'Morgan Ellis' });
+  const membership = member.getByRole('combobox', { name: 'Project membership for Morgan Ellis' });
+  await membership.selectOption({ label: 'Library platform (member)' });
+  await member.getByRole('button', { name: 'Remove from project' }).click();
+  await assignee.locator('option:disabled').filter({ hasText: 'Morgan Ellis (unavailable)' }).waitFor({ state: 'attached' });
+  await membership.selectOption({ label: 'Library platform' });
+  await member.getByRole('button', { name: 'Add to project' }).click();
+  await assignee.locator('option:not(:disabled)').filter({ hasText: 'Morgan Ellis' }).waitFor({ state: 'attached' });
   await page.getByRole('button', { name: 'Offboard', exact: true }).click();
   await page.getByText('Employee offboarded.', { exact: true }).waitFor();
   await assignee.locator('option:disabled').filter({ hasText: 'Morgan Ellis (unavailable)' }).waitFor({ state: 'attached' });
@@ -163,7 +181,7 @@ try {
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await page.getByLabel('Owner token').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, work items, roles and employee records');
+  console.log('PASS: authenticated mobile Chromium intake, owner controls, provider plan, references, attempt history, budget incidents, backlog filters, projects, plan import, assignment, roles and employee records');
 } finally {
   await browser?.close();
   await stop?.();

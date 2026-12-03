@@ -6,6 +6,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { ProjectRegistry } from './projects.mjs';
 import { EmployeeStore } from './employees.mjs';
+import { INTAKE_KIND } from './intake.mjs';
+import { TaskStore } from './store.mjs';
 import { WorkItemConflictError, WorkItemRegistry } from './work-items.mjs';
 
 function fixture(t) {
@@ -192,4 +194,85 @@ test('additive assignment migration keeps existing work items and event history'
   const migrated = open();
   assert.deepEqual(migrated.get('owner', projectId, task.id), task);
   assert.equal(migrated.listEvents('owner', projectId, task.id)[0].type, 'created');
+});
+
+const plan = {
+  vision: 'Make the catalogue useful',
+  backlog: [
+    { title: 'Find a title', description: 'Search by title.', acceptanceCriteria: ['Known titles appear.'] },
+    { title: 'Save a title', description: 'Bookmark a match.', acceptanceCriteria: ['The bookmark persists.'] },
+  ],
+};
+
+function intakeFixture(t) {
+  const context = fixture(t);
+  const store = new TaskStore(context.path);
+  context.connections.push(store);
+  function completed(tenant, output = plan, kind = INTAKE_KIND) {
+    const { id } = store.create(tenant, { kind, input: { idea: 'Create a catalogue' } });
+    const claim = store.claim(tenant, { kind });
+    assert.equal(claim.id, id);
+    return store.complete(tenant, id, claim.leaseToken, output);
+  }
+  return { ...context, store, completed };
+}
+
+test('imports completed intake stories and returns the same persistent receipt on retry', (t) => {
+  const { projects, open, completed } = intakeFixture(t);
+  const { id: projectId } = projects.create('owner', { name: 'Library' });
+  const intake = completed('owner');
+  const registry = open();
+  const receipt = registry.importIntake('owner', projectId, intake.id);
+  assert.deepEqual(receipt, { projectId, intakeId: intake.id, importedAt: 1, storyIds: receipt.storyIds });
+  assert.equal(receipt.storyIds.length, 2);
+  for (const [index, id] of receipt.storyIds.entries()) {
+    const item = registry.get('owner', projectId, id);
+    assert.equal(item.kind, 'story');
+    assert.equal(item.state, 'todo');
+    assert.equal(item.title, plan.backlog[index].title);
+    assert.equal(item.description, plan.backlog[index].description);
+    assert.deepEqual(item.acceptanceCriteria, plan.backlog[index].acceptanceCriteria);
+    assert.deepEqual(registry.listEvents('owner', projectId, id).map(({ type }) => type), ['created']);
+  }
+  const reopened = open();
+  assert.deepEqual(reopened.importIntake('owner', projectId, intake.id), receipt);
+  assert.equal(reopened.list('owner', projectId, { kind: 'story' }).length, 2);
+});
+
+test('import enforces tenant, kind, completion, archive, and story validation', (t) => {
+  const { projects, open, completed, store } = intakeFixture(t);
+  const project = projects.create('owner', { name: 'Library' });
+  const registry = open();
+  const other = completed('other');
+  const good = completed('owner');
+  const different = completed('owner', plan, 'test-only-kind');
+  const malformed = completed('owner', { backlog: [plan.backlog[0], { ...plan.backlog[1], title: 'x'.repeat(161) }] });
+  const pending = store.create('owner', { kind: INTAKE_KIND, input: { idea: 'Pending intake' } });
+  assert.equal(registry.importIntake('owner', project.id, other.id), null);
+  assert.equal(registry.importIntake('owner', project.id, different.id), null);
+  assert.equal(registry.importIntake('other', project.id, good.id), null);
+  assert.throws(() => registry.importIntake('owner', project.id, pending.id), /not completed successfully/);
+  assert.throws(() => registry.importIntake('owner', project.id, malformed.id), /cannot be imported/);
+  projects.archive('owner', project.id, project.revision);
+  assert.throws(() => registry.importIntake('owner', project.id, good.id), /project is archived/);
+  assert.deepEqual(registry.list('owner', project.id), []);
+});
+
+test('a failed import rolls back every story and can be retried safely', (t) => {
+  const { path, projects, open, completed, connections } = intakeFixture(t);
+  const { id: projectId } = projects.create('owner', { name: 'Library' });
+  const intake = completed('owner');
+  const registry = open();
+  const db = new DatabaseSync(path);
+  connections.push(db);
+  db.exec(`
+    CREATE TRIGGER test_reject_import BEFORE INSERT ON project_work_item_events
+    WHEN json_extract(NEW.snapshot, '$.title') = 'Save a title'
+    BEGIN SELECT RAISE(ABORT, 'Cannot record second event'); END;
+  `);
+  assert.throws(() => registry.importIntake('owner', projectId, intake.id), /Cannot record second event/);
+  assert.deepEqual(registry.list('owner', projectId), []);
+  assert.equal(db.prepare('SELECT count(*) AS count FROM project_intake_imports').get().count, 0);
+  db.exec('DROP TRIGGER test_reject_import');
+  assert.equal(registry.importIntake('owner', projectId, intake.id).storyIds.length, 2);
 });

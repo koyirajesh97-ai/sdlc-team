@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { eligibleEmployees } from './employees.mjs';
+import { INTAKE_KIND } from './intake.mjs';
 
 const parentKinds = {
   epic: [],
@@ -64,6 +65,26 @@ function itemRow(row) {
   return row ? { ...row, acceptanceCriteria: JSON.parse(row.acceptanceCriteria) } : null;
 }
 
+function intakeStories(output) {
+  try {
+    const { backlog } = JSON.parse(output);
+    if (!Array.isArray(backlog) || !backlog.length || backlog.length > 30) throw new TypeError();
+    return backlog.map((story) => {
+      if (!Array.isArray(story?.acceptanceCriteria) || !story.acceptanceCriteria.length) throw new TypeError();
+      return {
+        kind: 'story',
+        title: text(story.title, 'work item title', 160),
+        description: text(story.description, 'work item description', 8000),
+        criteria: criteriaOf(story.acceptanceCriteria),
+        parentId: null,
+        priority: 'normal',
+      };
+    });
+  } catch {
+    throw new WorkItemConflictError('The intake backlog cannot be imported as project stories. Check title and acceptance criteria limits.');
+  }
+}
+
 export class WorkItemConflictError extends Error {
   constructor(message) {
     super(message);
@@ -116,6 +137,16 @@ export class WorkItemRegistry {
           snapshot TEXT NOT NULL,
           PRIMARY KEY (tenant, project_id, item_id, revision),
           FOREIGN KEY (tenant, project_id, item_id) REFERENCES project_work_items(tenant, project_id, id)
+        ) STRICT;
+        CREATE TABLE IF NOT EXISTS project_intake_imports (
+          tenant TEXT NOT NULL,
+          project_id TEXT NOT NULL,
+          intake_id TEXT NOT NULL,
+          imported_at INTEGER NOT NULL,
+          story_ids TEXT NOT NULL,
+          PRIMARY KEY (tenant, project_id, intake_id),
+          FOREIGN KEY (tenant, project_id) REFERENCES projects(tenant, id),
+          FOREIGN KEY (tenant, intake_id) REFERENCES tasks(tenant, id)
         ) STRICT;
       `);
         const existingColumns = new Set(this.#db.prepare('PRAGMA table_info(project_work_items)').all().map(({ name }) => name));
@@ -174,15 +205,55 @@ export class WorkItemRegistry {
           throw new WorkItemConflictError('The parent is unavailable or incompatible.');
         }
       }
-      const now = this.#clock();
-      const row = this.#db.prepare(`
-        INSERT INTO project_work_items (
-          tenant, project_id, id, parent_id, kind, title, description,
-          acceptance_criteria, priority, state, revision, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'todo', 1, ?, ?)
-        RETURNING ${columns}
-      `).get(tenant, projectId, randomUUID(), parentId, itemKind, itemTitle, itemDescription, itemCriteria, itemPriority, now, now);
-      return this.#record(tenant, itemRow(row), 'created');
+      return this.#insert(tenant, projectId, {
+        kind: itemKind, title: itemTitle, description: itemDescription,
+        priority: itemPriority, criteria: itemCriteria, parentId,
+      }, this.#clock());
+    });
+  }
+
+  #insert(tenant, projectId, { kind, title, description, priority, criteria, parentId }, now) {
+    const row = this.#db.prepare(`
+      INSERT INTO project_work_items (
+        tenant, project_id, id, parent_id, kind, title, description,
+        acceptance_criteria, priority, state, revision, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'todo', 1, ?, ?)
+      RETURNING ${columns}
+    `).get(tenant, projectId, randomUUID(), parentId, kind, title, description, criteria, priority, now, now);
+    return this.#record(tenant, itemRow(row), 'created');
+  }
+
+  importIntake(tenant, projectId, intakeId) {
+    identifier(intakeId, 'intake ID');
+    return this.#write(() => {
+      const project = this.#project(tenant, projectId);
+      if (!project) return null;
+      if (project.archived_at !== null) throw new WorkItemConflictError('The project is archived.');
+
+      const receipt = this.#db.prepare(`
+        SELECT imported_at AS importedAt, story_ids AS storyIds FROM project_intake_imports
+        WHERE tenant = ? AND project_id = ? AND intake_id = ?
+      `).get(tenant, projectId, intakeId);
+      if (receipt) {
+        return { projectId, intakeId, importedAt: receipt.importedAt, storyIds: JSON.parse(receipt.storyIds) };
+      }
+
+      if (!this.#db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'tasks'").get()) {
+        return null;
+      }
+      const intake = this.#db.prepare('SELECT status, output FROM tasks WHERE tenant = ? AND id = ? AND kind = ?')
+        .get(tenant, intakeId, INTAKE_KIND);
+      if (!intake) return null;
+      if (intake.status !== 'succeeded') throw new WorkItemConflictError('The intake has not completed successfully.');
+
+      const stories = intakeStories(intake.output);
+      const importedAt = this.#clock();
+      const storyIds = stories.map((story) => this.#insert(tenant, projectId, story, importedAt).id);
+      this.#db.prepare(`
+        INSERT INTO project_intake_imports (tenant, project_id, intake_id, imported_at, story_ids)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(tenant, projectId, intakeId, importedAt, JSON.stringify(storyIds));
+      return { projectId, intakeId, importedAt, storyIds };
     });
   }
 

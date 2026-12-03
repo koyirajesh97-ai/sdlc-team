@@ -111,3 +111,9 @@ Run `node platform/verify-revision.mjs --policy /path/to/trusted-policy.json --r
 When hiring an employee, choose an initial project or use the employee's project membership controls to add one later. A work item can be assigned or reassigned to an active or probationary member of its own project. Remove an assignment by selecting **Unassigned**. An offboarded employee or a former project member remains visible in assignment history and is unavailable for new assignments.
 
 To change an assignee over the API, send `{revision, assignedEmployeeId}` to the work item's `PATCH` endpoint. Use `null` to clear the assignment. Changes use the same revision check as other work-item edits.
+
+### Bring a completed intake plan into a project
+
+Open a completed plan, expand **Add plan backlog to project**, and explicitly select a destination project. The import creates stories from the plan backlog and copies descriptions and acceptance criteria. The server records the source intake and resulting story IDs. Repeating the import into the same project returns the existing receipt.
+
+The owner API accepts `POST /api/projects/:id/work-items/import-intake` with `{intakeId}`. Only completed intakes owned by the same tenant can be imported. The source plan remains available with the original intake.
