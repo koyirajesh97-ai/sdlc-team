@@ -61,7 +61,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | --- | --- | --- | --- | --- | --- |
 | SDLC-026 | Implement multi-project workspaces | IN_PROGRESS | P2 | Delivery Manager | SDLC-081 |
 | SDLC-027 | Implement epics, stories, tasks and defects | DONE | P2 | Delivery Manager | SDLC-026 |
-| SDLC-028 | Implement Kanban boards, sprints and roadmaps | TODO | P2 | Delivery Manager | SDLC-027 |
+| SDLC-028 | Implement Kanban boards, sprints and roadmaps | DONE | P2 | Delivery Manager | SDLC-027 |
 | SDLC-029 | Implement dependencies and priorities | DONE | P2 | Delivery Manager | SDLC-027 |
 | SDLC-030 | Implement project memory and decisions | VERIFIED | P2 | Delivery Manager | SDLC-026 |
 
@@ -79,10 +79,10 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-036 | Implement employee messaging | TODO | P2 | Product Engineer | SDLC-021, SDLC-081 |
-| SDLC-037 | Implement group and department channels | TODO | P2 | Product Engineer | SDLC-036 |
-| SDLC-038 | Convert instructions into tracked work | TODO | P2 | Product Engineer | SDLC-027, SDLC-036 |
-| SDLC-039 | Implement manual assignments and reassignment | IN_PROGRESS | P2 | Product Engineer | SDLC-021, SDLC-027 |
+| SDLC-036 | Implement employee messaging | IN_PROGRESS | P2 | Product Engineer | SDLC-021, SDLC-081 |
+| SDLC-037 | Implement group and department channels | IN_PROGRESS | P2 | Product Engineer | SDLC-036 |
+| SDLC-038 | Convert instructions into tracked work | DONE | P2 | Product Engineer | SDLC-027, SDLC-036 |
+| SDLC-039 | Implement manual assignments and reassignment | DONE | P2 | Product Engineer | SDLC-021, SDLC-027 |
 | SDLC-040 | Implement attachments, notifications and approvals | TODO | P2 | Product Engineer | SDLC-036, SDLC-082 |
 
 ## E09 — Developer environments
@@ -102,8 +102,8 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-046 | Implement build, lint and static checks | TODO | P1 | Developer | SDLC-042 |
 | SDLC-047 | Implement unit and component tests | TODO | P1 | Developer | SDLC-046 |
 | SDLC-048 | Implement integration and API tests | TODO | P1 | Developer | SDLC-046 |
-| SDLC-049 | Require trusted exact-commit evidence | IN_PROGRESS | P1 | Developer | SDLC-046, SDLC-047, SDLC-048 |
-| SDLC-050 | Enforce developer self-test gates | TODO | P1 | Developer | SDLC-049 |
+| SDLC-049 | Require trusted exact-commit evidence | DONE | P1 | Developer | SDLC-046, SDLC-047, SDLC-048 |
+| SDLC-050 | Enforce developer self-test gates | IN_PROGRESS | P1 | Developer | SDLC-049 |
 
 ## E11 — Independent QA and UAT
 
@@ -112,7 +112,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-051 | Generate independent acceptance scenarios | TODO | P1 | QA Engineer | SDLC-033, SDLC-050 |
 | SDLC-052 | Implement functional and regression tests | TODO | P1 | QA Engineer | SDLC-051 |
 | SDLC-053 | Implement cross-browser and mobile tests | TODO | P1 | QA Engineer | SDLC-052 |
-| SDLC-054 | Implement independent UAT gates | TODO | P1 | QA Engineer | SDLC-052 |
+| SDLC-054 | Implement independent UAT gates | IN_PROGRESS | P1 | QA Engineer | SDLC-052 |
 | SDLC-055 | Implement defect, repair and retesting workflows | TODO | P1 | QA Engineer | SDLC-052, SDLC-027 |
 
 ## E12 — Advanced testing
@@ -173,7 +173,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-082 | Implement RBAC and tool authorization | TODO | P1 | Security Engineer | SDLC-081 |
 | SDLC-083 | Fix path validation and sensitive logging issues | IN_PROGRESS | P1 | Security Engineer | SDLC-001 |
 | SDLC-084 | Implement prompt-injection and secret protection | TODO | P1 | Security Engineer | SDLC-011, SDLC-042, SDLC-082, SDLC-083 |
-| SDLC-085 | Implement audit logs and adversarial tests | TODO | P1 | Security Engineer | SDLC-081, SDLC-082, SDLC-083 |
+| SDLC-085 | Implement audit logs and adversarial tests | IN_PROGRESS | P1 | Security Engineer | SDLC-081, SDLC-082, SDLC-083 |
 
 ## E18 — Budget and observability
 
@@ -222,7 +222,7 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 | SDLC-106 | Stream actual messages and sanitized tool events | TODO | P2 | Platform Engineer | SDLC-016, SDLC-083, SDLC-088 |
 | SDLC-107 | Implement live workstation inspection | TODO | P2 | Platform Engineer | SDLC-044, SDLC-106 |
 | SDLC-108 | Implement real meeting transcripts | TODO | P2 | Platform Engineer | SDLC-106, SDLC-141 |
-| SDLC-109 | Implement searchable activity history | TODO | P2 | Platform Engineer | SDLC-106 |
+| SDLC-109 | Implement searchable activity history | IN_PROGRESS | P2 | Platform Engineer | SDLC-106 |
 | SDLC-110 | Distinguish live, stale, simulated and unavailable data | TODO | P2 | Platform Engineer | SDLC-106, SDLC-109 |
 
 ## E23 — Administration portal
@@ -239,11 +239,11 @@ Run `node scripts/implementation-tracker.mjs` from the repository root to regene
 
 | ID | Title | State | Priority | Role | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| SDLC-116 | Implement Markdown and YAML editor | TODO | P2 | Platform Engineer | SDLC-111 |
-| SDLC-117 | Implement skill and role versioning | TODO | P2 | Platform Engineer | SDLC-113 |
-| SDLC-118 | Implement sandbox evaluations | TODO | P2 | Platform Engineer | SDLC-042, SDLC-117 |
-| SDLC-119 | Implement controlled publishing and assignment | TODO | P2 | Platform Engineer | SDLC-118, SDLC-082 |
-| SDLC-120 | Implement import, export and Git synchronization | TODO | P2 | Platform Engineer | SDLC-119, SDLC-076 |
+| SDLC-116 | Implement Markdown and YAML editor | IN_PROGRESS | P2 | Platform Engineer | SDLC-111 |
+| SDLC-117 | Implement skill and role versioning | DONE | P2 | Platform Engineer | SDLC-113 |
+| SDLC-118 | Implement sandbox evaluations | IN_PROGRESS | P2 | Platform Engineer | SDLC-042, SDLC-117 |
+| SDLC-119 | Implement controlled publishing and assignment | IN_PROGRESS | P2 | Platform Engineer | SDLC-118, SDLC-082 |
+| SDLC-120 | Implement import, export and Git synchronization | IN_PROGRESS | P2 | Platform Engineer | SDLC-119, SDLC-076 |
 
 ## E25 — Roles and recruitment
 

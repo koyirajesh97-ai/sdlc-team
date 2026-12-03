@@ -22,4 +22,10 @@
 
 - Added same-project work-item prerequisites with cycle rejection and revisioned history. Starting or completing dependent work requires completed prerequisites.
 
+- Added project sprints, a state-based work board, roadmap milestones, and owner conversations that convert messages into assigned work.
+- Added project activity, versioned Markdown skills, and static validation as a publication gate.
+- Added exact-commit developer handoffs backed by live GitHub Actions verification and revision-bound manual QA and UAT.
+
+- Added exact skill-version pins on project work. Publishing and rollback preserve existing pins.
+
 Release acceptance remains open. See the [test report](TEST_REPORT.md) and [remaining work](BLOCKERS.md).

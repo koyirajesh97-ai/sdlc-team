@@ -1093,23 +1093,31 @@
         "SDLC-027"
       ],
       "assignedRole": "Delivery Manager",
-      "assignedAgent": null,
+      "assignedAgent": "engine",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement Kanban boards, sprints and roadmaps.",
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/planning.mjs",
+        "platform/planning-api.mjs",
+        "platform/public/project-planning.js"
+      ],
       "testRequirements": [
         "Exercise the project entry point and verify persisted state and project boundaries."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Chromium creates and activates a sprint, adds work to its board and completes a roadmap milestone. Registry tests verify persistence, revision and project fences."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
       "blockers": [],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-029",
@@ -1358,23 +1366,32 @@
         "SDLC-081"
       ],
       "assignedRole": "Product Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement employee messaging.",
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/project-chat.mjs",
+        "platform/public/project-chat.js"
+      ],
       "testRequirements": [
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Authenticated local owner records messages in project conversations. Messages survive reopen and verify project and tenant boundaries."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
+      "blockers": [
+        "Employee-addressed messages, replies and runtime recipients remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-037",
@@ -1386,23 +1403,32 @@
         "SDLC-036"
       ],
       "assignedRole": "Product Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement group and department channels.",
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/project-chat.mjs",
+        "platform/project-chat-api.mjs"
+      ],
       "testRequirements": [
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Project conversation threads are persisted separately with scope checks and ordered messages."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
+      "blockers": [
+        "Cross-employee group and department channels remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-038",
@@ -1415,23 +1441,31 @@
         "SDLC-036"
       ],
       "assignedRole": "Product Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Convert instructions into tracked work.",
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/project-chat.mjs",
+        "platform/project-chat-api.mjs",
+        "platform/work-items.mjs"
+      ],
       "testRequirements": [
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Browser converts an authenticated owner message into tracked work and links it durably. Duplicate and ineligible conversion are rejected transactionally."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
       "blockers": [],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-039",
@@ -1449,28 +1483,24 @@
         "Demonstrate the requested outcome: Implement manual assignments and reassignment.",
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "branch": "sdlc-codex",
       "changedFiles": [
         "platform/work-items.mjs",
-        "platform/organization-api.mjs",
         "platform/public/project-work.js",
-        "platform/public/organization.js"
+        "platform/project-chat.mjs"
       ],
       "testRequirements": [
         "Use a message from an authenticated owner and verify the resulting communication or task record."
       ],
       "actualTestResults": [
-        "PASS: Unit tests assign, reassign and clear using current revisions and reject outsiders, other tenants, employees on leave and offboarded members. Chromium verifies assignment, availability and clearing."
+        "PASS: An owner message creates assigned work in Chromium. The owner can change the assignee from the work board. Tests cover eligibility, stale revisions and preserved assignment history."
       ],
       "evidenceReferences": [
-        "TEST_REPORT.md#project-workflow-increment",
-        "https://github.com/koyirajesh97-ai/sdlc-team/actions/runs/47135064717"
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
       ],
-      "commitSha": "7e6e03ad59a63bcb230546c68ec7ba6216a7d4ee",
-      "blockers": [
-        "Owner chat and employee execution routing remain open."
-      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
+      "blockers": [],
       "retryCount": 0,
       "lastUpdate": "2026-12-03"
     },
@@ -1755,27 +1785,26 @@
         "Demonstrate the requested outcome: Require trusted exact-commit evidence.",
         "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "branch": "sdlc-codex",
       "changedFiles": [
         "platform/quality.mjs",
-        "platform/verify-revision.mjs"
+        "platform/handoffs.mjs",
+        "platform/handoff-api.mjs"
       ],
       "testRequirements": [
         "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
       ],
       "actualTestResults": [
-        "PASS: Live GitHub verification accepted only the exact revision and pinned workflow and job evidence. Unit checks fail closed on inconsistent runs."
+        "PASS: Live GitHub Actions proof passed only for the exact commit and pinned workflow. A mismatch was rejected by the handoff API and a work-item edit marked the stored receipt stale."
       ],
       "evidenceReferences": [
-        "TEST_REPORT.md#operations-and-organization-milestone"
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
       ],
-      "commitSha": "178a548e86e6da9bd002b89ab5a949b5c6788124",
-      "blockers": [
-        "Store this evidence on task handoff and enforce independent progression gates."
-      ],
+      "commitSha": "b93c7f41fa1abbd8e86ee153901d17c6dcd48e7d",
+      "blockers": [],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-050",
@@ -1787,23 +1816,33 @@
         "SDLC-049"
       ],
       "assignedRole": "Developer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Enforce developer self-test gates.",
         "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/handoffs.mjs",
+        "platform/acceptance.mjs",
+        "platform/public/developer-handoff.js"
+      ],
       "testRequirements": [
         "Bind the observed result to the tested commit and demonstrate that failed checks block progression."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Owner-triggered handoff fails closed without configured passing CI. Manual QA evidence requires the current verified receipt."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "b93c7f41fa1abbd8e86ee153901d17c6dcd48e7d",
+      "blockers": [
+        "Isolated developer execution and a universal self-test gate across all runtime handoffs remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-051",
@@ -1900,23 +1939,32 @@
         "SDLC-052"
       ],
       "assignedRole": "QA Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "engine",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement independent UAT gates.",
         "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/acceptance.mjs",
+        "platform/public/acceptance-evidence.js"
+      ],
       "testRequirements": [
         "Run acceptance scenarios against a known revision and inspect failure, defect and retest evidence as applicable."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Chromium records manual criterion outcomes and only enables UAT after passing QA. Immutable records preserve exact commit and item revision."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "b93c7f41fa1abbd8e86ee153901d17c6dcd48e7d",
+      "blockers": [
+        "Independent QA/UAT execution and automated defect and retest evidence remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-055",
@@ -2820,23 +2868,32 @@
         "SDLC-083"
       ],
       "assignedRole": "Security Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement audit logs and adversarial tests.",
         "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/project-activity.mjs",
+        "platform/project-activity-api.mjs"
+      ],
       "testRequirements": [
         "Verify the permitted path and rejection of unauthorized access using synthetic fixtures."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Owner feed derives decisions, status and assignment changes from durable records. Tests verify project/cursor isolation and exclude titles, descriptions and employee names."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
+      "blockers": [
+        "Cross-service operational audits and hosted authorization coverage remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-086",
@@ -3596,23 +3653,32 @@
         "SDLC-106"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "codex_plugin",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement searchable activity history.",
         "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/project-activity.mjs",
+        "platform/public/project-events.js"
+      ],
       "testRequirements": [
         "Compare displayed events with real worker activity and verify disconnected or stale state where applicable."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Chromium shows real project decision and work events, and tests verify stable cursor pagination."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
+      "blockers": [
+        "Search, employee runtime events and full live session timelines remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-110",
@@ -3786,23 +3852,24 @@
       "branch": "sdlc-codex",
       "changedFiles": [
         "platform/roles.mjs",
-        "platform/public/organization.js"
+        "platform/skills-registry.mjs",
+        "platform/public/skill-studio.js"
       ],
       "testRequirements": [
         "Exercise the authorized administration flow and verify persisted audit or version records."
       ],
       "actualTestResults": [
-        "PASS: Owner restores a prior published role version in Chromium and role events remain persisted."
+        "PASS: Chromium restores a previous published skill and tests preserve full publication history."
       ],
       "evidenceReferences": [
-        "TEST_REPORT.md#operations-and-organization-milestone"
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
       ],
-      "commitSha": "9288d9d5b3b430a85811709c83b01720f749c47f",
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
       "blockers": [
-        "Skill, company policy and playbook rollback remain open."
+        "Company policies, integrations and playbook rollback remain open."
       ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-116",
@@ -3814,23 +3881,32 @@
         "SDLC-111"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "root",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement Markdown and YAML editor.",
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/public/skill-studio.js",
+        "platform/public/index.html"
+      ],
       "testRequirements": [
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Owner edits Markdown, views source preview, saves and validates an exact draft in Chromium."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
+      "blockers": [
+        "Syntax highlighting, rich Markdown and YAML editing, and comparison remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-117",
@@ -3842,23 +3918,32 @@
         "SDLC-113"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement skill and role versioning.",
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "status": "TODO",
+      "status": "DONE",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/roles.mjs",
+        "platform/skills-registry.mjs",
+        "platform/work-items.mjs",
+        "platform/public/project-work.js"
+      ],
       "testRequirements": [
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
+      "actualTestResults": [
+        "PASS: Roles and skills retain exact version histories. Chromium pins a skill to work, restores an earlier publication, and verifies that the original pin remains. Unpublished and cross-tenant versions cannot be newly pinned."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "f5afa08043cacfcf7af8e25462b40608d5cc9e38",
       "blockers": [],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-118",
@@ -3871,23 +3956,32 @@
         "SDLC-117"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "audit",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement sandbox evaluations.",
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/skills-registry.mjs",
+        "platform/skills-registry.test.mjs"
+      ],
       "testRequirements": [
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Static checks record exact content digests and publication rejects absent or failing validation."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
+      "blockers": [
+        "Isolated instruction evaluation tasks and impact comparisons remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-119",
@@ -3900,23 +3994,33 @@
         "SDLC-082"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "research",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement controlled publishing and assignment.",
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/skills-registry.mjs",
+        "platform/work-items.mjs",
+        "platform/public/project-work.js"
+      ],
       "testRequirements": [
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Published versions can be pinned; drafts are unavailable and existing pins remain stable after rollback."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "f5afa08043cacfcf7af8e25462b40608d5cc9e38",
+      "blockers": [
+        "Worker assignment, policy rollout and execution-based approval remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-120",
@@ -3929,23 +4033,32 @@
         "SDLC-076"
       ],
       "assignedRole": "Platform Engineer",
-      "assignedAgent": null,
+      "assignedAgent": "audit",
       "acceptanceCriteria": [
         "Demonstrate the requested outcome: Implement import, export and Git synchronization.",
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "branch": "sdlc-codex",
-      "changedFiles": [],
+      "changedFiles": [
+        "platform/skills-registry.mjs",
+        "platform/skills-registry-api.mjs"
+      ],
       "testRequirements": [
         "Verify validated drafts and published versions against policy and pinned work."
       ],
-      "actualTestResults": [],
-      "evidenceReferences": [],
-      "commitSha": null,
-      "blockers": [],
+      "actualTestResults": [
+        "PASS: Version API round-trips exact Markdown including CRLF content."
+      ],
+      "evidenceReferences": [
+        "TEST_REPORT.md#planning-conversations-skills-and-quality-gates"
+      ],
+      "commitSha": "517ee762f3325c55149da65e40b92afdbe6030ea",
+      "blockers": [
+        "Git synchronization, batch import/export and external version conflict resolution remain open."
+      ],
       "retryCount": 0,
-      "lastUpdate": "2026-12-02"
+      "lastUpdate": "2026-12-03"
     },
     {
       "id": "SDLC-121",
